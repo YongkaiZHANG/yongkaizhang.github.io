@@ -23,7 +23,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/research.html">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=3.1">
   <script src="main.js?v=3" defer></script>
 </head>
 <body>
@@ -100,14 +100,10 @@
         </div>
         <p>With a bounded number of pads per cell, bucketing uses memory proportional to the pad count and typically keeps search work close to linear. Dense clusters or a tolerance that covers much of the die can bring the cost back toward all-pairs search. When pad IDs are reliable and unique, a direct ID lookup can verify intended pairs without a spatial search.</p>
         <form class="benchmark-controls">
-          <label for="benchmark-size">Pads per die</label>
-          <select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select>
-          <label for="benchmark-pitch">Pad pitch (µm)</label>
-          <select id="benchmark-pitch" name="pitch"><option value="24">24 (regular)</option><option value="4">4 (dense)</option><option value="96">96 (sparse)</option></select>
-          <label for="benchmark-distribution">Distribution</label>
-          <select id="benchmark-distribution" name="distribution"><option value="uniform">Uniform grid with jitter</option><option value="clusters">Separated clusters</option><option value="duplicates">Duplicate coordinates</option><option value="coincident">All points coincident</option></select>
-          <label for="benchmark-tolerance">Tolerance (µm)</label>
-          <select id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select>
+          <div class="benchmark-field"><label for="benchmark-size">Pads per die</label><select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-pitch">Pad pitch (µm)</label><select id="benchmark-pitch" name="pitch"><option value="24">24 (regular)</option><option value="4">4 (dense)</option><option value="96">96 (sparse)</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-distribution">Distribution</label><select id="benchmark-distribution" name="distribution"><option value="uniform">Uniform grid with jitter</option><option value="clusters">Separated clusters</option><option value="duplicates">Duplicate coordinates</option><option value="coincident">All points coincident</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-tolerance">Tolerance (µm)</label><select id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select></div>
           <div class="actions">
             <button type="submit" class="primary">Run comparison</button>
             <button type="reset" class="secondary">Reset</button>
