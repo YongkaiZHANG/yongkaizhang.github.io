@@ -25,6 +25,7 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css?v=de0f2ea92bf5d242">
   <script src="main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,29 +51,30 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><h1>Research &amp; Lab</h1><p class="hero-intro">Research interests in semiconductor physical design and interactive models for layout geometry, verification, routing, matching, and power integrity.</p></header>
-      <section class="glass-panel reading" aria-labelledby="independent-research">
-        <h2 id="independent-research">Independent research</h2>
-        <p>Adaptive Power Grid Synthesis investigates how wire sizing, multiple load scenarios, and hierarchical electrical models affect power-grid verification.</p>
-        <p><a href="research/adaptive-power-grid/">Explore Adaptive Power Grid Synthesis</a></p>
+      <header class="hero page-hero editorial-hero"><h1>Research &amp; Lab</h1><p class="hero-intro">Semiconductor research, reproducible experiments, and engineering notes.</p></header>
+      <section class="glass-panel editorial-feature editorial-split" aria-labelledby="independent-research">
+        <div><p class="eyebrow" id="independent-research">Independent research</p><h2>Adaptive Power Grid Synthesis</h2>
+          <p>Research 001 measures how internal IP resistance redistributes current and changes the feasible wire widths in a two-branch DC circuit.</p>
+          <div class="actions"><a class="primary" href="research/adaptive-power-grid/">Explore Adaptive Power Grid Synthesis</a></div>
+        </div>
+        <figure class="editorial-figure"><img src="research/adaptive-power-grid/figures/two-branch-network.svg" alt="Two width-dependent external resistors feed a shared 60 mA load through separate internal paths." width="640" height="348"><figcaption>Research 001 uses two resistor models of this synthetic DC circuit.</figcaption></figure>
       </section>
-      <section class="home-section" id="interests" aria-labelledby="interests-title"><div class="section-header"><h2 id="interests-title">Research interests</h2></div><div class="section-grid interest-grid">
-  <article class="glass-panel link-card"><h3>AI-assisted physical design</h3><p>Constraint-aware placement, routing, and optimization with reviewable decisions.</p></article>
-  <article class="glass-panel link-card"><h3>3D IC integration</h3><p>Die-to-die alignment, hybrid-bond connectivity, and scalable verification.</p></article>
-  <article class="glass-panel link-card"><h3>Computational geometry</h3><p>Spatial indexing, connectivity extraction, and incremental checks.</p></article>
-  <article class="glass-panel link-card"><h3>Analog layout automation</h3><p>Parametric generation and workflows that keep layout engineers in control.</p></article>
-</div></section>
-      <section class="glass-panel reading" id="experiments">
-        <h2>Interactive experiments</h2>
-        <p>Explore six independent models with synthetic inputs, documented assumptions, and deterministic checks.</p>
-        <ul class="notes-index">
+      <section class="glass-panel editorial-index editorial-split research-lanes" aria-label="Experiments and reading">
+        <div id="experiments"><h2>Educational labs</h2>
+          <ul class="entry-list"><li><a href="#hybrid-lab">Hybrid-bond alignment</a></li><li><a href="#hb-benchmark">Hybrid-bond search benchmark</a></li><li><a href="experiments.html">Six EDA experiments</a></li></ul>
+          <details class="note-entry"><summary>Experiment links</summary><ul class="notes-index">
           <li><a href="experiments.html#corner-stitching">Corner Stitching Visualizer</a></li>
           <li><a href="experiments.html#incremental-drc">Incremental DRC Visualizer</a></li>
           <li><a href="experiments.html#lvs-matching">LVS Graph Matching</a></li>
           <li><a href="experiments.html#a-star-routing">Constraint-Aware A* Routing</a></li>
           <li><a href="experiments.html#common-centroid">Common Centroid &amp; Device Matching</a></li>
           <li><a href="experiments.html#ir-drop">IR Drop Network Solver</a></li>
-        </ul>
+        </ul></details>
+        </div>
+        <div><h2>Technical notes</h2>
+          <p>Explore pad search, constraint-aware layout, and incremental geometry checks.</p>
+          <a href="notes.html">Browse the engineering notes</a>
+        </div>
       </section>
       <section class="glass-panel lab" id="hybrid-lab" aria-labelledby="lab-title">
         <h2 id="lab-title">Hybrid-bond alignment lab</h2>
@@ -133,6 +135,10 @@
         <noscript><p>Enable JavaScript to run the benchmark.</p></noscript>
       </section>
       <script type="module" src="lab.js?v=72956b2165bc0a89"></script>
+      <section id="interests" class="glass-panel editorial-index compact-interests" aria-labelledby="interests-title">
+        <h2 id="interests-title">Research interests</h2>
+        <p>AI-assisted physical design, 3D IC integration, computational geometry, and analog layout automation.</p>
+      </section>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
         <a href="about.html#contact">Contact &amp; site information</a>

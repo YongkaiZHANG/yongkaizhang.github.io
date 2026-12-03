@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from xml.etree import ElementTree
 
 SERIES = Path(__file__).resolve().parents[1] / 'research' / 'adaptive-power-grid'
 MODELS = {'A': (Fraction(1, 20), Fraction(7, 20)),
@@ -86,3 +87,38 @@ class Research001Test(unittest.TestCase):
             self.assertEqual(len(self.data[key]), len(expected))
             for actual, derivative in zip(self.data[key], expected):
                 self.assertAlmostEqual(actual, float(derivative), delta=1e-10)
+
+
+    def test_published_plot_data(self):
+        cases = json.loads((SERIES / 'pdn_research_001_results.json').read_text())['designs']
+        plots = {
+            'load-drop': {'values': {key: {model: entry['internal_drop_mV']
+                                          for model, entry in design['scenarios'].items()}
+                                     for key, design in cases.items()}, 'limit': 20},
+            'metal-utilization': {
+                'values': {key: {model: 100 * max(entry['EM_utilization'])
+                                 for model, entry in design['scenarios'].items()}
+                           for key, design in cases.items()}, 'limit': 100},
+            'metal-area': {'values': {key: design['area_um2'] for key, design in cases.items()},
+                           'passes_both': {key: all(case['pass'] for case in design['scenarios'].values())
+                                           for key, design in cases.items()}},
+        }
+        for name, expected in plots.items():
+            with self.subTest(plot=name):
+                root = ElementTree.parse(SERIES / 'figures' / (name + '.svg'))
+                description = root.find('.//{http://purl.org/dc/elements/1.1/}description')
+                self.assertEqual(json.loads(description.text), expected)
+
+    def test_local_svg_assets_have_no_active_or_external_content(self):
+        diagrams = SERIES.parents[1] / 'assets' / 'diagrams'
+        for path in [*SERIES.glob('figures/*.svg'), *diagrams.glob('*.svg')]:
+            with self.subTest(path=path.name):
+                for element in ElementTree.parse(path).iter():
+                    self.assertNotIn(element.tag.split('}')[-1], {'script', 'foreignObject', 'image'})
+                    for name, value in element.attrib.items():
+                        attribute = name.split('}')[-1]
+                        self.assertFalse(attribute.lower().startswith('on'))
+                        if attribute == 'href':
+                            self.assertTrue(value.startswith('#'))
+                        for reference in value.split('url(')[1:]:
+                            self.assertTrue(reference.startswith('#'))

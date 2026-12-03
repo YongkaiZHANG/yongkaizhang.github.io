@@ -46,33 +46,38 @@ try {
   const sitemap = await (await page.request.get(base + '/sitemap.xml')).text();
   const paths = [...sitemap.matchAll(/<loc>https:\/\/yongkaizhang\.github\.io([^<]*)<\/loc>/g)].map(match => match[1]);
   assert.ok(paths.length >= 15);
-  for (const width of [1440, 768, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const path of paths) {
-      const response = await page.goto(base + path);
-      assert.equal(response.status(), 200, path);
-      assert.equal(await page.locator('h1').count(), 1, path);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px overflow at ' + path);
-      if (path === '/experiments.html' || path === '/research.html') {
-        const sizes = await page.locator('.lab-controls .actions button, .benchmark-controls .actions button')
-          .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
-        assert.ok(sizes.length > 0 && sizes.every(height => height >= 44 && height <= 50),
-          width + 'px lab controls unexpectedly stretched or shrank: ' + sizes.join(', '));
-      }
-      if (path === '/research.html') {
-        const rows = await page.locator('.benchmark-field select').evaluateAll(fields =>
-          Object.values(fields.reduce((counts, field) => {
-            const row = Math.round(field.getBoundingClientRect().top);
-            counts[row] = (counts[row] ?? 0) + 1;
-            return counts;
-          }, {})));
-        assert.deepEqual(rows, width === 320 ? [1, 1, 1, 1] : width === 768 ? [2, 2] : [4]);
+  for (const theme of ['light', 'dark']) {
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of paths) {
+        const response = await page.goto(base + path);
+        assert.equal(response.status(), 200, path);
+        if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
+        assert.equal(await page.locator('h1').count(), 1, path);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px overflow at ' + path);
+        if (path === '/experiments.html' || path === '/research.html') {
+          const sizes = await page.locator('.lab-controls .actions button, .benchmark-controls .actions button')
+            .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
+          assert.ok(sizes.length > 0 && sizes.every(height => height >= 44 && height <= 50),
+            width + 'px lab controls unexpectedly stretched or shrank: ' + sizes.join(', '));
+        }
+        if (path === '/research.html') {
+          const rows = await page.locator('.benchmark-field select').evaluateAll(fields =>
+            Object.values(fields.reduce((counts, field) => {
+              const row = Math.round(field.getBoundingClientRect().top);
+              counts[row] = (counts[row] ?? 0) + 1;
+              return counts;
+            }, {})));
+          assert.deepEqual(rows, width === 320 ? [1, 1, 1, 1] : width <= 768 ? [2, 2] : [4]);
+        }
       }
     }
   }
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(base + '/');
+  if (await page.locator('html').getAttribute('data-theme') === 'dark') await page.locator('.theme-switch').click();
+  await page.reload();
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Skip to content');
   await page.keyboard.press('Enter');
@@ -145,6 +150,27 @@ try {
   await page.locator('#benchmark-results').waitFor();
   assert.match(await page.locator('#benchmark-status').innerText(), /Both methods found the same/);
 
+  const noteIds = [
+    'hybrid-bond-connectivity', 'spatial-bucketing', 'buffer-insertion', 'corner-stitching',
+    'hierarchical-extraction', 'calibre-automation', 'antenna-effects', 'analog-layout',
+    'browser-floorplanning', 'ai-layout'
+  ];
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(base + '/notes.html');
+  assert.equal(await page.locator('details.note-entry[open]').count(), 0);
+  assert.equal(await page.locator('details.note-entry').count(), noteIds.length);
+  const initialNote = page.locator('#' + noteIds[0]);
+  await initialNote.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await initialNote.getAttribute('open'), '');
+  for (const id of noteIds) {
+    await page.goto(base + '/notes.html#' + id);
+    await page.locator('#' + id + '[open] .note-body').waitFor();
+  }
+  await page.reload();
+  await page.locator('#' + noteIds.at(-1) + '[open] .note-body').waitFor();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   const researchSeries = '/research/adaptive-power-grid/';
   const researchArticle = researchSeries + 'research-001.html';
   await page.goto(base + '/research.html');
@@ -156,6 +182,15 @@ try {
   const figures = await page.locator('.research-figure img').evaluateAll(images =>
     images.map(image => image.complete && image.naturalWidth > 0 && image.alt.length > 0));
   assert.deepEqual(figures, Array(5).fill(true));
+  const math = await page.locator('.math-scroll math').evaluateAll(nodes =>
+    nodes.map(node => node.namespaceURI === 'http://www.w3.org/1998/Math/MathML' &&
+      node.getBoundingClientRect().width > 0));
+  assert.deepEqual(math, [true, true, true]);
+  await page.getByRole('link', { name: 'Port reduction', exact: true }).click();
+  assert.equal(new URL(page.url()).hash, '#reduction');
+  await page.locator('#reduction .math-scroll').focus();
+  assert.equal(await page.locator('#reduction .math-scroll').evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.locator('#results details').getAttribute('open'), null);
   for (const [label, filename] of [
     ['Python experiment', 'pdn_research_001.py'],
     ['Raw JSON results', 'pdn_research_001_results.json'],
@@ -186,17 +221,28 @@ try {
   }
 
   if (process.env.AXE_SCRIPT) {
-    for (const theme of ['light', 'dark']) {
-      for (const path of ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html', '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle]) {
-        await page.goto(base + path);
-        if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
-        await page.addScriptTag({ path: process.env.AXE_SCRIPT });
-        const violations = await page.evaluate(async () => (await axe.run({
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-        })).violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)]));
-        assert.deepEqual(violations, [], theme + ' ' + path + ' ' + JSON.stringify(violations));
+    const accessibilityPages = [
+      { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
+        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle] },
+      { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
+        '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
+        '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle] }
+    ];
+    for (const { width, paths } of accessibilityPages) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of ['light', 'dark']) {
+        for (const path of paths) {
+          await page.goto(base + path);
+          if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
+          await page.addScriptTag({ path: process.env.AXE_SCRIPT });
+          const violations = await page.evaluate(async () => (await axe.run({
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+          })).violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)]));
+          assert.deepEqual(violations, [], width + ' ' + theme + ' ' + path + ' ' + JSON.stringify(violations));
+        }
       }
     }
+    await page.setViewportSize({ width: 1440, height: 1000 });
   }
   await page.goto(base + '/about.html#cv');
   const cvDownload = page.waitForEvent('download');
@@ -242,8 +288,8 @@ try {
     assert.equal((await page.request.get(base + path)).status(), 200, path);
   }
   assert.deepEqual(faults, []);
-  console.log('Verified ' + paths.length + ' pages at 320, 768, and 1440 px, keyboard and theme controls, all eight labs, exports, downloads, research figures and data, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on nine representative pages in both themes.');
+  console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research figures and data, native math, worker recovery, and browser error checks.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on nine desktop and eight mobile pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([

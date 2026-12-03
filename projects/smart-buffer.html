@@ -25,6 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
   <script src="../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,26 +51,12 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Smart Buffer Inserter</h1><p class="hero-intro">Plan buffer placement for a bus while accounting for signal direction, pin access, and placement constraints.</p></header>
-      <article class="glass-panel reading">
-        <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
-          <h2>Engineering problem</h2><p>Adding buffers across a bus requires consistent connectivity and enough legal space for routing. A visually regular placement can still reverse a bit or block access to a pin.</p>
-        </section>
-        <section>
-          <h2>Design constraints</h2><p>Preserve bus bit order and net ownership. Respect the placement grid, legal orientations, keepouts, and any domain or isolation boundaries.</p>
-        </section>
-        <section>
-          <h2>Approach</h2><p>Group nets by bus and bit index, derive direction from pin metadata, and generate candidate sites. Reject illegal sites before ranking the remaining candidates by access and proximity. Present the proposed edits before writing changes.</p>
-        </section>
-        <section>
-          <h2>Example workflow</h2><p>Use a synthetic four-bit example. Reserve a keepout between source and sink, and compare the closest geometric site with the nearest site that also meets access and isolation constraints.</p>
-        </section>
-        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Bus metadata</strong><span>Direction, bit order, and domain.</span></li><li><strong>Legal sites</strong><span>Grid, keepouts, and pin access.</span></li><li><strong>Rank sites</strong><span>Filter hard constraints before scoring.</span></li><li><strong>Propose edits</strong><span>Report unresolved bits and review nets.</span></li></ol></figure></section>
+      <header class="hero page-hero editorial-hero"><p class="eyebrow">Engineering case study</p><h1>Smart Buffer Inserter</h1><p class="hero-intro">Plan buffer placement for a bus while accounting for signal direction, pin access, and placement constraints.</p></header>
+      <article class="glass-panel reading case-copy">
+        <figure class="editorial-figure in-article"><img src="../assets/diagrams/smart-buffer.svg" alt="A four-bit bus receives buffers at S0, S1, S4, and S5. Sites S2 and S3 are blocked for placement." width="640" height="320"><figcaption>Illustrative four-bit bus. Keepout S2–S3 excludes placement sites. The schematic lines show net order and access points without modeling routed tracks.</figcaption></figure>
+        <section><h2>Filter before ranking</h2><p>Group nets by bus and bit index, derive direction from pin metadata, and keep net ownership explicit. Enforce grid, orientation, keepout, and isolation constraints before ranking legal sites by access and proximity.</p></section>
         <section><h2>Four-bit bus with one keepout</h2><p>A keepout spans sites S2 and S3. Bits 0–3 have legal access at S0, S1, S4, and S5 in that order. If S4 is unavailable, the example yields one unresolved bit and requires review before any edits. This fixture has no timing or route-delay model.</p>
-<figure class="technical-figure">
-  <ol class="fixture-slots"><li>S0 / bit 0</li><li>S1 / bit 1</li><li class="restricted">S2 blocked</li><li class="restricted">S3 blocked</li><li>S4 / bit 2</li><li>S5 / bit 3</li></ol>
-  <figcaption>Synthetic candidate sites after filtering an unavailable region. Bus order is preserved across the keepout.</figcaption>
-</figure><p><a href="../articles/analog-layout-automation.html">Read Constraint-Aware Analog Layout Automation</a></p>
+<p><a href="../articles/analog-layout-automation.html">Read Constraint-Aware Analog Layout Automation</a></p>
 </section>
         <section>
           <h2>Validation checks</h2><p>Useful test cases include reversed bus numbering, an unknown driver, and zero legal sites. Check that the input and output nets remain distinct for each inserted buffer and that an incomplete plan leaves the design untouched.</p>

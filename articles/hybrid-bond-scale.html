@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
   <script src="../main.js?v=11a3d0710bf254a4" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Hybrid Bond Verification at Scale", "description": "Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.", "url": "https://yongkaizhang.github.io/articles/hybrid-bond-scale.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,9 +52,10 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><h1>Hybrid Bond Verification at Scale</h1><p class="hero-intro">Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.</p></header>
-      <article class="glass-panel reading technical-article">
+      <header class="hero page-hero editorial-hero"><h1>Hybrid Bond Verification at Scale</h1><p class="hero-intro">Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.</p></header>
+      <article class="glass-panel reading technical-article case-copy">
 
+<figure class="editorial-figure in-article"><img src="../assets/diagrams/hybrid-bond.svg" alt="Two die frames normalize to a shared frame. A square search window contains an exact circular tolerance test." width="640" height="320"><figcaption>The grid is a candidate index. Verify distances after retrieval and evaluate electrical identities separately.</figcaption></figure>
 <section><h2>Start with coordinate identity</h2>
 <p>A pair of pad coordinates means little until both dies use the same units, orientation, and origin. For each die, convert database units to a physical unit and apply the die transform <var>p′</var> = <var>R</var><var>p</var> + <var>t</var>. Keep the original pad identifier and source location beside the transformed point so each finding can be inspected on the source die.</p>
 <p>The alignment demo implements translation only. For a full verification flow, first check orientation on asymmetric fiducials, then check transformed geometry and net identity independently. Two centers can be close while their intended electrical connections differ.</p>
@@ -61,7 +63,7 @@
 <section><h2>Use the exact predicate after a cheap lookup</h2>
 <p>The benchmark finds all pairs whose center distance satisfies (xₐ − xᵦ)² + (yₐ − yᵦ)² ≤ τ². All-pairs search checks |A| × |B| points. With a grid cell width of τ &gt; 0, each A point intersects at most three cells per axis. The square query is conservative: diagonal candidates still need the exact circular predicate.</p>
 <figure class="technical-figure"><ol class="engineering-flow"><li><strong>Normalize</strong><span>Convert units and align references.</span></li><li><strong>Index</strong><span>Bucket transformed die-B centers.</span></li><li><strong>Query</strong><span>Gather candidates inside the tolerance window.</span></li><li><strong>Verify</strong><span>Apply the exact predicate and compare identities where available.</span></li></ol><figcaption>Conceptual verification flow. The browser benchmark starts after normalization and measures geometric candidate search.</figcaption></figure>
-<pre><code>index ← grid of die-B pad centers
+<pre tabindex="0" role="region" aria-label="Spatial search pseudocode"><code>index ← grid of die-B pad centers
 for each pad a in die A:
     for each cell intersecting a ± tolerance:
         for each pad b in that cell:

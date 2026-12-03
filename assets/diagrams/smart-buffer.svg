@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-labelledby="title description">
+<title id="title">Ordered bus before and after buffer placement</title>
+<desc id="description">Four bus bits retain source-to-sink order through legal sites S0, S1, S4 and S5. Sites S2 and S3 prohibit buffer placement but are not a routing blockage in this schematic.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#2c251e"/></marker>
+<pattern id="keepout" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#b37b64" stroke-width="1"/></pattern></defs>
+<rect width="640" height="320" rx="14" fill="#fffdfa"/>
+<g font-family="system-ui,sans-serif">
+<text x="27" y="35" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Before · ordered source-to-sink bus</text>
+<text x="27" y="152" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">After · buffers at legal sites</text>
+<rect x="224" y="166" width="192" height="109" rx="4" fill="url(#keepout)" stroke="#9d432b" stroke-dasharray="6 4"/>
+<text x="320" y="270" text-anchor="middle" font-size="17" fill="#9d432b" font-weight="500">S2–S3 keepout</text>
+<text x="28" y="305" text-anchor="start" font-size="15" fill="#66564a" font-weight="500">Illustrative wiring and pin access</text>
+<text x="29" y="61" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b0</text>
+<path d="M61 56H576" fill="none" stroke="#2c251e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="29" y="187" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b0</text>
+<path d="M61 182H91" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M119 182H576" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M93 174v16l20-8Z" fill="#28645c"/>
+<circle cx="90" cy="182" r="3" fill="#28645c"/>
+<circle cx="118" cy="182" r="3" fill="#28645c"/>
+<text x="106" y="281" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">S0</text>
+<text x="29" y="80" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b1</text>
+<path d="M61 75H576" fill="none" stroke="#2c251e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="29" y="207" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b1</text>
+<path d="M61 202H159" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M187 202H576" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M161 194v16l20-8Z" fill="#28645c"/>
+<circle cx="158" cy="202" r="3" fill="#28645c"/>
+<circle cx="186" cy="202" r="3" fill="#28645c"/>
+<text x="174" y="281" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">S1</text>
+<text x="29" y="99" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b2</text>
+<path d="M61 94H576" fill="none" stroke="#2c251e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="29" y="227" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b2</text>
+<path d="M61 222H451" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M479 222H576" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M453 214v16l20-8Z" fill="#28645c"/>
+<circle cx="450" cy="222" r="3" fill="#28645c"/>
+<circle cx="478" cy="222" r="3" fill="#28645c"/>
+<text x="466" y="281" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">S4</text>
+<text x="29" y="118" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b3</text>
+<path d="M61 113H576" fill="none" stroke="#2c251e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="29" y="247" text-anchor="start" font-size="14" fill="#2c251e" font-weight="500">b3</text>
+<path d="M61 242H519" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M547 242H576" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M521 234v16l20-8Z" fill="#28645c"/>
+<circle cx="518" cy="242" r="3" fill="#28645c"/>
+<circle cx="546" cy="242" r="3" fill="#28645c"/>
+<text x="534" y="281" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">S5</text>
+</g>
+</svg>

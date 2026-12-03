@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-labelledby="title description">
+<title id="title">Hybrid-bond pad transform and candidate search</title>
+<desc id="description">Two die-local frames map into a shared frame. A square grid lookup finds candidates and the exact circular predicate rejects a corner candidate.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#2c251e"/></marker>
+<pattern id="keepout" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#b37b64" stroke-width="1"/></pattern></defs>
+<rect width="640" height="320" rx="14" fill="#fffdfa"/>
+<g font-family="system-ui,sans-serif">
+<text x="28" y="37" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Normalize each die</text>
+<text x="345" y="37" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Search a local neighborhood</text>
+<rect x="38" y="68" width="105" height="107" rx="4" fill="#fffdfa" stroke="#28645c"/>
+<text x="51" y="92" text-anchor="start" font-size="17" fill="#28645c" font-weight="500">Die A</text>
+<circle cx="60" cy="113" r="5" fill="#28645c"/>
+<circle cx="60" cy="136" r="5" fill="#28645c"/>
+<circle cx="60" cy="159" r="5" fill="#28645c"/>
+<circle cx="89" cy="113" r="5" fill="#28645c"/>
+<circle cx="89" cy="136" r="5" fill="#28645c"/>
+<circle cx="89" cy="159" r="5" fill="#28645c"/>
+<circle cx="118" cy="113" r="5" fill="#28645c"/>
+<circle cx="118" cy="136" r="5" fill="#28645c"/>
+<circle cx="118" cy="159" r="5" fill="#28645c"/>
+<rect x="172" y="115" width="105" height="107" rx="4" fill="#fffdfa" stroke="#9d432b"/>
+<text x="185" y="139" text-anchor="start" font-size="17" fill="#9d432b" font-weight="500">Die B</text>
+<circle cx="194" cy="160" r="5" fill="#9d432b"/>
+<circle cx="194" cy="183" r="5" fill="#9d432b"/>
+<circle cx="194" cy="206" r="5" fill="#9d432b"/>
+<circle cx="223" cy="160" r="5" fill="#9d432b"/>
+<circle cx="223" cy="183" r="5" fill="#9d432b"/>
+<circle cx="223" cy="206" r="5" fill="#9d432b"/>
+<circle cx="252" cy="160" r="5" fill="#9d432b"/>
+<circle cx="252" cy="183" r="5" fill="#9d432b"/>
+<circle cx="252" cy="206" r="5" fill="#9d432b"/>
+<path d="M178 235L113 198" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="41" y="254" text-anchor="start" font-size="21" fill="#2c251e" font-weight="500">p′ = Rp + t</text>
+<path d="M298 155H331" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="355" y="65" width="230" height="178" rx="4" fill="#fffdfa" stroke="#e3d8cb"/>
+<path d="M401 67V241" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M447 67V241" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M493 67V241" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M539 67V241" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M357 109H583" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M357 153H583" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M357 197H583" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="425" y="107" width="94" height="94" rx="4" fill="none" stroke="#9d432b" stroke-dasharray="6 4"/>
+<circle cx="472" cy="154" r="47" fill="none" stroke="#28645c" stroke-width="2"/>
+<circle cx="472" cy="154" r="6" fill="#2c251e"/>
+<circle cx="445" cy="173" r="5" fill="#28645c"/>
+<circle cx="501" cy="154" r="5" fill="#28645c"/>
+<circle cx="509" cy="115" r="5" fill="#9d432b"/>
+<circle cx="543" cy="178" r="4" fill="#66564a"/>
+<text x="350" y="274" text-anchor="start" font-size="15" fill="#2c251e" font-weight="500">Dashed square: lookup window</text>
+<text x="350" y="297" text-anchor="start" font-size="15" fill="#28645c" font-weight="500">Circle: exact distance test</text>
+<text x="41" y="290" text-anchor="start" font-size="15" fill="#66564a" font-weight="500">Use common units and origin</text>
+</g>
+</svg>

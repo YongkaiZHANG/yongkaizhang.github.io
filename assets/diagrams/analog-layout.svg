@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-labelledby="title description">
+<title id="title">Directional routing and common-centroid placement</title>
+<desc id="description">A routed path goes around a blocked rectangle. The A B by B A arrangement has coincident equal-weight centroids.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#2c251e"/></marker>
+<pattern id="keepout" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#b37b64" stroke-width="1"/></pattern></defs>
+<rect width="640" height="320" rx="14" fill="#fffdfa"/>
+<g font-family="system-ui,sans-serif">
+<text x="26" y="38" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Direction-aware routing</text>
+<text x="343" y="38" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Common-centroid pair</text>
+<path d="M36 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M114 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M153 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M192 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M231 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M270 70V267" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 72H271" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 111H271" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 150H271" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 189H271" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 228H271" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 267H271" fill="none" stroke="#e3d8cb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="112" y="111" width="81" height="116" rx="4" fill="url(#keepout)" stroke="#9d432b" stroke-dasharray="6 4"/>
+<path d="M36 228H75V72H270V189" fill="none" stroke="#28645c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="36" cy="228" r="5" fill="#28645c"/>
+<circle cx="270" cy="189" r="5" fill="#9d432b"/>
+<text x="26" y="296" text-anchor="start" font-size="15" fill="#66564a" font-weight="500">State includes incoming direction</text>
+<rect x="362" y="81" width="104" height="84" rx="4" fill="#e0efe9" stroke="#28645c"/>
+<text x="414" y="131" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">A</text>
+<rect x="466" y="81" width="104" height="84" rx="4" fill="#f4e3d6" stroke="#9d432b"/>
+<text x="518" y="131" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">B</text>
+<rect x="362" y="165" width="104" height="84" rx="4" fill="#f4e3d6" stroke="#9d432b"/>
+<text x="414" y="215" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">B</text>
+<rect x="466" y="165" width="104" height="84" rx="4" fill="#e0efe9" stroke="#28645c"/>
+<text x="518" y="215" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">A</text>
+<path d="M406 165H525M466 105V226" fill="none" stroke="#66564a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="466" cy="165" r="5" fill="#2c251e"/>
+<text x="344" y="296" text-anchor="start" font-size="15" fill="#66564a" font-weight="500">Shared centroid for equal unit weights</text>
+</g>
+</svg>

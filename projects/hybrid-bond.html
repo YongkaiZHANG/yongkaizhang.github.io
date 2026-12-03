@@ -25,6 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
   <script src="../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,21 +51,18 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Hybrid Bond Verification</h1><p class="hero-intro">Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.</p></header>
-      <article class="glass-panel reading">
-        <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
-          <h2>Engineering problem</h2><p>Pads on two dies may carry the same labels while occupying different positions. Origin offsets, mirrored axes, or a unit mismatch can cause an entire array to appear displaced.</p>
+      <header class="hero page-hero editorial-hero"><p class="eyebrow">Engineering case study</p><h1>Hybrid Bond Verification</h1><p class="hero-intro">Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.</p></header>
+      <article class="glass-panel reading case-copy">
+        <figure class="editorial-figure in-article"><img src="../assets/diagrams/hybrid-bond.svg" alt="Die frames are transformed into common units. A local grid query is followed by a circular distance check." width="640" height="320"><figcaption>Use a shared coordinate frame before pairing. The square query returns candidates. The exact distance test rejects the outlying corner candidate.</figcaption></figure>
+        <section><h2>Normalize and pair pads</h2><p>Convert die-local coordinates to a common unit, orientation, and origin. Pair by unique identifiers where available. Otherwise, search nearby buckets for geometric candidates. Report missing, duplicate, or conflicting labels separately and check net identity independently.</p></section>
+        <section><h2>Candidate checks in two fixtures</h2>
+          <table class="case-table"><caption>400 pads per die, 4 µm tolerance</caption>
+            <thead><tr><th scope="col">Fixture</th><th scope="col">All pairs</th><th scope="col">Spatial buckets</th></tr></thead>
+            <tbody><tr><th scope="row">Regular (24 µm pitch)</th><td>160,000</td><td>400</td></tr>
+              <tr><th scope="row">Coincident</th><td>160,000</td><td>160,000</td></tr></tbody>
+          </table>
+          <p>These are candidate checks. The benchmark separately times index build and query and verifies the entire output pair set.</p>
         </section>
-        <section>
-          <h2>Design constraints</h2><p>Use explicit database units, an agreed die orientation, and a one-to-one pairing rule. A geometrically plausible neighbor can still be connected to the wrong net.</p>
-        </section>
-        <section>
-          <h2>Approach</h2><p>Normalize each die to a common frame, then compare intended pad pairs by identifier. For unlabeled candidate searches, index centers in spatial buckets and inspect only buckets intersecting the tolerance window. Report missing, duplicate, and conflicting labels separately.</p>
-        </section>
-        <section>
-          <h2>Example workflow</h2><p>Overlay two synthetic pad arrays with the lab. Change the X/Y offsets and tolerance, then compare each die-B pad against the die-A pad with the same row and column.</p>
-        </section>
-        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Source pads</strong><span>IDs, centers, and die frames.</span></li><li><strong>Normalize</strong><span>Transform into a shared frame.</span></li><li><strong>Find candidates</strong><span>Direct ID lookup or spatial grid.</span></li><li><strong>Review</strong><span>Separate geometry and net-label findings.</span></li></ol></figure></section>
         <section><h2>Synthetic overlay and numerical validation</h2><p>The overlay shows paired centers within and outside tolerance. For indexed searches the browser verifies the entire pair set against all-pairs search. The reproducible fixtures cover multiple sizes, grid densities, duplicate coordinates, and zero tolerance. Candidate checks and elapsed times are reported separately.</p><figure class="technical-figure"><img src="../assets/hybrid-overlay.webp" alt="Synthetic pad overlay showing offset pairs and several mismatched centers." loading="lazy" width="640" height="360"><figcaption>Screenshot of the public alignment model with an X offset and the default tolerance.</figcaption></figure><p><a href="../articles/hybrid-bond-scale.html">Read Hybrid Bond Verification at Scale</a></p></section>
         <section>
           <h2>Validation checks</h2><p>With zero offset and a 4 µm tolerance, every synthetic pair should match. At zero tolerance, fixed placement variations are flagged. Adjust the offsets to see the boundary move. The lab tests Euclidean center distance using a simplified translation model.</p>
@@ -73,10 +71,6 @@
           <h2>Limitations and next steps</h2><p>A geometry match alone cannot establish electrical connectivity. A fuller example would add mirrored transforms, pad-shape overlap, and independent net-label tests.</p>
         </section>
 
-        <section>
-          <h2>Interpreting the comparison</h2>
-          <p>For a regular synthetic fixture with 400 pads per die, the indexed scan checks 400 candidate pairs at a 24 µm pitch and 4 µm tolerance, while all-pairs search checks 160,000. With all 400 points coincident, both approaches check 160,000 pairs. The benchmark verifies the complete output sets and reports index and query timing separately.</p>
-        </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="../research.html#hybrid-lab">Try the alignment lab</a><a class="secondary" href="../research.html#hb-benchmark">Compare search algorithms</a></div>
       </article>
       <footer class="page-footer">

@@ -46,10 +46,21 @@ for filename, ylabel, maximum, tick, threshold, metric in [
         axis.legend(loc='upper left', ncols=2, frameon=False, handlelength=1.2, fontsize=9)
     else:
         area = [DATA[k]['area_um2'] for k in ORDER]
+        feasible = [all(case['pass'] for case in DATA[key]['scenarios'].values()) for key in ORDER]
         bars = axis.bar(range(len(ORDER)), area, color='#477d74', edgecolor='#374e4b', width=.52)
-        axis.bar_label(bars, labels=[f'{a:,.0f}' for a in area], padding=3, fontsize=10)
+        for bar, passes in zip(bars, feasible):
+            if not passes:
+                bar.set(facecolor='#fffdfa', edgecolor='#963b14', hatch='///')
+        axis.bar_label(bars, labels=[f'{a:,.0f}' if passes else f'{a:,.0f}\nFails'
+                                    for a, passes in zip(area, feasible)], padding=3, fontsize=10)
+    if metric:
+        values = {key: {model: metric(DATA[key]['scenarios'][model]) for model in ('A', 'B')}
+                  for key in ORDER}
+        provenance = {'values': values, 'limit': threshold}
+    else:
+        provenance = {'values': dict(zip(ORDER, area)), 'passes_both': dict(zip(ORDER, feasible))}
     target = ROOT / 'figures' / (filename + '.svg')
-    fig.savefig(target, metadata={'Date': None})
+    fig.savefig(target, metadata={'Date': None, 'Title': ylabel, 'Description': json.dumps(provenance, sort_keys=True)})
     # Strip the SVG backend's trailing spaces while retaining path command line breaks.
     target.write_text('\n'.join(line.rstrip() for line in target.read_text().splitlines()) + '\n')
     plt.close(fig)

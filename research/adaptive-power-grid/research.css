@@ -3,13 +3,7 @@
   font-size: clamp(2.35rem, 5vw, 4.65rem);
   line-height: 1.06;
 }
-.research-page:has(.technical-article) .page-hero h1 {
-  max-width: 32ch;
-  font-size: clamp(2.15rem, 4.65vw, 3.95rem);
-  text-wrap: balance;
-}
 .research-page .page-hero .hero-intro { max-width: 62ch; }
-.research-page .research-lede { font-size: 1.12rem; }
 .research-page .research-section-nav { margin-block: 1rem 2rem; }
 .research-page .research-section-nav a { min-height: 44px; }
 .research-page .finding { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
@@ -28,7 +22,6 @@
 .research-page .reported-checks dd { margin: 0; font-variant-numeric: tabular-nums; }
 .research-page .reference-list { padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
 .research-page .reference-list li { margin-bottom: .7rem; }
-.research-page .research-equations { line-height: 1.65; }
 .research-page .source-actions { margin-top: 1rem; }
 @media (max-width: 900px) {
   .research-page .figure-grid { grid-template-columns: 1fr; }
@@ -36,4 +29,39 @@
 @media (max-width: 470px) {
   .research-page .reported-checks { grid-template-columns: 1fr; }
   .research-page .reported-checks dd { padding-bottom: .35rem; }
+}
+
+.research-page .research-title h1 {
+  font-size: clamp(2rem, 4.65vw, 3.75rem);
+  max-width: 24ch;
+}
+.research-overview {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  grid-template-areas: 'question circuit' 'evidence circuit';
+  gap: .75rem clamp(1.2rem, 3vw, 2.8rem);
+}
+.research-question { grid-area: question; }
+.research-question p { margin-bottom: 0; }
+.research-evidence { grid-area: evidence; }
+.research-overview h2 { font-size: clamp(1.45rem, 2.5vw, 2.15rem); }
+.research-overview .research-figure { grid-area: circuit; align-self: center; margin: 0; }
+.research-highlights { margin: 0; }
+.research-highlights div { padding: .68rem 0; border-top: 1px solid var(--line); }
+.research-highlights dt { color: var(--muted); font-size: .85rem; }
+.research-highlights dd { margin: .2rem 0 0; }
+.research-highlights dd strong { font-size: clamp(1.25rem, 2.3vw, 1.85rem); display: block; font-variant-numeric: tabular-nums; }
+.research-highlights dd span { color: var(--muted); }
+.research-scope { font-size: .9rem; }
+.math-scroll {
+  overflow: auto;
+  padding: .75rem 1rem;
+  background: var(--control);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.math-scroll math { width: max-content; min-width: 0; font-size: 1.15rem; }
+.research-page #reduction { scroll-margin-block-start: 1rem; }
+@media (max-width: 900px) {
+  .research-page .research-overview { grid-template-columns: 1fr; grid-template-areas: "question" "circuit" "evidence"; }
 }
