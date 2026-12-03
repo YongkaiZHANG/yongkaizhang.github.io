@@ -163,12 +163,27 @@ try {
   await initialNote.locator('summary').focus();
   await page.keyboard.press('Enter');
   assert.equal(await initialNote.getAttribute('open'), '');
-  for (const id of noteIds) {
-    await page.goto(base + '/notes.html#' + id);
-    await page.locator('#' + id + '[open] .note-body').waitFor();
+  const headingIsVisible = selector => {
+    const target = document.querySelector(selector)?.getBoundingClientRect();
+    const sidebar = document.querySelector('.sidebar').getBoundingClientRect();
+    return target && target.top >= 0 && target.bottom <= innerHeight &&
+      (sidebar.right <= target.left || target.top >= sidebar.bottom);
+  };
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['light', 'dark']) {
+      if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
+      for (const id of noteIds) {
+        await page.goto(base + '/notes.html#' + id);
+        await page.locator('#' + id + '[open] .note-body').waitFor();
+        await page.waitForFunction(headingIsVisible, '#' + id + ' summary');
+      }
+      await page.reload();
+      await page.locator('#' + noteIds.at(-1) + '[open] .note-body').waitFor();
+      await page.goto(base + '/research/adaptive-power-grid/research-001.html#reduction');
+      await page.waitForFunction(headingIsVisible, '#reduction h2');
+    }
   }
-  await page.reload();
-  await page.locator('#' + noteIds.at(-1) + '[open] .note-body').waitFor();
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   const researchSeries = '/research/adaptive-power-grid/';

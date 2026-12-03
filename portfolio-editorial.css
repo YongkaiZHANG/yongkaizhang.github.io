@@ -107,6 +107,7 @@
 }
 @media (max-width: 700px) {
   .editorial-split, .notes-groups { grid-template-columns: 1fr; }
+  .note-entry { scroll-margin-block-start: 12rem; }
   .hero.editorial-hero { padding-block: 25px; }
   .case-gallery { gap: .85rem; }
 }
