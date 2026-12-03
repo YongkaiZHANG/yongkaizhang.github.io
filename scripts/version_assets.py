@@ -49,7 +49,8 @@ def versioned_files(root):
         in_progress.remove(path)
         return original
 
-    pages = [*root.glob('*.html'), *root.glob('articles/*.html'), *root.glob('projects/*.html')]
+    pages = [*root.glob('*.html'), *root.glob('articles/*.html'), *root.glob('projects/*.html'),
+             *root.glob('research/**/*.html')]
     for page in pages:
         rendered[page] = rewrite(page, HTML_REFERENCE, ENTRY_ASSETS, page.read_text()).encode()
     return rendered

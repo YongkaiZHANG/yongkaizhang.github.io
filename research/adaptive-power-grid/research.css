@@ -1,0 +1,39 @@
+.research-page .page-hero h1 {
+  max-width: 24ch;
+  font-size: clamp(2.35rem, 5vw, 4.65rem);
+  line-height: 1.06;
+}
+.research-page:has(.technical-article) .page-hero h1 {
+  max-width: 32ch;
+  font-size: clamp(2.15rem, 4.65vw, 3.95rem);
+  text-wrap: balance;
+}
+.research-page .page-hero .hero-intro { max-width: 62ch; }
+.research-page .research-lede { font-size: 1.12rem; }
+.research-page .research-section-nav { margin-block: 1rem 2rem; }
+.research-page .research-section-nav a { min-height: 44px; }
+.research-page .finding { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
+.research-page .figure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.research-page .research-figure { margin: 1rem 0 1.45rem; }
+.research-page .research-figure img { width: 100%; max-width: 650px; height: auto; display: block; border-radius: 12px; }
+.research-page .figure-grid .research-figure { margin: 0; }
+.research-page .research-figure figcaption { margin-top: .55rem; max-width: 63ch; color: var(--muted); font-size: .9rem; }
+.research-page .results-table-region { overflow: auto; max-width: 100%; margin-top: 1.2rem; }
+.research-page .results-table { border-collapse: collapse; width: 100%; min-width: 37rem; font-variant-numeric: tabular-nums; }
+.research-page .results-table caption { color: var(--muted); text-align: left; padding-bottom: .65rem; }
+.research-page .results-table :is(td, th) { padding: .55rem .65rem; border-bottom: 1px solid var(--line); text-align: right; }
+.research-page .results-table :is(th:first-child, th[scope="row"]) { text-align: left; }
+.research-page .results-table tbody tr:last-child { background: var(--active); }
+.research-page .reported-checks { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .45rem .8rem; }
+.research-page .reported-checks dd { margin: 0; font-variant-numeric: tabular-nums; }
+.research-page .reference-list { padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
+.research-page .reference-list li { margin-bottom: .7rem; }
+.research-page .research-equations { line-height: 1.65; }
+.research-page .source-actions { margin-top: 1rem; }
+@media (max-width: 900px) {
+  .research-page .figure-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 470px) {
+  .research-page .reported-checks { grid-template-columns: 1fr; }
+  .research-page .reported-checks dd { padding-bottom: .35rem; }
+}

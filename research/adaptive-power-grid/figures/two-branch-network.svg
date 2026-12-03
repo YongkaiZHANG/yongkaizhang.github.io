@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 348" role="img" aria-labelledby="title description">
+  <title id="title">Two-branch synthetic supply network</title>
+  <desc id="description">An ideal 1.2 volt source feeds two parallel paths. Each path contains an external width-dependent resistor and an internal IP resistor separated by a port. The branches join at the hidden load node, and a 60 milliamp current sink flows to ideal VSS.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#385e58"/></marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="346" rx="14" fill="#fffdfa" stroke="#ded3c6"/>
+  <rect x="316" y="32" width="300" height="229" rx="11" fill="#f3f5ef" stroke="#97aaa2" stroke-dasharray="6 4"/>
+  <g fill="#30271e" font-family="Arial,sans-serif" font-size="21">
+    <text x="30" y="55">Ideal 1.2 V</text><text x="337" y="61" fill="#385e58">IP interior</text>
+    <text x="152" y="95">R₁(W₁)</text><text x="151" y="205">R₂(W₂)</text>
+    <text x="383" y="94">r₁</text><text x="383" y="204">r₂</text>
+    <text x="270" y="159">p₁</text><text x="270" y="270">p₂</text>
+    <text x="527" y="177">Node x</text><text x="531" y="233">60 mA</text>
+    <text x="539" y="311">Ideal VSS</text>
+    <text x="181" y="155" fill="#385e58">I₁</text><text x="181" y="265" fill="#385e58">I₂</text>
+  </g>
+  <g fill="none" stroke="#3b342c" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M67 70V230M67 120H135l8-10 10 20 10-20 10 20 10-20 10 20 10-20 8 10H351l8-10 10 20 10-20 10 20 10-20 10 20 10-20 8 10H508V230M67 230H135l8-10 10 20 10-20 10 20 10-20 10 20 10-20 8 10H351l8-10 10 20 10-20 10 20 10-20 10 20 10-20 8 10H508M508 175H518V255M518 291V303M503 303H533M508 309H528M513 315H523"/>
+    <circle cx="518" cy="273" r="18" fill="#fffdfa"/>
+  </g>
+  <g fill="#963b14"><circle cx="283" cy="120" r="5"/><circle cx="283" cy="230" r="5"/><circle cx="508" cy="175" r="5"/></g>
+  <g fill="none" stroke="#385e58" stroke-width="2" marker-end="url(#arrow)"><path d="M140 148H172"/><path d="M140 258H172"/><path d="M518 263V281"/></g>
+</svg>

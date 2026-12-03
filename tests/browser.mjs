@@ -145,9 +145,49 @@ try {
   await page.locator('#benchmark-results').waitFor();
   assert.match(await page.locator('#benchmark-status').innerText(), /Both methods found the same/);
 
+  const researchSeries = '/research/adaptive-power-grid/';
+  const researchArticle = researchSeries + 'research-001.html';
+  await page.goto(base + '/research.html');
+  await page.getByRole('link', { name: 'Explore Adaptive Power Grid Synthesis' }).click();
+  assert.equal(new URL(page.url()).pathname, researchSeries);
+  await page.locator('main a[href="research-001.html"]').click();
+  assert.equal(new URL(page.url()).pathname, researchArticle);
+  assert.match(await page.locator('h1').innerText(), /Hierarchical Electrical Modeling/);
+  const figures = await page.locator('.research-figure img').evaluateAll(images =>
+    images.map(image => image.complete && image.naturalWidth > 0 && image.alt.length > 0));
+  assert.deepEqual(figures, Array(5).fill(true));
+  for (const [label, filename] of [
+    ['Python experiment', 'pdn_research_001.py'],
+    ['Raw JSON results', 'pdn_research_001_results.json'],
+    ['Plot source', 'make_figures.py']
+  ]) {
+    const event = page.waitForEvent('download');
+    await page.getByRole('link', { name: label, exact: true }).click();
+    const download = await event;
+    assert.equal(download.suggestedFilename(), filename);
+    const contents = await readFile(await download.path(), 'utf8');
+    if (filename.endsWith('.py')) {
+      assert.match(contents, /import (numpy|matplotlib)/);
+      continue;
+    }
+    const data = JSON.parse(contents);
+    assert.equal(data.network_checks, 3200);
+    for (const [key, design] of Object.entries(data.designs)) {
+      const row = page.locator(`[data-design="${key}"]`);
+      const metrics = ['A', 'B'].map(model => {
+        const { internal_drop_mV: drop, EM_utilization: em } = design.scenarios[model];
+        return `${drop.toFixed(5)} / ${(Math.max(...em) * 100).toFixed(3)}%`;
+      });
+      assert.deepEqual(await row.locator('td').allTextContents(), [
+        design.width_um.join(' / '), design.area_um2.toLocaleString('en-US'), ...metrics,
+        Object.values(design.scenarios).every(model => model.pass) ? 'Yes' : 'No'
+      ]);
+    }
+  }
+
   if (process.env.AXE_SCRIPT) {
     for (const theme of ['light', 'dark']) {
-      for (const path of ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html', '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html']) {
+      for (const path of ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html', '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle]) {
         await page.goto(base + path);
         if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
         await page.addScriptTag({ path: process.env.AXE_SCRIPT });
@@ -202,8 +242,8 @@ try {
     assert.equal((await page.request.get(base + path)).status(), 200, path);
   }
   assert.deepEqual(faults, []);
-  console.log('Verified ' + paths.length + ' pages at 320, 768, and 1440 px, keyboard and theme controls, all eight labs, exports, downloads, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on seven representative pages in both themes.');
+  console.log('Verified ' + paths.length + ' pages at 320, 768, and 1440 px, keyboard and theme controls, all eight labs, exports, downloads, research figures and data, worker recovery, and browser error checks.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on nine representative pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([
