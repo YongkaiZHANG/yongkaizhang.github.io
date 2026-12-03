@@ -67,7 +67,7 @@
 </section>
 <section><h2>Routing needs a directional state</h2>
 <p>If two routes reach the same cell from different directions, the next turn can give them different future costs. Use the state (<var>x</var>, <var>y</var>, direction). For a step of unit cost and bend penalty λ ≥ 0, the accumulated cost is length + λ × bends. Manhattan distance ignores future bends and obstacles, so it remains a lower bound.</p>
-<pre><code>push start with cost 0
+<pre tabindex="0" role="region" aria-label="Directional routing pseudocode"><code>push start with cost 0
 while frontier is nonempty:
     state ← remove minimum estimated total cost
     for each legal neighbor and new direction:

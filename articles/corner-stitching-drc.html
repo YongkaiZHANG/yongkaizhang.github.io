@@ -63,7 +63,7 @@
 </section>
 <section><h2>What makes a rule local?</h2>
 <p>In the spacing demo, each result depends only on two rectangles and a fixed rule. Define Δx as the gap between the x intervals, clamped to zero if they overlap, and likewise for Δy. Spacing fails when Δx² + Δy² &lt; s². A pair of unchanged rectangles cannot change classification unless the threshold changes.</p>
-<pre><code>retain old violations with two unchanged endpoints
+<pre tabindex="0" role="region" aria-label="Incremental DRC pseudocode"><code>retain old violations with two unchanged endpoints
 remove findings linked to moved or deleted shapes
 for each surviving edited shape:
     check its pairs with all other shapes once

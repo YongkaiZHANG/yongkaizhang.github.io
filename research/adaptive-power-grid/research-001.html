@@ -163,7 +163,7 @@
         <section id="reproduce">
           <h2>Reproduction</h2>
           <p>The original Issue #1 Python script was rerun on macOS arm64 with Python 3.12.16 and NumPy 2.3.5. The plots read the saved JSON directly. The verification test compares results with documented tolerances across runtimes and checks the four width choices and feasibility flags exactly.</p>
-          <pre><code>cd research/adaptive-power-grid
+          <pre tabindex="0" role="region" aria-label="Research 001 reproduction commands"><code>cd research/adaptive-power-grid
 python -m pip install numpy==2.3.5
 python pdn_research_001.py &gt; results-rerun.json</code></pre>
           <div class="actions source-actions"><a class="secondary" href="pdn_research_001.py" download>Python experiment</a><a class="secondary" href="pdn_research_001_results.json" download>Raw JSON results</a><a class="secondary" href="make_figures.py" download>Plot source</a></div>

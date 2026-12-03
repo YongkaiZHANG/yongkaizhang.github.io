@@ -1,6 +1,6 @@
 # Issue #3 visual review
 
-The baseline is `8b9ad9c310f4078237de2ed3f562be54c77138cc`, the merge of PR #2. The after captures show `7fb5eb892986a2496458e407849f03b7dd3c3298`. This review folder is outside the public site.
+The baseline is `8b9ad9c310f4078237de2ed3f562be54c77138cc`, the merge of PR #2. The after captures show `7fb5eb892986a2496458e407849f03b7dd3c3298`. A subsequent accessibility patch adds keyboard focus and names to scrollable code blocks. The captures and load observations are from the pictured revision. This review folder is outside the public site.
 
 ## Rendered comparisons
 
@@ -33,4 +33,4 @@ The Matplotlib 3.10.8 generator reads the existing Research 001 JSON and produce
 
 ## Validation
 
-Local static validation covered 17 pages and the recursive versioned asset graph. Five Python tests, 19 Node tests, and JavaScript syntax checks passed after `npm ci`. The pinned Playwright Chromium suite passed at 320, 390, 768, and 1440 px in both themes. Axe passed on nine pages in both themes. Checks include note fragments, MathML layout, figure metadata against saved data, SVG resource safety, downloads, JSON exports, worker lifecycle, and existing tools and labs. Public Pages deployment of these changes requires the review merge.
+Local static validation covered 17 pages and the recursive versioned asset graph. Five Python tests, 19 Node tests, and JavaScript syntax checks passed after `npm ci`. The pinned Playwright Chromium suite passed at 320, 390, 768, and 1440 px in both themes. Axe passed on nine desktop and eight mobile pages in both themes. Checks include note fragments, MathML layout, figure metadata against saved data, SVG resource safety, downloads, JSON exports, worker lifecycle, and existing tools and labs. Public Pages deployment of these changes requires the review merge.

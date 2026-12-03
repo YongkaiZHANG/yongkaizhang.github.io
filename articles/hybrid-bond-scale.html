@@ -63,7 +63,7 @@
 <section><h2>Use the exact predicate after a cheap lookup</h2>
 <p>The benchmark finds all pairs whose center distance satisfies (xₐ − xᵦ)² + (yₐ − yᵦ)² ≤ τ². All-pairs search checks |A| × |B| points. With a grid cell width of τ &gt; 0, each A point intersects at most three cells per axis. The square query is conservative: diagonal candidates still need the exact circular predicate.</p>
 <figure class="technical-figure"><ol class="engineering-flow"><li><strong>Normalize</strong><span>Convert units and align references.</span></li><li><strong>Index</strong><span>Bucket transformed die-B centers.</span></li><li><strong>Query</strong><span>Gather candidates inside the tolerance window.</span></li><li><strong>Verify</strong><span>Apply the exact predicate and compare identities where available.</span></li></ol><figcaption>Conceptual verification flow. The browser benchmark starts after normalization and measures geometric candidate search.</figcaption></figure>
-<pre><code>index ← grid of die-B pad centers
+<pre tabindex="0" role="region" aria-label="Spatial search pseudocode"><code>index ← grid of die-B pad centers
 for each pad a in die A:
     for each cell intersecting a ± tolerance:
         for each pad b in that cell:
