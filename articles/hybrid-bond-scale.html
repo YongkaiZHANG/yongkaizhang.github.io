@@ -23,15 +23,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/articles/hybrid-bond-scale.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css?v=3.1">
-  <script src="../main.js?v=3" defer></script>
+  <link rel="stylesheet" href="../style.css?v=ed05ef13f4d0fd3c">
+  <script src="../main.js?v=11a3d0710bf254a4" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Hybrid Bond Verification at Scale", "description": "Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.", "url": "https://yongkaizhang.github.io/articles/hybrid-bond-scale.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="shell">
     <aside class="sidebar" aria-label="Site sidebar">
-      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+      <a class="identity" href="../">
         <span class="monogram" aria-hidden="true">YZ</span>
         <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
       </a>
@@ -67,7 +67,8 @@ for each pad a in die A:
         for each pad b in that cell:
             if squared_distance(a, b) ≤ tolerance²:
                 emit (a.id, b.id)</code></pre>
-<p>With bounded occupancy and a fixed query footprint, expected search work is O(|B| + |A| + C), where C is the candidate count, assuming near-constant hash lookup. Dense clusters can make C approach |A| × |B|. A unique known pad ID admits a direct map and is often preferable for testing intended assignments. A geometric many-to-many result is also different from a constrained one-to-one assignment.</p>
+<p>Let <var>C</var> be the number of distance checks after bucketing and <var>M</var> the number of matching pairs emitted by either method. With typical constant-time hash operations, index construction takes expected O(|B|) time and the fixed-footprint query takes expected O(|A| + C) time, including writing results. All-pairs search has no build stage and checks |A| × |B| pairs. The independent agreement check sorts the indexed output outside the timed trials.
+</p><p>The two input arrays use O(|A| + |B|) storage. The index adds O(|B|) storage for bucket entries and references. Bucketing visits candidates directly and does not retain a separate list of all <var>C</var> checks. Both implementations retain the <var>M</var> output pairs in O(M) space. Coincident or sufficiently dense datasets can make <var>C</var> and <var>M</var> approach |A| × |B|, so output space can be quadratic even with a linear-size index. The benchmark caps the coincident fixture at 400 pads per die.</p>
 </section>
 
 <section><h2>Resolve ambiguity before accepting correspondence</h2>

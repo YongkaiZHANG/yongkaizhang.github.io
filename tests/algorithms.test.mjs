@@ -233,3 +233,41 @@ test('IR retains small drops and a uniformly scaled network is still solvable', 
   assert.equal(solvePowerNetwork(3, [[1, 2, 1e15]], [0, 0, 1e-16], 1), null);
   assert.throws(() => solvePowerNetwork(2, [[0, 1, 0]], [0, 0], 1), RangeError);
 });
+
+test('hybrid search methods reject the same invalid domains and preserve very small distances', () => {
+  const point = [{ x: 0, y: 0 }];
+  for (const search of [allPairs, spatialBuckets]) {
+    for (const tolerance of [-1, NaN, Infinity, '4', Number.MAX_VALUE]) {
+      assert.throws(() => search(point, point, tolerance), RangeError);
+    }
+    for (const invalid of [NaN, Infinity, Number.MAX_VALUE, '0', undefined]) {
+      assert.throws(() => search([{ x: invalid, y: 0 }], point, 0), RangeError);
+      assert.throws(() => search(point, [{ x: 0, y: invalid }], 0), RangeError);
+    }
+    assert.throws(() => search({}, point, 0), TypeError);
+    assert.deepEqual(search(point, [{ x: 1e-200, y: 0 }], 0).matches, []);
+    assert.deepEqual(search(point, [{ x: 1e-200, y: 0 }], 1e-200).matches, [0]);
+    assert.deepEqual(search(point, [{ x: 2e-200, y: 0 }], 1e-200).matches, []);
+  }
+});
+
+test('educational models reject invalid shape, routing, device, and network inputs', () => {
+  assert.throws(() => cornerTiles([[1], [1, 0]]), RangeError);
+  assert.throws(() => cornerTiles([[2]]), RangeError);
+  for (const invalid of [{ right: NaN }, { bottom: 1 }, { id: 2 }]) {
+    assert.throws(() => spacingViolations([{ ...spacingFixture[0], ...invalid }], 1), RangeError);
+  }
+  assert.throws(() => matchNetlists(referenceNetlist, { ...referenceNetlist, devices: [{ type: 'X', nets: [null] }] }), RangeError);
+  const route = { ...routingFixture, bend: 1, clearance: 0 };
+  for (const invalid of [{ bend: -1 }, { clearance: NaN }, { start: [1.5, 0] }, { blocked: [[999, 0]] }]) {
+    assert.throws(() => routeGrid({ ...route, ...invalid }), RangeError);
+  }
+  assert.equal(routeGrid({ ...route, start: [-1, 0] }).cost, null);
+  for (const args of [[['AA'], 1, 0], [['AC'], 1, 0], [['AB'], [1], 0], [['AB'], 1, 0, [[null]]]]) {
+    assert.throws(() => compareCentroids(...args), RangeError);
+  }
+  for (const args of [
+    [2, [[0, 3, 1]], [0, 1], 1], [2, [[0, 0, 1]], [0, 1], 1],
+    [2, [[0, 1, 1]], [0, NaN], 1], [2, [[0, 1, 1]], [0], 1], [2, [[0, 1, 1]], [0, 1], Infinity]
+  ]) assert.throws(() => solvePowerNetwork(...args), RangeError);
+});

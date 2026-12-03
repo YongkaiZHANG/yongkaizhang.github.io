@@ -59,7 +59,7 @@ class Page(HTMLParser):
 
 
 def main():
-    pages = {file.relative_to(ROOT).as_posix(): Page(file) for file in ROOT.rglob('*.html') if '.git' not in file.parts}
+    pages = {file.relative_to(ROOT).as_posix(): Page(file) for file in ROOT.rglob('*.html') if not {'.git', 'node_modules', 'test-artifacts'}.intersection(file.parts)}
     errors = []
 
     def check(source, reference):

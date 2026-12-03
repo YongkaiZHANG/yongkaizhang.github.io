@@ -1,5 +1,9 @@
 /** Decompose the raster into horizontal runs, merging vertically identical runs. */
 export function cornerTiles(grid) {
+  if (!Array.isArray(grid) || grid.some(row => !Array.isArray(row) || row.length !== grid[0].length ||
+      row.some(cell => ![0, 1, false, true].includes(cell)))) {
+    throw new RangeError('Corner tiles require a rectangular binary raster');
+  }
   const tiles = [];
   let previous = new Map();
   for (const [y, row] of grid.entries()) {
@@ -49,7 +53,7 @@ function checkSpacing(rectangles, spacing, changed, previous) {
       const dx = Math.max(gapX, 0);
       const dy = Math.max(gapY, 0);
       checks++;
-      if ((gapX < 0 && gapY < 0) || dx * dx + dy * dy < spacing * spacing) {
+      if ((gapX < 0 && gapY < 0) || Math.hypot(dx, dy) < spacing) {
         violations.push([a.id, b.id].sort());
       }
     }
@@ -62,6 +66,10 @@ export function spacingViolations(rectangles, spacing) {
 }
 
 export function updateSpacing(rectangles, spacing, previous = null) {
+  if (!Array.isArray(rectangles) || rectangles.some(shape => typeof shape?.id !== 'string' || !shape.id ||
+      ![shape.x, shape.y, shape.right, shape.bottom].every(Number.isFinite) || shape.x >= shape.right || shape.y >= shape.bottom)) {
+    throw new RangeError('Rectangles require string IDs, finite bounds, and positive area');
+  }
   const signatures = new Map(rectangles.map(({ id, x, y, right, bottom }) => [id, [x, y, right, bottom].join(',')]));
   if (signatures.size !== rectangles.length) throw new RangeError('Rectangle IDs must be unique');
   if (!Number.isFinite(spacing) || spacing < 0) throw new RangeError('Spacing must be nonnegative and finite');
@@ -75,6 +83,15 @@ export function updateSpacing(rectangles, spacing, previous = null) {
 
 /** Typed device incidence with fixed external ports and ordered device terminals. */
 export function matchNetlists(reference, sample) {
+  const isName = value => typeof value === 'string' && value.length > 0;
+  for (const netlist of [reference, sample]) {
+    if (!netlist?.ports || typeof netlist.ports !== 'object' || Array.isArray(netlist.ports) ||
+        !Object.values(netlist.ports).every(isName) || !Array.isArray(netlist.devices) ||
+        netlist.devices.some(device => !isName(device?.type) || !Array.isArray(device.nets) ||
+          device.nets.length === 0 || !device.nets.every(isName))) {
+      throw new RangeError('Netlists require named ports, typed devices, and ordered named terminals');
+    }
+  }
   if (reference.devices.length !== sample.devices.length ||
       Object.keys(reference.ports).length !== Object.keys(sample.ports).length) return false;
 
@@ -108,9 +125,18 @@ export function matchNetlists(reference, sample) {
 const steps = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
 export function routeGrid({ width, height, blocked, start, end, bend, clearance }) {
+  const gridPoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isSafeInteger);
+  const inBounds = (x, y) => x >= 0 && x < width && y >= 0 && y < height;
+  if (![width, height].every(value => Number.isSafeInteger(value) && value > 0) ||
+      ![bend, clearance].every(value => Number.isFinite(value) && value >= 0) ||
+      !Number.isFinite(width * height * 4 * (1 + bend)) ||
+      !gridPoint(start) || !gridPoint(end) || !Array.isArray(blocked) ||
+      blocked.some(point => !gridPoint(point) || !inBounds(...point))) {
+    throw new RangeError('Routing requires an integer grid, valid obstacles, and nonnegative finite costs');
+  }
   const key = (x, y, dir) => [x, y, dir].join(':');
   const distance = (x, y, target) => Math.abs(x - target[0]) + Math.abs(y - target[1]);
-  const legal = (x, y) => x >= 0 && x < width && y >= 0 && y < height &&
+  const legal = (x, y) => inBounds(x, y) &&
     blocked.every(cell => distance(x, y, cell) > clearance);
   if (!legal(...start) || !legal(...end)) return { route: [], cost: null, expanded: 0 };
   const entry = { x: start[0], y: start[1], dir: -1, cost: 0, priority: distance(...start, end), parent: null };
@@ -143,13 +169,22 @@ export function routeGrid({ width, height, blocked, start, end, bend, clearance 
 }
 
 export function compareCentroids(pattern, linear, curvature, weights = []) {
-  const [gx, gy] = typeof linear === 'number' ? [linear, 0] : linear;
+  const gradient = typeof linear === 'number' ? [linear, 0] : linear;
+  if (!Array.isArray(gradient) || gradient.length !== 2 || ![...gradient, curvature].every(Number.isFinite) ||
+      !Array.isArray(pattern) || pattern.length === 0 || pattern.some(row =>
+        typeof row !== 'string' || row.length !== pattern[0].length || !/^[AB]+$/.test(row)) ||
+      !pattern.some(row => row.includes('A')) || !pattern.some(row => row.includes('B')) ||
+      !Array.isArray(weights) || weights.length > pattern.length || weights.some(row =>
+        !Array.isArray(row) || row.length > pattern[0].length)) {
+    throw new RangeError('Centroid inputs require a rectangular A/B pattern, numeric coefficients, and aligned weights');
+  }
+  const [gx, gy] = gradient;
   const groups = { A: [], B: [] };
   for (const [row, line] of pattern.entries()) {
     for (const [column, group] of [...line].entries()) {
       const x = column - (line.length - 1) / 2;
       const y = row - (pattern.length - 1) / 2;
-      const weight = weights[row]?.[column] ?? 1;
+      const weight = weights[row]?.[column] === undefined ? 1 : weights[row][column];
       if (!Number.isFinite(weight) || weight <= 0) throw new RangeError('Device weights must be positive and finite');
       groups[group].push({ x, y, weight, value: gx * x + gy * y + curvature * x * x });
     }
@@ -159,18 +194,29 @@ export function compareCentroids(pattern, linear, curvature, weights = []) {
     return units.reduce((sum, unit) => sum + unit[property] * unit.weight, 0) /
       units.reduce((sum, unit) => sum + unit.weight, 0);
   };
-  return { a: [average('A', 'x'), average('A', 'y')], b: [average('B', 'x'), average('B', 'y')],
+  const result = { a: [average('A', 'x'), average('A', 'y')], b: [average('B', 'x'), average('B', 'y')],
     mismatch: average('A', 'value') - average('B', 'value') };
+  if (![...result.a, ...result.b, result.mismatch].every(Number.isFinite)) {
+    throw new RangeError('Centroid inputs exceed numeric precision limits');
+  }
+  return result;
 }
 
 /** Solve a linear resistor network with one fixed supply and constant-current sinks. */
 export function solvePowerNetwork(nodeCount, edges, loads, supply) {
+  const node = value => Number.isInteger(value) && value >= 0 && value < nodeCount;
+  if (!Number.isInteger(nodeCount) || nodeCount < 1 || !Number.isFinite(supply) ||
+      !Array.isArray(loads) || loads.length !== nodeCount || !Array.from(loads).every(Number.isFinite) ||
+      !Array.isArray(edges) || edges.some(edge =>
+        !Array.isArray(edge) || edge.length !== 3 || !node(edge[0]) || !node(edge[1]) || edge[0] === edge[1] ||
+        !Number.isFinite(edge[2]) || edge[2] <= 0 || !Number.isFinite(1 / edge[2]))) {
+    throw new RangeError('Invalid network nodes, loads, supply, or resistance');
+  }
   const n = nodeCount - 1;
   const matrix = Array.from({ length: n }, () => Array(n + 1).fill(0));
   // Solve the voltage drops relative to the supply, so node 0 has known drop zero.
   for (let i = 0; i < n; i++) matrix[i][n] = loads[i + 1];
   for (const [a, b, resistance] of edges) {
-    if (!Number.isFinite(resistance) || resistance <= 0) throw new RangeError('Resistance must be positive and finite');
     const conductance = 1 / resistance;
     for (const [from, to] of [[a, b], [b, a]]) {
       if (from === 0) continue;
@@ -209,5 +255,7 @@ export function solvePowerNetwork(nodeCount, edges, loads, supply) {
     balance[a] += current;
     balance[b] -= current;
   }
-  return { volts, drops, residual: Math.max(0, ...balance.slice(1).map(Math.abs)) };
+  const residual = Math.max(0, ...balance.slice(1).map(Math.abs));
+  if (![...volts, ...drops, residual].every(Number.isFinite)) return null;
+  return { volts, drops, residual };
 }

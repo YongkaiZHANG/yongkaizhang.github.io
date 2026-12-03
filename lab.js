@@ -1,4 +1,5 @@
-import { downloadJSON } from './experiments/canvas.mjs';
+import { downloadJSON } from './experiments/canvas.mjs?v=af7e3ac49b58ba75';
+import { createBenchmarkRunner } from './experiments/benchmark-runner.mjs?v=777c10522c1b8645';
 
 const lab = document.getElementById('hybrid-lab');
 const controls = lab.querySelector('form');
@@ -85,10 +86,11 @@ updateOverlay();
 const benchmarkForm = document.querySelector('.benchmark-controls');
 const runButton = benchmarkForm.querySelector('button[type="submit"]');
 const exportButton = benchmarkForm.querySelector('[data-export]');
+const cancelButton = benchmarkForm.querySelector('[data-cancel]');
 const benchmarkStatus = document.getElementById('benchmark-status');
 const table = document.getElementById('benchmark-results');
 let currentResult;
-let activeWorker;
+
 
 function readBenchmarkInputs() {
   const { size, pitch, searchTolerance, distribution } = benchmarkForm.elements;
@@ -113,7 +115,8 @@ exportButton.addEventListener('click', () => {
 });
 
 function setBusy(busy) {
-  for (const element of benchmarkForm.querySelectorAll('select, button:not([data-export])')) element.disabled = busy;
+  for (const element of benchmarkForm.querySelectorAll('select, button[type=submit], button[type=reset]')) element.disabled = busy;
+  cancelButton.disabled = !busy;
 }
 
 function timingSummary(samples, key) {
@@ -140,36 +143,27 @@ function showBenchmark(inputs, result) {
   table.hidden = false;
 }
 
+const runner = createBenchmarkRunner({
+  createWorker: () => new Worker(new URL('./experiments/benchmark-worker.mjs?v=f5e9e158985c3870', import.meta.url), { type: 'module' }),
+  onResult: showBenchmark,
+  onFinish(error) {
+    if (error) benchmarkStatus.textContent = error;
+    const restoreFocus = document.activeElement === cancelButton || document.activeElement === document.body;
+    setBusy(false);
+    if (restoreFocus) runButton.focus({ preventScroll: true });
+  }
+});
+cancelButton.addEventListener('click', () => runner.cancel());
+window.addEventListener('pagehide', () => runner.cancel());
+
 benchmarkForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (activeWorker) return;
+  if (runner.busy) return;
   const inputs = readBenchmarkInputs();
   currentResult = undefined;
   exportButton.disabled = true;
   table.hidden = true;
   setBusy(true);
   benchmarkStatus.textContent = 'Measuring both search methods…';
-  const finish = error => {
-    if (error) benchmarkStatus.textContent = error;
-    activeWorker?.terminate();
-    activeWorker = undefined;
-    setBusy(false);
-    runButton.focus({ preventScroll: true });
-  };
-  try {
-    activeWorker = new Worker(new URL('./experiments/benchmark-worker.mjs', import.meta.url), { type: 'module' });
-    activeWorker.onmessage = ({ data }) => {
-      try {
-        if (data.error) throw new Error(data.error);
-        showBenchmark(inputs, data.result);
-        finish();
-      } catch (error) {
-        finish(error.message);
-      }
-    };
-    activeWorker.onerror = () => finish('Could not start the benchmark worker. Reload to try again.');
-    activeWorker.postMessage(inputs);
-  } catch {
-    finish('This browser could not start the benchmark worker.');
-  }
+  runner.start(inputs);
 });

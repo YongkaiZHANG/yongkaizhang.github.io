@@ -1,0 +1,8 @@
+{
+  "name": "yongkai-zhang-portfolio-qa",
+  "private": true,
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

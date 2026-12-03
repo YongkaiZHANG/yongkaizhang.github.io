@@ -23,14 +23,14 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/research.html">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=3.1">
-  <script src="main.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=ed05ef13f4d0fd3c">
+  <script src="main.js?v=11a3d0710bf254a4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="shell">
     <aside class="sidebar" aria-label="Site sidebar">
-      <a class="identity" href="./" aria-label="Yongkai Zhang, home">
+      <a class="identity" href="./">
         <span class="monogram" aria-hidden="true">YZ</span>
         <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
       </a>
@@ -98,7 +98,9 @@
           <div><h3>All-pairs search</h3><p>Compare every pad on die A with every pad on die B. With <var>N</var> pads per die, the number of distance checks is <var>N</var>².</p></div>
           <div><h3>Spatial bucketing</h3><p>Index die B on a grid with cells as wide as the tolerance. For each die-A pad, search its own cell and the eight neighbors, then apply the exact distance check to the candidates.</p></div>
         </div>
-        <p>With a bounded number of pads per cell, bucketing uses memory proportional to the pad count and typically keeps search work close to linear. Dense clusters or a tolerance that covers much of the die can bring the cost back toward all-pairs search. When pad IDs are reliable and unique, a direct ID lookup can verify intended pairs without a spatial search.</p>
+        <p>The two input arrays occupy O(|A| + |B|) space. Building the spatial index takes expected O(|B|) work and O(|B|) extra space. The indexed query visits O(|A|) cells under the fixed grid rule and enumerates C candidate pairs. With typical constant-time bucket lookup, query work is expected O(|A| + C). All-pairs search evaluates |A| × |B| pairs without an index.
+        </p>
+        <p>Both methods retain M matching pairs, using O(M) output space. Dense or coincident pads can make both C and M quadratic. The benchmark caps the coincident fixture at 400 pads per die.</p>
         <form class="benchmark-controls">
           <div class="benchmark-field"><label for="benchmark-size">Pads per die</label><select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select></div>
           <div class="benchmark-field"><label for="benchmark-pitch">Pad pitch (µm)</label><select id="benchmark-pitch" name="pitch"><option value="24">24 (regular)</option><option value="4">4 (dense)</option><option value="96">96 (sparse)</option></select></div>
@@ -106,6 +108,7 @@
           <div class="benchmark-field"><label for="benchmark-tolerance">Tolerance (µm)</label><select id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select></div>
           <div class="actions">
             <button type="submit" class="primary">Run comparison</button>
+            <button type="button" class="secondary" data-cancel disabled>Cancel</button>
             <button type="reset" class="secondary">Reset</button>
             <button type="button" class="secondary" data-export disabled>Export JSON</button>
           </div>
@@ -124,7 +127,7 @@
         <p class="lab-tip">Uniform and clustered fixtures have bounded, deterministic placement variation. Duplicate and coincident fixtures preserve exact locations. Timing excludes fixture generation and pair-set verification. A separate worker keeps the page interactive while collecting measurements.</p>
         <noscript><p>Enable JavaScript to run the benchmark.</p></noscript>
       </section>
-      <script type="module" src="lab.js?v=3"></script>
+      <script type="module" src="lab.js?v=b9ebb5b40044614d"></script>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
         <a href="about.html#contact">Contact &amp; site information</a>

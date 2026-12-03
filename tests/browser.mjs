@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = (process.argv[2] || 'http://localhost:8000').replace(/\/$/, '');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 },
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 2, reducedMotion: 'reduce', acceptDownloads: true });
+const page = await context.newPage();
+const artifactDirectory = process.env.BROWSER_ARTIFACT_DIR;
+if (artifactDirectory) {
+  await mkdir(artifactDirectory, { recursive: true });
+  await context.tracing.start({ screenshots: true, snapshots: true });
+}
+let failurePage = page;
 const faults = [];
 page.on('pageerror', error => faults.push(error.message));
 page.on('response', response => {
@@ -129,12 +137,61 @@ try {
       }
     }
   }
+  await page.goto(base + '/about.html#cv');
+  const cvDownload = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download public CV' }).click();
+  assert.equal((await readFile(await (await cvDownload).path())).subarray(0, 5).toString(), '%PDF-');
+
+  const recovery = await context.newPage();
+  failurePage = recovery;
+  await recovery.addInitScript(() => {
+    window.testWorkers = [];
+    window.Worker = class {
+      constructor() { window.testWorkers.push(this); }
+      postMessage() {}
+      terminate() { this.terminated = true; }
+    };
+  });
+  await recovery.goto(base + '/research.html#hb-benchmark');
+  const run = recovery.getByRole('button', { name: 'Run comparison' });
+  const cancel = recovery.getByRole('button', { name: 'Cancel', exact: true });
+  await run.click();
+  assert.equal(await run.isDisabled(), true);
+  await recovery.evaluate(() => { window.staleMessage = window.testWorkers[0].onmessage; });
+  await cancel.click();
+  assert.match(await recovery.locator('#benchmark-status').innerText(), /cancelled/);
+  assert.equal(await run.isEnabled(), true);
+  assert.equal(await recovery.locator('#benchmark-size').isEnabled(), true);
+  assert.equal(await recovery.locator('#hb-benchmark [data-export]').isDisabled(), true);
+  await run.click();
+  await recovery.evaluate(() => window.staleMessage({ data: { error: 'stale result' } }));
+  assert.match(await recovery.locator('#benchmark-status').innerText(), /Measuring/);
+  await recovery.evaluate(() => window.testWorkers[1].onmessageerror());
+  assert.match(await recovery.locator('#benchmark-status').innerText(), /could not be read/);
+  assert.equal(await run.isEnabled(), true);
+  await run.click();
+  await recovery.evaluate(() => window.testWorkers[2].onerror({ preventDefault() {} }));
+  assert.match(await recovery.locator('#benchmark-status').innerText(), /failed to start or run/);
+  assert.equal(await recovery.evaluate(() => window.testWorkers.every(worker => worker.terminated)), true);
+  assert.equal(await cancel.isDisabled(), true);
+  await recovery.close();
+  failurePage = page;
+
   for (const path of ['/cv.pdf', '/examples/pixel-array.xlsx', '/examples/floorplan.svg', '/examples/array-summary.il']) {
     assert.equal((await page.request.get(base + path)).status(), 200, path);
   }
   assert.deepEqual(faults, []);
-  console.log('Verified ' + paths.length + ' pages at 320, 768, and 1440 px, keyboard and theme controls, all eight labs, exports, downloads, and browser error checks.');
+  console.log('Verified ' + paths.length + ' pages at 320, 768, and 1440 px, keyboard and theme controls, all eight labs, exports, downloads, worker recovery, and browser error checks.');
   if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on seven representative pages in both themes.');
+} catch (error) {
+  if (artifactDirectory) {
+    await Promise.allSettled([
+      failurePage.screenshot({ path: join(artifactDirectory, 'failure.png'), fullPage: true, timeout: 5000 }),
+      writeFile(join(artifactDirectory, 'failure.txt'), error.stack + '\n' + faults.join('\n')),
+      context.tracing.stop({ path: join(artifactDirectory, 'trace.zip') })
+    ]);
+  }
+  throw error;
 } finally {
   await browser.close();
 }

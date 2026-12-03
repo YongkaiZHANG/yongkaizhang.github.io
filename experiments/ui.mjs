@@ -1,6 +1,6 @@
-import { resizeCanvas, downloadJSON } from './canvas.mjs';
-import { cornerTiles, spacingViolations, updateSpacing, matchNetlists, routeGrid, compareCentroids, solvePowerNetwork } from './models.mjs?v=2';
-import { routingFixture, spacingFixture, referenceNetlist, sampleNetlist, centroidPatterns } from './fixtures.mjs';
+import { resizeCanvas, downloadJSON } from './canvas.mjs?v=af7e3ac49b58ba75';
+import { cornerTiles, spacingViolations, updateSpacing, matchNetlists, routeGrid, compareCentroids, solvePowerNetwork } from './models.mjs?v=ab42ee4a6f88e4ae';
+import { routingFixture, spacingFixture, referenceNetlist, sampleNetlist, centroidPatterns } from './fixtures.mjs?v=282f90e7c05cdb5b';
 
 const palette = {
   background: '#251f22', grid: '#51474a', orange: '#ffb378',

@@ -8,6 +8,8 @@ Run from the repository root:
 
 ```sh
 python3 scripts/check_site.py
+python3 scripts/version_assets.py --check
+python3 -m unittest discover -s tests -p 'test_*.py'
 node --test tests/*.test.mjs
 python3 -m http.server 8000
 ```
@@ -20,14 +22,30 @@ Only public or synthetic inputs belong in the repository. Keep case-study exampl
 
 ## Browser checks
 
-The optional Chromium regression suite uses Playwright as a development tool. It does not affect the deployed site. Install it temporarily or make an existing Playwright installation available to Node:
+The test-only dependencies come from `package-lock.json`. GitHub Actions preserves the static checks and model tests and then runs Playwright and axe against a local static server. Failed browser runs retain the server log and any captured screenshot, trace, and error log.
 
 ```sh
-npm install --prefix /tmp/portfolio-qa playwright
-/tmp/portfolio-qa/node_modules/.bin/playwright install chromium
-PLAYWRIGHT_MODULE=/tmp/portfolio-qa/node_modules/playwright node tests/browser.mjs http://localhost:8000
+npm ci
+npx --no-install playwright install chromium
+AXE_SCRIPT=node_modules/axe-core/axe.min.js BROWSER_ARTIFACT_DIR=test-artifacts node tests/browser.mjs http://localhost:8000
 ```
 
-Set `CHROMIUM_EXECUTABLE` to test an installed Chromium-based browser. Set `AXE_SCRIPT` to an axe-core browser bundle to run the optional automated accessibility scan. The same runner accepts the public GitHub Pages URL for post-deployment checks.
+Set `CHROMIUM_EXECUTABLE` to use an installed Chromium-based browser. Run the same suite against the deployed URL for a post-deployment check. Local-server CI and verification of the deployed Pages commit are separate checks.
 
-The hybrid benchmark enumerates full candidate sets before timing. A same-origin worker handles five alternating trials and returns separate build, query, and total samples to the UI. The coincident case is bounded to 400 pads per die because it materializes every candidate. When a release changes an imported browser module contract, update the versioned URL at the corresponding entry point so a retained browser cache cannot pair old and new interfaces.
+## Asset URLs
+
+After changing a browser entry point, module, worker, stylesheet, or referenced stylesheet asset, run `python3 scripts/version_assets.py` and commit the regenerated URL hashes. The generator follows the site's static dependency graph, so a change to an imported worker dependency changes the worker and entry URL as well. CI rejects stale hashes with `python3 scripts/version_assets.py --check`. The site remains static and Pages serves the committed files directly.
+
+## Educational model inputs
+
+| Interface | Supported inputs and results |
+| --- | --- |
+| `allPairs`, `spatialBuckets` | Dense arrays of finite signed pad centers and a finite nonnegative tolerance in µm. Coordinates and tolerance are bounded by `Number.MAX_SAFE_INTEGER / 4` so cell indices remain safe. Empty arrays and duplicate coordinates are valid. Results preserve every qualifying pair, with an inclusive distance boundary. |
+| `cornerTiles` | Rectangular binary raster using booleans or 0/1. Returns reconstructed tile ownership and corner neighbors. |
+| `spacingViolations`, `updateSpacing` | Unique nonempty string IDs, finite axis-aligned bounds with positive area, and a finite nonnegative minimum spacing. Provide a prior state returned by the same model for incremental checking. A threshold change forces a full scan. |
+| `matchNetlists` | Named ports and ordered named terminals on typed devices. Structurally invalid inputs throw. Well-formed unequal graphs return false. |
+| `routeGrid` | Positive integer grid dimensions, integer coordinate pairs, in-bounds obstacles, and nonnegative finite bend cost and clearance. Blocked, out-of-bounds, or unreachable endpoints produce an empty route. |
+| `compareCentroids` | Rectangular strings with both A and B groups, finite linear/quadratic coefficients, and optional aligned positive finite device weights. Omitted weights default to one. |
+| `solvePowerNetwork` | Small educational DC networks with 0-indexed distinct edge endpoints, positive finite resistances, finite supply voltage, and one finite signed current per node. Node zero is the fixed supply. Positive other loads draw current. Singular or numerically unusable solves return null. |
+
+The hybrid benchmark verifies full match sets before timing. A same-origin worker handles five alternating trials and times index build and query separately. The coincident case remains limited to 400 pads per die because matching-pair output can be quadratic. A run can be cancelled and times out after 20 seconds.

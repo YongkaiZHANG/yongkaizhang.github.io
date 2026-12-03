@@ -17,9 +17,45 @@ jobs:
         with:
           node-version: '24'
       - name: Validate HTML, assets, examples, and sitemap
-        run: python3 scripts/check_site.py
+        run: |
+          python3 scripts/check_site.py
+          python3 scripts/version_assets.py --check
+          python3 -m unittest discover -s tests -p 'test_*.py'
       - name: Check JavaScript syntax
         run: |
           git ls-files '*.js' '*.mjs' -z | xargs -0 -n 1 node --check
       - name: Run deterministic algorithm tests
         run: node --test tests/*.test.mjs
+
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install locked development dependencies
+        run: npm ci
+      - name: Install pinned Chromium build
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run browser regressions against a static server
+        env:
+          AXE_SCRIPT: node_modules/axe-core/axe.min.js
+          BROWSER_ARTIFACT_DIR: test-artifacts
+        run: |
+          mkdir -p test-artifacts
+          python3 -m http.server 8000 --bind 127.0.0.1 >test-artifacts/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 8 --retry-connrefused http://127.0.0.1:8000/ -o /dev/null
+          node tests/browser.mjs http://127.0.0.1:8000
+      - name: Attach browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: browser-regression-failure
+          path: test-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
