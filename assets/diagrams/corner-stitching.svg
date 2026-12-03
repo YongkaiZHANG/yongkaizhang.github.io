@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-labelledby="title description">
+<title id="title">Corner-linked tiles and spacing dirty region</title>
+<desc id="description">The occupied tile links to empty neighbors. A separate spacing diagram encloses old and new rectangle extents plus margin and includes a nearby shape.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#2c251e"/></marker>
+<pattern id="keepout" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#b37b64" stroke-width="1"/></pattern></defs>
+<rect width="640" height="320" rx="14" fill="#fffdfa"/>
+<g font-family="system-ui,sans-serif">
+<text x="24" y="38" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Tile neighbors</text>
+<text x="346" y="38" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">Spacing check after an edit</text>
+<rect x="27" y="70" width="260" height="55" rx="4" fill="#fffdfa" stroke="#66564a"/>
+<text x="157.0" y="103.5" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">Empty</text>
+<rect x="27" y="125" width="62" height="81" rx="4" fill="#fffdfa" stroke="#66564a"/>
+<text x="58.0" y="171.5" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">Empty</text>
+<rect x="89" y="125" width="113" height="81" rx="4" fill="#dbece6" stroke="#66564a"/>
+<text x="145.5" y="171.5" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">Solid</text>
+<rect x="202" y="125" width="85" height="81" rx="4" fill="#fffdfa" stroke="#66564a"/>
+<text x="244.5" y="171.5" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">Empty</text>
+<rect x="27" y="206" width="260" height="58" rx="4" fill="#fffdfa" stroke="#66564a"/>
+<text x="157.0" y="241.0" text-anchor="middle" font-size="15" fill="#2c251e" font-weight="500">Empty</text>
+<path d="M191 140V105" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M99 192V223" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M190 138H218" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M102 192H77" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="355" y="91" width="130" height="124" rx="4" fill="#f8eee5" stroke="#9d432b" stroke-dasharray="6 4"/>
+<rect x="385" y="121" width="53" height="53" rx="4" fill="#dbece6" stroke="#28645c"/>
+<rect x="402" y="132" width="53" height="53" rx="4" fill="none" stroke="#28645c" stroke-dasharray="6 4"/>
+<rect x="468" y="173" width="51" height="48" rx="4" fill="#dbece6" stroke="#28645c"/>
+<rect x="552" y="215" width="48" height="38" rx="4" fill="#dbece6" stroke="#28645c"/>
+<text x="358" y="109" text-anchor="start" font-size="15" fill="#9d432b" font-weight="500">Dirty region</text>
+<text x="28" y="296" text-anchor="start" font-size="15" fill="#66564a" font-weight="500">Illustrative corner links</text>
+<text x="346" y="268" text-anchor="start" font-size="15" fill="#2c251e" font-weight="500">Old ∪ new extent, expanded by</text>
+<text x="346" y="292" text-anchor="start" font-size="15" fill="#2c251e" font-weight="500">the spacing search margin</text>
+</g>
+</svg>

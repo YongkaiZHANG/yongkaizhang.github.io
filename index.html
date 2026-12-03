@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="style.css?v=de0f2ea92bf5d242">
   <script src="main.js?v=11a3d0710bf254a4" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/", "jobTitle": "Analog IC Layout Engineer", "alumniOf": {"@type": "CollegeOrUniversity", "name": "KU Leuven"}, "knowsAbout": ["Analog IC layout", "CMOS image sensors", "Electronic design automation", "Cadence SKILL"], "sameAs": ["https://github.com/YongkaiZHANG", "https://be.linkedin.com/in/yongkai-zhang-429627239"]}}</script>
+  <link rel="stylesheet" href="portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,36 +52,46 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero" id="home">
-        <div class="hero-copy">
-          <h1>Yongkai Zhang</h1>
-          <p class="hero-role">Analog IC Layout Engineer and EDA Automation Developer</p>
-          <p class="hero-intro">My work focuses on top-level physical design, mixed-signal integration, and CMOS image sensors. I build EDA tools for pixel arrays, IC floorplanning, and Cadence SKILL automation, and explore computational geometry for layout verification.</p>
-          <div class="actions">
-            <a class="primary" href="#projects">Explore projects</a>
-            <a class="secondary" href="#tools">Use tools</a>
-            <a class="secondary" href="about.html#cv">View CV</a>
-          </div>
-        </div>
+      <header class="hero editorial-hero home-intro" id="home">
+        <h1>Yongkai Zhang</h1>
+        <p class="hero-role">Analog IC layout and EDA automation</p>
+        <p class="hero-intro">I work on mixed-signal integration and CMOS image sensor layout, and build tools for physical design and verification.</p>
+        <div class="actions"><a class="primary" href="#projects">Explore projects</a><a class="secondary" href="#tools">Use tools</a><a class="secondary" href="about.html#cv">View CV</a></div>
+        <ul class="home-credentials" aria-label="Engineering profile"><li>Analog IC layout at OMNIVISION</li><li>Master’s in Electronics Engineering and ICT, KU Leuven</li></ul>
       </header>
-      <section class="credentials glass-panel" aria-label="Engineering profile">
-        <div><strong>OMNIVISION</strong><span>Analog IC layout · September 2023 to December 2026</span></div>
-        <div><strong>KU Leuven</strong><span>Master’s in Electronics Engineering and ICT</span></div>
-        <div><strong>Technical focus</strong><span>Analog layout, CMOS image sensors, and physical verification workflows</span></div>
-        <div><strong>Automation</strong><span>Cadence SKILL, Python specification processing, and browser-based EDA tooling</span></div>
+      <section class="glass-panel editorial-feature editorial-split" aria-labelledby="featured-research">
+        <div><p class="eyebrow">Independent research · Study 001</p>
+          <h2 id="featured-research">Adaptive Power Grid Synthesis</h2>
+          <p>In a synthetic two-branch circuit, sizing for both specified resistor models used <strong>25% less external metal area</strong> than the minimum feasible equal-width design.</p>
+          <div class="actions"><a class="primary" href="research/adaptive-power-grid/">Explore the research</a></div>
+        </div>
+        <figure class="editorial-figure"><img src="research/adaptive-power-grid/figures/two-branch-network.svg" alt="Two width-dependent external resistors feed a shared 60 mA load through separate internal paths." width="640" height="348"><figcaption>Research 001 uses two resistor models of this synthetic DC circuit.</figcaption></figure>
       </section>
-      <section class="home-section" id="projects" aria-labelledby="projects-title"><div class="section-header"><h2 id="projects-title">Engineering projects</h2></div><div class="section-grid"><article class="glass-panel link-card"><p class="category">Engineering case study</p><h3><a href="projects/hybrid-bond.html">Hybrid Bond Verification</a></h3><p>Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.</p><a class="text-link" href="projects/hybrid-bond.html" aria-label="Read case study — Hybrid Bond Verification">Read case study</a>
-        </article>
-        <article class="glass-panel link-card"><p class="category">Engineering case study</p><h3><a href="projects/smart-buffer.html">Smart Buffer Inserter</a></h3><p>Plan buffer placement for a bus while accounting for signal direction, pin access, and placement constraints.</p><a class="text-link" href="projects/smart-buffer.html" aria-label="Read case study — Smart Buffer Inserter">Read case study</a>
-        </article>
-        <article class="glass-panel link-card"><p class="category">Engineering case study</p><h3><a href="projects/release-automation.html">Release Automation</a></h3><p>Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.</p><a class="text-link" href="projects/release-automation.html" aria-label="Read case study — Release Automation">Read case study</a>
-        </article>
-        <article class="glass-panel link-card"><p class="category">Engineering case study</p><h3><a href="projects/pin-placement.html">Pin Placement Automation</a></h3><p>Distribute pins along legal edges while preserving spacing, pin order, and access constraints.</p><a class="text-link" href="projects/pin-placement.html" aria-label="Read case study — Pin Placement Automation">Read case study</a></article></div></section>
-      <section class="glass-panel reading" id="workflow">
+      <section class="home-section" id="projects" aria-labelledby="projects-title">
+        <div class="section-header"><h2 id="projects-title">Engineering projects</h2></div>
+        <div class="case-gallery">
+          <article class="case-preview">
+            <h3><a href="projects/hybrid-bond.html"><img src="assets/diagrams/hybrid-bond.svg" width="640" height="320" alt="" loading="lazy"><span>Hybrid Bond Verification</span></a></h3>
+            <p>Align die frames and test nearby pad candidates.</p>
+          </article>
+          <article class="case-preview">
+            <h3><a href="projects/smart-buffer.html"><img src="assets/diagrams/smart-buffer.svg" width="640" height="320" alt="" loading="lazy"><span>Smart Buffer Inserter</span></a></h3>
+            <p>Preserve bus order across a placement keepout.</p>
+          </article>
+          <article class="case-preview">
+            <h3><a href="projects/release-automation.html"><img src="assets/diagrams/release-automation.svg" width="640" height="320" alt="" loading="lazy"><span>Release Automation</span></a></h3>
+            <p>Trace verification jobs to their inputs and outputs.</p>
+          </article>
+          <article class="case-preview">
+            <h3><a href="projects/pin-placement.html"><img src="assets/diagrams/pin-placement.svg" width="640" height="320" alt="" loading="lazy"><span>Pin Placement Automation</span></a></h3>
+            <p>Assign legal edge slots and report unplaced groups.</p>
+          </article>
+        </div>
+      </section>
+      <section class="glass-panel editorial-index" id="workflow">
         <h2>Physical design workflow</h2>
-        <p>These independent case studies illustrate decisions at different stages of physical design. The sequence is a guide to the portfolio.</p>
-        <figure class="technical-figure"><ol class="engineering-flow"><li><strong><a href="projects/pixel-array.html">Generate arrays</a></strong><span>Parameterize pixel rows and cell mapping.</span></li><li><strong><a href="projects/floorplanner.html">Plan the die</a></strong><span>Set die geometry, blocks, and pad rings.</span></li><li><strong><a href="projects/smart-buffer.html">Place buffers</a></strong><span>Review bus order and legal placement sites.</span></li><li><strong><a href="projects/pin-placement.html">Assign pins</a></strong><span>Allocate legal slots while preserving order.</span></li><li><strong><a href="projects/hybrid-bond.html">Verify interfaces</a></strong><span>Compare pads after coordinate normalization.</span></li><li><strong><a href="projects/release-automation.html">Record release checks</a></strong><span>Track verification inputs, jobs, and outputs.</span></li></ol></figure>
-        <p><strong>Cross-stage automation:</strong> <a href="projects/skill-editor.html">Cadence SKILL</a> for design-side scripts and database operations, with Python for parsing specifications, checking fixtures, and generating reports.</p>
+        <ol class="editorial-flow"><li><a href="projects/pixel-array.html">Generate arrays</a></li><li><a href="projects/floorplanner.html">Plan the die</a></li><li><a href="projects/smart-buffer.html">Place buffers</a></li><li><a href="projects/pin-placement.html">Assign pins</a></li><li><a href="projects/hybrid-bond.html">Verify interfaces</a></li><li><a href="projects/release-automation.html">Record release checks</a></li></ol>
+        <p>Each link leads to an independent example. <a href="projects/skill-editor.html">SKILL</a> and Python support automation across stages.</p>
       </section>
       <section id="tools" aria-labelledby="tools-title">
         <div class="section-header"><h2 id="tools-title">Tools I’ve built</h2></div>
@@ -123,26 +134,16 @@
           </article>
         </div>
       </section>
-      <section class="home-section" id="research-notes" aria-labelledby="research-notes-title">
-        <div class="section-header"><h2 id="research-notes-title">Research laboratory</h2></div>
-        <div class="glass-panel reading lab-preview">
-          <ul class="entry-list">
-            <li><a href="research.html#hb-benchmark">Hybrid bond search</a><span>Compare candidate counts and timing for spatial buckets and all-pairs search.</span></li>
-            <li><a href="experiments.html#incremental-drc">Incremental DRC</a><span>Edit a rectangle and compare the updated violation set with a full scan.</span></li>
-            <li><a href="experiments.html#common-centroid">Common centroid</a><span>Explore weighted centroids and see when linear gradients cancel.</span></li>
-          </ul>
-          <a class="text-link" href="research.html">Open the research lab</a>
-        </div>
-      </section>
-      <section class="home-section" aria-labelledby="article-title">
-        <div class="section-header"><h2 id="article-title">Selected technical articles</h2></div>
-        <div class="glass-panel reading lab-preview">
-          <ul class="entry-list">
-            <li><a href="articles/hybrid-bond-scale.html">Hybrid Bond Verification at Scale</a></li>
-            <li><a href="articles/analog-layout-automation.html">Constraint-Aware Analog Layout Automation</a></li>
-            <li><a href="articles/corner-stitching-drc.html">From Corner Stitching to Incremental DRC</a></li>
-          </ul>
-          <a class="text-link" href="notes.html">Browse all notes</a>
+      <section class="glass-panel editorial-index" id="research-notes" aria-labelledby="article-title">
+        <div class="editorial-split research-lanes">
+          <div><h2 id="article-title">Selected technical articles</h2>
+            <ul class="entry-list"><li><a href="articles/hybrid-bond-scale.html">Hybrid Bond Verification at Scale</a></li><li><a href="articles/analog-layout-automation.html">Constraint-Aware Analog Layout Automation</a></li><li><a href="articles/corner-stitching-drc.html">From Corner Stitching to Incremental DRC</a></li></ul>
+            <a href="notes.html">Browse all notes</a>
+          </div>
+          <div><h2>Educational labs</h2>
+            <ul class="entry-list"><li><a href="research.html#hb-benchmark">Hybrid bond search</a></li><li><a href="experiments.html#incremental-drc">Incremental DRC</a></li><li><a href="experiments.html#common-centroid">Common centroid</a></li></ul>
+            <a href="research.html#experiments">Browse all experiments</a>
+          </div>
         </div>
       </section>
       <section class="glass-panel home-contact" id="about">

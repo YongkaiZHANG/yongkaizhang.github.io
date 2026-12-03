@@ -2,10 +2,13 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="345.6pt" height="234pt" viewBox="0 0 345.6 234" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>Maximum external EM (%)</title>
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Maximum external EM (%)</dc:title>
+    <dc:description>{"limit": 100, "values": {"equal_current": {"A": 138.586956521739, "B": 97.82608695652173}, "nominal_optimum": {"A": 95.95588235294119, "B": 159.92647058823513}, "two_scenario_optimum": {"A": 94.48242187499996, "B": 95.94726562499994}, "uniform_robust": {"A": 94.9074074074074, "B": 71.75925925925921}}}</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>

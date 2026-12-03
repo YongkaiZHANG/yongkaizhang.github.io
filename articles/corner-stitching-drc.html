@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
   <script src="../main.js?v=11a3d0710bf254a4" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "From Corner Stitching to Incremental DRC", "description": "How explicit empty space and local dependency tracking support efficient layout checks.", "url": "https://yongkaizhang.github.io/articles/corner-stitching-drc.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,9 +52,10 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><h1>From Corner Stitching to Incremental DRC</h1><p class="hero-intro">How explicit empty space and local dependency tracking support efficient layout checks.</p></header>
-      <article class="glass-panel reading technical-article">
+      <header class="hero page-hero editorial-hero"><h1>From Corner Stitching to Incremental DRC</h1><p class="hero-intro">How explicit empty space and local dependency tracking support efficient layout checks.</p></header>
+      <article class="glass-panel reading technical-article case-copy">
 
+<figure class="editorial-figure in-article"><img src="../assets/diagrams/corner-stitching.svg" alt="In one panel, a solid tile has neighbor links into empty tiles. A second panel shows a moved rectangle and its expanded dirty region." width="640" height="320"><figcaption>The tile neighborhood and spacing dirty region illustrate separate concepts. The demo rechecks rectangle dependencies and does not maintain a native corner-stitch database.</figcaption></figure>
 <section><h2>Explicit empty space is useful data</h2>
 <p>A list of occupied rectangles can answer whether a given shape exists. A layout editor also needs to find empty channels, neighboring materials, and where an edit changes local boundaries. Corner stitching partitions the plane into rectangular tiles, including empty ones, and stores neighbor links at selected corners.</p>
 <p>The visualizer builds a simplified finite raster decomposition by combining horizontal runs and merging vertically identical runs. It then derives four stitches from adjacent cell ownership. A native corner-stitched layout editor maintains links as tiles split or merge. Each shortcut must preserve coverage, disjoint interiors, and correct links, including at the boundary.</p>

@@ -25,6 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
   <script src="../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,21 +51,10 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Release Automation</h1><p class="hero-intro">Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.</p></header>
-      <article class="glass-panel reading">
-        <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
-          <h2>Engineering problem</h2><p>Manual releases make it hard to trace which layout, rules, and job outputs produced a review report.</p>
-        </section>
-        <section>
-          <h2>Design constraints</h2><p>Record inputs, tool versions, exit status, and artifact paths. Preserve the underlying logs and distinguish an unrun check from a passed check.</p>
-        </section>
-        <section>
-          <h2>Approach</h2><p>Model stream-out, Calibre DRC, and Calibre LVS as separate steps with explicit dependencies. Record each step’s outcome in a run manifest, then render that manifest into an HTML report.</p>
-        </section>
-        <section>
-          <h2>Example workflow</h2><p>Use synthetic inputs and mocked command results to demonstrate the report. Include one successful run, one failed export, and one interrupted verification job.</p>
-        </section>
-        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Run manifest</strong><span>Capture layout, rule versions, and job inputs.</span></li><li><strong>Stream-out</strong><span>Validate the export before dependent checks.</span></li><li><strong>Verification</strong><span>Record independent DRC and LVS outcomes.</span></li><li><strong>Report</strong><span>Link findings to original logs.</span></li></ol></figure></section>
+      <header class="hero page-hero editorial-hero"><p class="eyebrow">Engineering case study</p><h1>Release Automation</h1><p class="hero-intro">Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.</p></header>
+      <article class="glass-panel reading case-copy">
+        <figure class="editorial-figure in-article"><img src="../assets/diagrams/release-automation.svg" alt="A release manifest feeds stream-out, then DRC and LVS. A failed export skips both verification jobs." width="640" height="320"><figcaption>Illustrative orchestration. The report links outcomes to underlying artifacts and logs. A failed stream-out records both downstream jobs as skipped.</figcaption></figure>
+        <section><h2>Define dependencies and evidence</h2><p>Record input layout, rule and tool versions, exit status, and artifact paths. Run stream-out before Calibre DRC and LVS, then render the outcome manifest into an HTML report. Keep skipped, interrupted, failed, and passed checks distinct.</p></section>
         <section><h2>Illustrative run manifest</h2><p>For a successful stream-out, verification can proceed. For a failed stream-out, both downstream checks are skipped. For an interrupted LVS run, record the interruption independently of the DRC result. Compare the expected state transitions before rendering any summary.</p>
 <table class="benchmark-table">
   <caption>Expected outcomes for synthetic job-status fixtures.</caption>

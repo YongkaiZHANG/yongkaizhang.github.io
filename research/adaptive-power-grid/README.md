@@ -22,3 +22,9 @@ To regenerate the three quantitative SVGs from the saved JSON, install Matplotli
 python -m pip install matplotlib==3.10.8
 python research/adaptive-power-grid/make_figures.py
 ```
+
+## Figure and equation formats
+
+- Matplotlib 3.10.8 runs offline and writes the three result SVGs from the saved JSON. The SVGs include DejaVu Sans glyph outlines for consistent plot labels. [Matplotlib license](licenses/Matplotlib.txt) · [DejaVu and Bitstream notices](licenses/DejaVu.txt).
+- The two circuit diagrams are original SVG files. The project and article figures under `assets/diagrams` depict independent synthetic examples. Regenerate those files from the repository root with `python3 scripts/draw_portfolio_diagrams.py`.
+- Research 001 uses native [MathML Core](https://www.w3.org/TR/mathml-core/) with readable prose surrounding the formulas and local horizontal scroll for wide expressions. The pages use the browser’s math fonts. No KaTeX, font package, graph library, or chart runtime ships with these changes.

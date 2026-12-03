@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-labelledby="title description">
+<title id="title">Release job and evidence flow</title>
+<desc id="description">A manifest feeds stream-out, which enables DRC and LVS on success. A report links their evidence. Failed stream-out records both downstream checks as skipped.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#2c251e"/></marker>
+<pattern id="keepout" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#b37b64" stroke-width="1"/></pattern></defs>
+<rect width="640" height="320" rx="14" fill="#fffdfa"/>
+<g font-family="system-ui,sans-serif">
+<text x="28" y="38" text-anchor="start" font-size="21" fill="#2c251e" font-weight="700">A traceable release run</text>
+<rect x="25" y="126" width="133" height="67" rx="4" fill="#e8efeb" stroke="#28645c"/>
+<text x="91.5" y="152" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">Manifest</text>
+<text x="91.5" y="173" text-anchor="middle" font-size="13" fill="#2c251e" font-weight="500">Inputs + rules</text>
+<rect x="193" y="126" width="123" height="67" rx="4" fill="#e8efeb" stroke="#28645c"/>
+<text x="254.5" y="152" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">Stream-out</text>
+<text x="254.5" y="173" text-anchor="middle" font-size="13" fill="#2c251e" font-weight="500">Artifact + status</text>
+<rect x="351" y="77" width="104" height="61" rx="4" fill="#e8efeb" stroke="#28645c"/>
+<text x="403.0" y="103" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">DRC</text>
+<text x="403.0" y="124" text-anchor="middle" font-size="13" fill="#2c251e" font-weight="500">Job + log</text>
+<rect x="351" y="182" width="104" height="61" rx="4" fill="#e8efeb" stroke="#28645c"/>
+<text x="403.0" y="208" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">LVS</text>
+<text x="403.0" y="229" text-anchor="middle" font-size="13" fill="#2c251e" font-weight="500">Job + log</text>
+<rect x="493" y="126" width="121" height="67" rx="4" fill="#e8efeb" stroke="#28645c"/>
+<text x="553.5" y="152" text-anchor="middle" font-size="17" fill="#2c251e" font-weight="700">Report</text>
+<text x="553.5" y="173" text-anchor="middle" font-size="13" fill="#2c251e" font-weight="500">Evidence links</text>
+<path d="M159 159H189" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M317 159H333V107H347" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M333 159V212H347" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M456 107H474V159H489" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M456 212H474V159" fill="none" stroke="#2c251e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="26" y="276" text-anchor="start" font-size="17" fill="#9d432b" font-weight="700">Export fails → mark DRC and LVS skipped</text>
+<text x="26" y="299" text-anchor="start" font-size="15" fill="#66564a" font-weight="500">Persist the outcome and associated output paths</text>
+</g>
+</svg>

@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
   <script src="../main.js?v=11a3d0710bf254a4" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Constraint-Aware Analog Layout Automation", "description": "A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.", "url": "https://yongkaizhang.github.io/articles/analog-layout-automation.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=305c3d80a32dee04">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,9 +52,10 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><h1>Constraint-Aware Analog Layout Automation</h1><p class="hero-intro">A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.</p></header>
-      <article class="glass-panel reading technical-article">
+      <header class="hero page-hero editorial-hero"><h1>Constraint-Aware Analog Layout Automation</h1><p class="hero-intro">A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.</p></header>
+      <article class="glass-panel reading technical-article case-copy">
 
+<figure class="editorial-figure in-article"><img src="../assets/diagrams/analog-layout.svg" alt="A directional routing path skirts a blockage. An ABBA placement has coincident equal-weight centroids." width="640" height="320"><figcaption>Synthetic examples. The grid path illustrates incoming-direction state for a bend penalty. The equal unit weights give both device groups the same centroid under a linear gradient.</figcaption></figure>
 <section><h2>Represent intent before optimizing placement</h2>
 <p>A placement script can produce legal rectangles while violating circuit intent. Capture hard constraints explicitly: grid alignment, keepouts, bus order, available pin access, and required symmetry. Keep soft preferences (route length, bend count, and proximity) in a separate cost function. A legal candidate should never depend on a soft value outweighing a physical constraint.</p>
 <figure class="technical-figure"><ol class="engineering-flow"><li><strong>Extract intent</strong><span>Identify ports, ordered groups, and placement constraints.</span></li><li><strong>Enumerate</strong><span>Generate legal positions and orientations.</span></li><li><strong>Rank</strong><span>Score access, length, and bends.</span></li><li><strong>Review</strong><span>Inspect proposals and verify connectivity.</span></li></ol><figcaption>Reviewable automation pipeline. Keep proposals separate from edits to the design database.</figcaption></figure>
