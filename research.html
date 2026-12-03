@@ -17,10 +17,14 @@
   <meta property="og:title" content="Research &amp; Lab — Yongkai Zhang">
   <meta property="og:description" content="Research interests in physical design and a synthetic interactive hybrid-bond alignment lab.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/research.html">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="main.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -71,7 +75,7 @@
         <div class="lab-layout">
           <figure class="lab-figure">
             <canvas id="pad-view" role="img" aria-label="Synthetic pad overlay. Summary counts appear below.">Overlay of the two synthetic pad arrays.</canvas>
-            <figcaption class="lab-legend"><span><i class="pad-a"></i> Die A</span><span><i class="pad-b"></i> Die B</span><span><i class="pad-error"></i> Outside tolerance</span></figcaption>
+            <figcaption class="lab-legend"><span><i class="pad-a"></i> Die A</span><span><i class="pad-b"></i> Die B</span><span><i class="pad-error"></i> × Outside tolerance</span></figcaption>
           </figure>
           <form class="lab-controls">
             <label for="offset-x">X offset <output id="x-value" for="offset-x">0 µm</output></label>
@@ -80,7 +84,7 @@
             <input id="offset-y" name="y" type="range" min="-16" max="16" step="1" value="0">
             <label for="tolerance">Center tolerance <output id="tolerance-value" for="tolerance">4 µm</output></label>
             <input id="tolerance" name="tolerance" type="range" min="0" max="12" step="1" value="4">
-            <button type="reset" class="secondary">Reset controls</button>
+            <div class="actions"><button type="reset" class="secondary">Reset controls</button><button type="button" class="secondary" data-export>Export JSON</button></div>
           </form>
         </div>
         <p id="lab-results" class="lab-results" role="status">30 matched · 0 mismatched</p>
@@ -99,21 +103,32 @@
           <label for="benchmark-size">Pads per die</label>
           <select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select>
           <label for="benchmark-pitch">Pad pitch (µm)</label>
-          <select id="benchmark-pitch" name="pitch"><option value="24">24 (spread)</option><option value="4">4 (dense)</option></select>
+          <select id="benchmark-pitch" name="pitch"><option value="24">24 (regular)</option><option value="4">4 (dense)</option><option value="96">96 (sparse)</option></select>
+          <label for="benchmark-distribution">Distribution</label>
+          <select id="benchmark-distribution" name="distribution"><option value="uniform">Uniform grid with jitter</option><option value="clusters">Separated clusters</option><option value="duplicates">Duplicate coordinates</option><option value="coincident">All points coincident</option></select>
           <label for="benchmark-tolerance">Tolerance (µm)</label>
           <select id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select>
-          <button type="submit" class="primary">Run comparison</button>
+          <div class="actions">
+            <button type="submit" class="primary">Run comparison</button>
+            <button type="reset" class="secondary">Reset</button>
+            <button type="button" class="secondary" data-export disabled>Export JSON</button>
+          </div>
         </form>
         <p id="benchmark-status" class="lab-results" role="status">Choose an array size and run the benchmark.</p>
-        <table class="benchmark-table" id="benchmark-results" hidden>
-          <caption>Median of five timed runs, including grid construction. Candidate checks are counted in a separate run.</caption>
-          <thead><tr><th scope="col">Method</th><th scope="col">Distance checks</th><th scope="col">Median time</th></tr></thead>
-          <tbody><tr><th scope="row">All pairs</th><td id="all-checks"></td><td id="all-time"></td></tr><tr><th scope="row">Spatial buckets</th><td id="bucket-checks"></td><td id="bucket-time"></td></tr></tbody>
+        <table class="benchmark-table timing-table" id="benchmark-results" hidden>
+          <caption>Five timed trials after warm-up. Times in ms, shown as median (min–max). Checks are counted in a separate run.</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">All pairs</th><th scope="col">Spatial buckets</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Distance checks</th><td id="all-checks"></td><td id="bucket-checks"></td></tr>
+            <tr><th scope="row">Index build</th><td>—</td><td id="bucket-index"></td></tr>
+            <tr><th scope="row">Query</th><td id="all-query"></td><td id="bucket-query"></td></tr>
+            <tr><th scope="row">Total</th><td id="all-time"></td><td id="bucket-time"></td></tr>
+          </tbody>
         </table>
-        <p class="lab-tip">Both methods receive identical deterministic arrays with bounded placement variation. Try dense pitch or a wider tolerance to see how occupied buckets change candidate counts. Timing varies by browser and device.</p>
+        <p class="lab-tip">Uniform and clustered fixtures have bounded, deterministic placement variation. Duplicate and coincident fixtures preserve exact locations. Timing excludes fixture generation and pair-set verification. A separate worker keeps the page interactive while collecting measurements.</p>
         <noscript><p>Enable JavaScript to run the benchmark.</p></noscript>
       </section>
-      <script type="module" src="lab.js"></script>
+      <script type="module" src="lab.js?v=3"></script>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
         <a href="about.html#contact">Contact &amp; site information</a>

@@ -17,10 +17,14 @@
   <meta property="og:title" content="Hybrid Bond Verification — Yongkai Zhang">
   <meta property="og:description" content="Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/hybrid-bond.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -67,6 +71,11 @@
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>A geometry match alone cannot establish electrical connectivity. A fuller example would add mirrored transforms, pad-shape overlap, and independent net-label tests.</p>
+        </section>
+
+        <section>
+          <h2>Interpreting the comparison</h2>
+          <p>For a regular synthetic fixture with 400 pads per die, the indexed scan checks 400 candidate pairs at a 24 µm pitch and 4 µm tolerance, while all-pairs search checks 160,000. With all 400 points coincident, both approaches check 160,000 pairs. The benchmark verifies the complete output sets and reports index and query timing separately.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="../research.html#hybrid-lab">Try the alignment lab</a><a class="secondary" href="../research.html#hb-benchmark">Compare search algorithms</a></div>
       </article>

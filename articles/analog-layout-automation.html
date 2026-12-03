@@ -17,10 +17,14 @@
   <meta property="og:title" content="Constraint-Aware Analog Layout Automation — Yongkai Zhang">
   <meta property="og:description" content="A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/articles/analog-layout-automation.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Constraint-Aware Analog Layout Automation", "description": "A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.", "url": "https://yongkaizhang.github.io/articles/analog-layout-automation.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
 </head>
 <body>
@@ -54,6 +58,11 @@
 <p>A placement script can produce legal rectangles while violating circuit intent. Capture hard constraints explicitly: grid alignment, keepouts, bus order, available pin access, and required symmetry. Keep soft preferences (route length, bend count, and proximity) in a separate cost function. A legal candidate should never depend on a soft value outweighing a physical constraint.</p>
 <figure class="technical-figure"><ol class="engineering-flow"><li><strong>Extract intent</strong><span>Identify ports, ordered groups, and placement constraints.</span></li><li><strong>Enumerate</strong><span>Generate legal positions and orientations.</span></li><li><strong>Rank</strong><span>Score access, length, and bends.</span></li><li><strong>Review</strong><span>Inspect proposals and verify connectivity.</span></li></ol><figcaption>Reviewable automation pipeline. Keep proposals separate from edits to the design database.</figcaption></figure>
 </section>
+
+<section><h2>Keep constraint violations actionable</h2>
+<dl class="model-notes"><dt>Grid and orientation</dt><dd>Quantize candidate anchors before deriving pin positions. Transform pins to the final cell pose, including reflection and rotation.</dd><dt>Pin access and direction</dt><dd>Require at least one legal access point and preserve bus bit order and net ownership. Record which terminal or keepout rejected a candidate.</dd><dt>Domains and isolation</dt><dd>Filter placements that cross a domain boundary without an approved interface. Model guard rings, reserved regions, and power access independently of geometric distance.</dd><dt>Review and verification</dt><dd>Present a diff of proposed edits, legal alternatives, and unresolved constraints. Use the same physical-verification and electrical checks for automated and manual edits.</dd></dl>
+<p>In a four-bit bus fixture with sites S0 through S5 and a keepout at S2 and S3, retaining S0, S1, S4, S5 preserves the bit sequence. If S4 loses legal pin access, report the unresolved bit instead of routing or moving a neighbor automatically.</p>
+</section>
 <section><h2>Routing needs a directional state</h2>
 <p>If two routes reach the same cell from different directions, the next turn can give them different future costs. Use the state (<var>x</var>, <var>y</var>, direction). For a step of unit cost and bend penalty λ ≥ 0, the accumulated cost is length + λ × bends. Manhattan distance ignores future bends and obstacles, so it remains a lower bound.</p>
 <pre><code>push start with cost 0
@@ -67,7 +76,7 @@ while frontier is nonempty:
 </section>
 <section><h2>Centroid matching has limits</h2>
 <p>For a linear field <var>p</var>(<var>x</var>) = <var>p</var>₀ + <var>g</var><var>x</var>, the difference between group means is <var>g</var>(mean <var>x</var>ₐ − mean <var>x</var>ᵦ). Aligning centroids removes that model’s first-order contribution. With curvature, the next term is proportional to the difference of the mean squared positions. ABBA has equal centroids but different mean squared positions.</p>
-<p>Run ABBA and AABB with a linear gradient, then turn on curvature in ABBA. The demonstrations omit routing parasitics and random mismatch. A layout decision still needs electrical and physical verification.</p>
+<p>Run ABBA and AABB with a linear gradient, then turn on curvature in ABBA. The demonstrations omit routing parasitics and random mismatch. Use unequal device weights to see that geometric symmetry alone does not ensure the effective centroids still coincide. The example models systematic field variation. Random device mismatch and parasitics require separate models and electrical verification.</p>
 <p><a href="../experiments.html#a-star-routing">Routing experiment</a> · <a href="../experiments.html#common-centroid">Matching experiment</a></p></section>
 <section><h2>References</h2><ul><li><a href="https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf">Hart, Nilsson, and Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Paths</a></li><li><a href="https://doi.org/10.23919/DATE51398.2021.9474244">Common-Centroid Layouts for Analog Circuits: Advantages and Limitations</a></li></ul></section>
       </article>

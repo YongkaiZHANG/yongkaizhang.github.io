@@ -17,10 +17,14 @@
   <meta property="og:title" content="Smart Buffer Inserter — Yongkai Zhang">
   <meta property="og:description" content="Plan buffer placement for a bus while accounting for signal direction, pin access, and placement constraints.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/smart-buffer.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -72,6 +76,11 @@
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>The example describes a placement workflow. Timing, routing feasibility, and final verification require the target design and its rules.</p>
+        </section>
+
+        <section>
+          <h2>Review before applying edits</h2>
+          <p>A proposal records the bit, original net, requested input and output nets, candidate location, and rejection reasons. Reject unknown drivers and avoid applying a partial bus edit unless the user explicitly accepts the unresolved bits. This makes net ownership and constraint failures easier to verify after a retry.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
       </article>

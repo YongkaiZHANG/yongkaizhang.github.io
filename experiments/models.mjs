@@ -36,7 +36,7 @@ export function cornerTiles(grid) {
   return { tiles, owners };
 }
 
-export function spacingViolations(rectangles, spacing, changed = null, previous = []) {
+function checkSpacing(rectangles, spacing, changed, previous) {
   const byId = new Map(rectangles.map(shape => [shape.id, shape]));
   const violations = previous.filter(pair => changed && pair.every(id => byId.has(id) && !changed.has(id)));
   let checks = 0;
@@ -44,13 +44,33 @@ export function spacingViolations(rectangles, spacing, changed = null, previous 
   for (const a of edited) {
     for (const b of rectangles) {
       if (a.id === b.id || ((!changed || changed.has(b.id)) && a.id > b.id)) continue;
-      const dx = Math.max(a.x - b.right, b.x - a.right, 0);
-      const dy = Math.max(a.y - b.bottom, b.y - a.bottom, 0);
+      const gapX = Math.max(a.x - b.right, b.x - a.right);
+      const gapY = Math.max(a.y - b.bottom, b.y - a.bottom);
+      const dx = Math.max(gapX, 0);
+      const dy = Math.max(gapY, 0);
       checks++;
-      if (dx * dx + dy * dy < spacing * spacing) violations.push([a.id, b.id].sort());
+      if ((gapX < 0 && gapY < 0) || dx * dx + dy * dy < spacing * spacing) {
+        violations.push([a.id, b.id].sort());
+      }
     }
   }
   return { violations: violations.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])), checks };
+}
+
+export function spacingViolations(rectangles, spacing) {
+  return updateSpacing(rectangles, spacing);
+}
+
+export function updateSpacing(rectangles, spacing, previous = null) {
+  const signatures = new Map(rectangles.map(({ id, x, y, right, bottom }) => [id, [x, y, right, bottom].join(',')]));
+  if (signatures.size !== rectangles.length) throw new RangeError('Rectangle IDs must be unique');
+  if (!Number.isFinite(spacing) || spacing < 0) throw new RangeError('Spacing must be nonnegative and finite');
+  const usePrevious = previous?.spacing === spacing;
+  // Deleted IDs are filtered out of the cached findings by checkSpacing.
+  const changed = usePrevious ? new Set([...signatures].filter(([id, bounds]) =>
+    previous.signatures.get(id) !== bounds).map(([id]) => id)) : null;
+  const before = usePrevious ? previous.violations : [];
+  return { ...checkSpacing(rectangles, spacing, changed, before), spacing, signatures };
 }
 
 /** Typed device incidence with fixed external ports and ordered device terminals. */
@@ -68,7 +88,7 @@ export function matchNetlists(reference, sample) {
   const topForward = new Map();
   const topReverse = new Map();
   for (const [port, net] of Object.entries(reference.ports)) {
-    if (!bind(topForward, topReverse, net, sample.ports[port])) return false;
+    if (!Object.hasOwn(sample.ports, port) || !bind(topForward, topReverse, net, sample.ports[port])) return false;
   }
 
   function search(index, used, forward, reverse) {
@@ -122,16 +142,23 @@ export function routeGrid({ width, height, blocked, start, end, bend, clearance 
   return { route: [], cost: null, expanded };
 }
 
-export function compareCentroids(pattern, linear, curvature) {
+export function compareCentroids(pattern, linear, curvature, weights = []) {
+  const [gx, gy] = typeof linear === 'number' ? [linear, 0] : linear;
   const groups = { A: [], B: [] };
   for (const [row, line] of pattern.entries()) {
     for (const [column, group] of [...line].entries()) {
       const x = column - (line.length - 1) / 2;
       const y = row - (pattern.length - 1) / 2;
-      groups[group].push({ x, y, value: linear * x + curvature * x * x });
+      const weight = weights[row]?.[column] ?? 1;
+      if (!Number.isFinite(weight) || weight <= 0) throw new RangeError('Device weights must be positive and finite');
+      groups[group].push({ x, y, weight, value: gx * x + gy * y + curvature * x * x });
     }
   }
-  const average = (group, property) => groups[group].reduce((sum, unit) => sum + unit[property], 0) / groups[group].length;
+  const average = (group, property) => {
+    const units = groups[group];
+    return units.reduce((sum, unit) => sum + unit[property] * unit.weight, 0) /
+      units.reduce((sum, unit) => sum + unit.weight, 0);
+  };
   return { a: [average('A', 'x'), average('A', 'y')], b: [average('B', 'x'), average('B', 'y')],
     mismatch: average('A', 'value') - average('B', 'value') };
 }
@@ -140,15 +167,23 @@ export function compareCentroids(pattern, linear, curvature) {
 export function solvePowerNetwork(nodeCount, edges, loads, supply) {
   const n = nodeCount - 1;
   const matrix = Array.from({ length: n }, () => Array(n + 1).fill(0));
-  for (let i = 0; i < n; i++) matrix[i][n] = -loads[i + 1];
+  // Solve the voltage drops relative to the supply, so node 0 has known drop zero.
+  for (let i = 0; i < n; i++) matrix[i][n] = loads[i + 1];
   for (const [a, b, resistance] of edges) {
+    if (!Number.isFinite(resistance) || resistance <= 0) throw new RangeError('Resistance must be positive and finite');
     const conductance = 1 / resistance;
     for (const [from, to] of [[a, b], [b, a]]) {
       if (from === 0) continue;
       matrix[from - 1][from - 1] += conductance;
-      if (to === 0) matrix[from - 1][n] += conductance * supply;
-      else matrix[from - 1][to - 1] -= conductance;
+      if (to !== 0) matrix[from - 1][to - 1] -= conductance;
     }
+  }
+  // Normalize before pivoting. An absolute conductance cutoff would reject a
+  // well-conditioned network when every resistance is uniformly large.
+  for (let i = 0; i < n; i++) {
+    const scale = matrix[i][i];
+    if (!Number.isFinite(scale) || scale <= 0) return null;
+    matrix[i] = matrix[i].map(value => value / scale);
   }
   for (let column = 0; column < n; column++) {
     let pivot = column;
@@ -157,7 +192,7 @@ export function solvePowerNetwork(nodeCount, edges, loads, supply) {
     }
     [matrix[column], matrix[pivot]] = [matrix[pivot], matrix[column]];
     const scale = matrix[column][column];
-    if (Math.abs(scale) < 1e-12) return null;
+    if (!Number.isFinite(scale) || Math.abs(scale) <= Number.EPSILON * n) return null;
     matrix[column] = matrix[column].map(value => value / scale);
     for (let row = 0; row < n; row++) {
       if (row === column) continue;
@@ -166,12 +201,13 @@ export function solvePowerNetwork(nodeCount, edges, loads, supply) {
     }
   }
 
-  const volts = [supply, ...matrix.map(row => row[n])];
+  const drops = [0, ...matrix.map(row => row[n])];
+  const volts = drops.map(drop => supply - drop);
   const balance = loads.slice();
   for (const [a, b, resistance] of edges) {
-    const current = (volts[a] - volts[b]) / resistance;
+    const current = (drops[b] - drops[a]) / resistance;
     balance[a] += current;
     balance[b] -= current;
   }
-  return { volts, residual: Math.max(0, ...balance.slice(1).map(Math.abs)) };
+  return { volts, drops, residual: Math.max(0, ...balance.slice(1).map(Math.abs)) };
 }

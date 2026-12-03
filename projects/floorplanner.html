@@ -17,10 +17,14 @@
   <meta property="og:title" content="IC Floorplanner — Yongkai Zhang">
   <meta property="og:description" content="Plan die geometry, block placement, pad rings, and pixel arrays in a browser canvas.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/floorplanner.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -82,6 +86,9 @@
             <dt>Output</dt><dd>Editable SVG, CSV table, and Virtuoso SKILL. The File menu also exposes local browser saving.</dd>
             <dt>Limitations</dt><dd>The example uses plain rectangular shapes. Geometry warnings are preliminary. Verify physical rules and the SKILL output in the intended environment.</dd>
           </dl>
+
+          <h3>Troubleshooting</h3>
+          <p>If an SVG opens as a picture or does not reconstruct the cells, confirm it was exported using <strong>Export Editable SVG</strong>. After importing the example, look for three entries under <strong>Shapes &amp; Text</strong> within the 100 × 100 µm die. Check the displayed units and grid before diagnosing a dimension difference.</p>
           <h3>Privacy observations</h3>
           <p>The observed browser session made network requests to the tool origin. Browser saving is available. The capture is limited to the tested workflow. Use only data that you’re authorized to share with the public service.</p>
           <h3>Documentation release notes</h3>

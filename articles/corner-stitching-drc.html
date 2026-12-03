@@ -17,10 +17,14 @@
   <meta property="og:title" content="From Corner Stitching to Incremental DRC — Yongkai Zhang">
   <meta property="og:description" content="How explicit empty space and local dependency tracking support efficient layout checks.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/articles/corner-stitching-drc.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "From Corner Stitching to Incremental DRC", "description": "How explicit empty space and local dependency tracking support efficient layout checks.", "url": "https://yongkaizhang.github.io/articles/corner-stitching-drc.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
 </head>
 <body>
@@ -63,6 +67,11 @@ for each surviving edited shape:
     check its pairs with all other shapes once
 return retained findings ∪ newly failing pairs</code></pre>
 <p>With <var>k</var> edited surviving shapes and <var>n</var> current shapes, the demo makes at most <var>kn</var> pair checks after a baseline scan. A spatial index can further reduce candidates. Removal invalidation must cover the old location, while insertion and moved geometry need checks at the new location. Real rule dependencies may include connectivity, density windows, or hierarchy, which can extend beyond immediate neighbors.</p>
+</section>
+
+<section><h2>Make cache dependencies explicit</h2>
+<p>A cached violation belongs to a rule revision and two shape identities with known bounds. For this single-layer demo, changed bounds or a removed shape invalidate findings that mention that shape. A different minimum spacing invalidates the entire prior scan. Positive-area overlap always fails; edge and corner contact have zero spacing and fail when the threshold is positive.</p>
+<p>With a spatial index, the rule radius expands the dirty region. Query the old region for findings to invalidate and the new region for candidate pairs to test. Include diagonal candidates in a conservative bounding query and apply the exact Euclidean distance after retrieval. The portfolio model preserves findings between unchanged rectangles and checks changed pairs without a spatial index.</p>
 </section>
 <section><h2>Try a full-scan oracle</h2>
 <p>Move shape B toward C and increase the spacing threshold. The experiment compares the exact sorted violation pairs against a full recomputation after each edit. The tests also exercise removal, insertion, and a pair separated by exactly the threshold. In the tile visualizer, extend the orange rectangle and inspect how its neighbor IDs change.</p>

@@ -17,10 +17,14 @@
   <meta property="og:title" content="Pixel Array Generator — Yongkai Zhang">
   <meta property="og:description" content="Generate and inspect parametric silicon pixel arrays, then export the layout.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/pixel-array.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -81,6 +85,15 @@
             <dt>Input</dt><dd>Excel .xlsx with the two required worksheets. The parameter editor also accepts manually entered dimensions, row groups, and cell mappings.</dd>
             <dt>Output</dt><dd>SVG and PNG previews, .xlsx configuration, and generated Cadence SKILL source.</dd>
             <dt>Limitations</dt><dd>The preview models pitch and regions. Actual unit-cell bounds and the reference layer are evaluated in Virtuoso. The example uses generic cells that must be mapped to an authorized library before a database import.</dd>
+          </dl>
+
+          <h3>Workbook layout and troubleshooting</h3>
+          <dl class="model-notes">
+            <dt><code>pix_tbl</code></dt><dd>Keep the five template headers <code>Name</code>, <code>Display Name</code>, <code>library</code>, <code>Cell</code>, and <code>rotation</code>. Use the logical <code>Name</code> as the row-stack cell key. Use library and cell names that exist in the authorized Virtuoso environment before running the exported script.</dd>
+            <dt><code>format_template</code></dt><dd>Set the destination library and cell, positive X/Y pitches in µm, and positive integer column and row counts. Use the row-stack order shown in the template. The example uses <code>R0</code> for all mappings.</dd>
+            <dt>Optional fields</dt><dd>Add a centering marker, purpose, or left/right padding when needed. Padding entries use the template’s <code>cellKey:count</code> syntax. Use known keys and keep the total padding within the array width.</dd>
+            <dt>Expected result</dt><dd>The example applies 140 rows in five sections and 128 columns at 1.8 × 1.8 µm pitch. The nominal pitch-grid footprint is 252.0 × 230.4 µm in row × column order. Cell geometry and reference-layer bounds may differ.</dd>
+            <dt>If staging fails</dt><dd>Start with the included workbook, keep the exact sheet names and headings, and check missing mappings, numeric fields, and row-stack spelling. If parsing succeeds but the viewport is unchanged, select <strong>Apply &amp; Compile Spreadsheet</strong>.</dd>
           </dl>
           <h3>Privacy observations</h3>
           <p>A browser session requested assets from the tool origin and Google Fonts. The synthetic workbook was accepted in the browser UI. This check does not establish how the service handles every workflow. Use only data that you’re authorized to share with the public service.</p>

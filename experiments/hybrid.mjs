@@ -1,3 +1,5 @@
+export const hybridModelVersion = 2;
+
 function withinTolerance(a, b, limitSquared) {
   const x = a.x - b.x;
   const y = a.y - b.y;
@@ -15,25 +17,36 @@ export function allPairs(dieA, dieB, tolerance) {
   return { matches, checks: dieA.length * dieB.length };
 }
 
-export function spatialBuckets(dieA, dieB, tolerance, countChecks = true) {
+const cellAt = (value, size) => Math.floor(value / size);
+const cellKey = (x, y) => x + ',' + y;
+
+export function makePadIndex(dieB, tolerance) {
+  if (!Number.isFinite(tolerance) || tolerance < 0) throw new RangeError('Invalid center tolerance');
   const cellSize = tolerance || 1;
-  const limitSquared = tolerance * tolerance;
-  const cellFor = coordinate => Math.floor(coordinate / cellSize);
   const buckets = new Map();
   for (let j = 0; j < dieB.length; j++) {
     const { x, y } = dieB[j];
-    const key = cellFor(x) + ',' + cellFor(y);
+    const key = cellKey(cellAt(x, cellSize), cellAt(y, cellSize));
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(j);
   }
+  return { dieB, tolerance, cellSize, buckets };
+}
 
+export function queryPadIndex(dieA, index, countChecks = true) {
+  const { dieB, tolerance, cellSize, buckets } = index;
+  const limitSquared = tolerance * tolerance;
   const matches = [];
   let checks = 0;
   for (let i = 0; i < dieA.length; i++) {
     const a = dieA[i];
-    for (let y = cellFor(a.y - tolerance); y <= cellFor(a.y + tolerance); y++) {
-      for (let x = cellFor(a.x - tolerance); x <= cellFor(a.x + tolerance); x++) {
-        const bucket = buckets.get(x + ',' + y);
+    const bottom = cellAt(a.y - tolerance, cellSize);
+    const top = cellAt(a.y + tolerance, cellSize);
+    const left = cellAt(a.x - tolerance, cellSize);
+    const right = cellAt(a.x + tolerance, cellSize);
+    for (let y = bottom; y <= top; y++) {
+      for (let x = left; x <= right; x++) {
+        const bucket = buckets.get(cellKey(x, y));
         if (!bucket) continue;
         if (countChecks) checks += bucket.length;
         for (const j of bucket) {
@@ -45,35 +58,81 @@ export function spatialBuckets(dieA, dieB, tolerance, countChecks = true) {
   return { matches, checks };
 }
 
-export function syntheticDies(side, pitch = 24) {
-  const dieA = Array.from({ length: side * side }, (_, i) => ({
-    x: (i % side) * pitch,
-    y: Math.floor(i / side) * pitch
-  }));
-  const dieB = dieA.map(({ x, y }, i) => ({
+export function spatialBuckets(dieA, dieB, tolerance) {
+  return queryPadIndex(dieA, makePadIndex(dieB, tolerance));
+}
+
+export function syntheticDies(side, pitch = 24, distribution = 'uniform') {
+  const dieA = Array.from({ length: side * side }, (_, i) => {
+    switch (distribution) {
+      case 'uniform': return { x: (i % side) * pitch, y: Math.floor(i / side) * pitch };
+      case 'clusters': {
+        // Fixed small groups, with well-separated centers and signed coordinates.
+        const group = Math.floor(i / 16);
+        return { x: (group % side - Math.floor(side / 2)) * pitch * 3 + i % 4,
+          y: Math.floor(group / side) * pitch * 3 + Math.floor(i % 16 / 4) };
+      }
+      case 'duplicates': {
+        const site = Math.floor(i / 4);
+        return { x: (site % side) * pitch, y: Math.floor(site / side) * pitch };
+      }
+      case 'coincident': return { x: 0, y: 0 };
+      default: throw new RangeError('Unknown distribution');
+    }
+  });
+  const preserve = distribution === 'duplicates' || distribution === 'coincident';
+  const dieB = dieA.map(({ x, y }, i) => preserve ? { x, y } : {
     x: x + (i % 7) - 3,
     y: y + ((Math.floor(i / 7) + i) % 7) - 3
-  }));
+  });
   return [dieA, dieB];
 }
 
-export function benchmark(side, pitch = 24, tolerance = 4) {
-  const args = [...syntheticDies(side, pitch), tolerance];
-  const methods = [allPairs, spatialBuckets];
-  const measures = methods.map(method => ({ result: method(...args), times: [] }));
-  for (let sample = 0; sample < 5; sample++) {
-    for (const [i, method] of methods.entries()) {
-      const start = performance.now();
-      const timed = method(...args, false);
-      measures[i].times.push(performance.now() - start);
-      if (timed.matches.length !== measures[i].result.matches.length) {
-        throw new Error('Benchmark changed between repetitions');
-      }
-    }
+export function benchmark({ side, pitch, tolerance, distribution }) {
+  if (![20, 40, 60].includes(side) || ![4, 24, 96].includes(pitch) || ![0, 4, 12].includes(tolerance) ||
+      (distribution === 'coincident' && side > 20)) throw new RangeError('Benchmark configuration exceeds the supported fixture bounds');
+  const [dieA, dieB] = syntheticDies(side, pitch, distribution);
+  // Untimed warm-up and complete candidate enumeration for correctness.
+  const baseline = allPairs(dieA, dieB, tolerance);
+  const indexed = spatialBuckets(dieA, dieB, tolerance);
+  const agrees = baseline.matches.length === indexed.matches.length &&
+    indexed.matches.sort((a, b) => a - b).every((pair, i) => pair === baseline.matches[i]);
+
+  function scanReference() {
+    const start = performance.now();
+    const result = allPairs(dieA, dieB, tolerance);
+    const end = performance.now();
+    if (result.matches.length !== baseline.matches.length) throw new Error('Reference output changed');
+    return { indexMs: 0, queryMs: end - start, totalMs: end - start };
+  }
+  function scanIndexed() {
+    const start = performance.now();
+    const index = makePadIndex(dieB, tolerance);
+    const built = performance.now();
+    const result = queryPadIndex(dieA, index, false);
+    const end = performance.now();
+    if (result.matches.length !== indexed.matches.length) throw new Error('Indexed output changed');
+    return { indexMs: built - start, queryMs: end - built, totalMs: end - start };
   }
 
-  const expected = measures[0].result.matches;
-  const actual = measures[1].result.matches.sort((a, b) => a - b);
-  const agrees = expected.length === actual.length && expected.every((pair, i) => pair === actual[i]);
-  return { measures, agrees, matchCount: expected.length };
+  const allPairsSamples = [];
+  const indexedSamples = [];
+  for (let trial = 0; trial < 5; trial++) {
+    if (trial % 2 === 0) {
+      allPairsSamples.push(scanReference());
+      indexedSamples.push(scanIndexed());
+    } else {
+      indexedSamples.push(scanIndexed());
+      allPairsSamples.push(scanReference());
+    }
+  }
+  return {
+    version: hybridModelVersion,
+    agrees,
+    matchCount: baseline.matches.length,
+    methods: {
+      allPairs: { checks: baseline.checks, samples: allPairsSamples },
+      spatialBuckets: { checks: indexed.checks, samples: indexedSamples }
+    }
+  };
 }

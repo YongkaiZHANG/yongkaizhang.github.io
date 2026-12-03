@@ -1,10 +1,12 @@
-import { benchmark } from './experiments/hybrid.mjs';
+import { downloadJSON } from './experiments/canvas.mjs';
 
 const lab = document.getElementById('hybrid-lab');
 const controls = lab.querySelector('form');
 const canvas = document.getElementById('pad-view');
 const context = canvas.getContext('2d');
 const summary = document.getElementById('lab-results');
+
+let alignmentExport;
 
 const pads = Array.from({ length: 30 }, (_, index) => {
   const localErrors = { 2: [2, 1], 12: [-3, 0], 24: [1, -3] };
@@ -19,7 +21,10 @@ function drawOverlay(x, y, tolerance) {
     return { ...pad, bx: pad.x + dx, by: pad.y + dy, matches: dx * dx + dy * dy <= tolerance * tolerance };
   });
   const matched = projected.filter(pad => pad.matches).length;
-  summary.textContent = matched + ' matched · ' + (pads.length - matched) + ' mismatched';
+  const message = matched + ' matched · ' + (pads.length - matched) + ' mismatched';
+  if (summary.textContent !== message) summary.textContent = message;
+  alignmentExport = { modelVersion: 1, fixture: 'fixed-pad-grid', inputs: { x, y, tolerance, units: 'µm' },
+    results: { matched, mismatched: pads.length - matched } };
   if (!context) return;
 
   const { width, height } = canvas.getBoundingClientRect();
@@ -48,6 +53,15 @@ function drawOverlay(x, y, tolerance) {
     context.arc(pad.bx, pad.by, 4, 0, Math.PI * 2);
     context.fill();
     context.stroke();
+    if (!pad.matches) {
+      context.strokeStyle = '#251f22';
+      context.beginPath();
+      context.moveTo(pad.bx - 3, pad.by - 3);
+      context.lineTo(pad.bx + 3, pad.by + 3);
+      context.moveTo(pad.bx - 3, pad.by + 3);
+      context.lineTo(pad.bx + 3, pad.by - 3);
+      context.stroke();
+    }
   }
 }
 
@@ -62,48 +76,100 @@ function updateOverlay() {
 }
 
 controls.addEventListener('input', updateOverlay);
+controls.querySelector('[data-export]').addEventListener('click', () =>
+  downloadJSON('hybrid-pad-alignment.json', alignmentExport));
 controls.addEventListener('reset', () => requestAnimationFrame(updateOverlay));
 new ResizeObserver(updateOverlay).observe(canvas);
 updateOverlay();
 
 const benchmarkForm = document.querySelector('.benchmark-controls');
-const runButton = benchmarkForm.querySelector('button');
+const runButton = benchmarkForm.querySelector('button[type="submit"]');
+const exportButton = benchmarkForm.querySelector('[data-export]');
 const benchmarkStatus = document.getElementById('benchmark-status');
 const table = document.getElementById('benchmark-results');
+let currentResult;
+let activeWorker;
+
+function readBenchmarkInputs() {
+  const { size, pitch, searchTolerance, distribution } = benchmarkForm.elements;
+  return { side: Number(size.value), pitch: Number(pitch.value), tolerance: Number(searchTolerance.value), distribution: distribution.value };
+}
+
+function updateBenchmarkControls() {
+  const { size, distribution } = benchmarkForm.elements;
+  const bounded = distribution.value === 'coincident';
+  for (const option of size.options) option.disabled = bounded && option.value !== '20';
+  if (bounded) size.value = '20';
+  currentResult = undefined;
+  exportButton.disabled = true;
+  table.hidden = true;
+  benchmarkStatus.textContent = bounded ?
+    'Coincident pads are limited to 400 per die to keep the result size bounded.' : 'Run the benchmark with the selected inputs.';
+}
+benchmarkForm.addEventListener('change', updateBenchmarkControls);
+benchmarkForm.addEventListener('reset', () => requestAnimationFrame(updateBenchmarkControls));
+exportButton.addEventListener('click', () => {
+  if (currentResult) downloadJSON('hybrid-bond-benchmark.json', currentResult);
+});
+
+function setBusy(busy) {
+  for (const element of benchmarkForm.querySelectorAll('select, button:not([data-export])')) element.disabled = busy;
+}
+
+function timingSummary(samples, key) {
+  const values = samples.map(sample => sample[key]).sort((a, b) => a - b);
+  const format = time => time < .05 ? '<0.05' : time.toFixed(2);
+  return format(values[2]) + ' (' + format(values[0]) + '–' + format(values[4]) + ')';
+}
+
+function showBenchmark(inputs, result) {
+  if (!result.agrees) throw new Error('The methods returned different pad pairs for this fixture.');
+  for (const [prefix, method] of Object.entries({ all: result.methods.allPairs, bucket: result.methods.spatialBuckets })) {
+    document.getElementById(prefix + '-checks').textContent = method.checks.toLocaleString();
+    document.getElementById(prefix + '-time').textContent = timingSummary(method.samples, 'totalMs');
+    document.getElementById(prefix + '-query').textContent = timingSummary(method.samples, 'queryMs');
+    if (prefix === 'bucket') document.getElementById(prefix + '-index').textContent = timingSummary(method.samples, 'indexMs');
+  }
+  const ratio = result.methods.allPairs.checks / result.methods.spatialBuckets.checks;
+  const comparison = Number.isFinite(ratio) ? ' All-pairs search performed ' +
+    ratio.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' times as many distance checks.' :
+    ' Spatial bucketing found no candidates to check.';
+  benchmarkStatus.textContent = 'Both methods found the same ' + result.matchCount.toLocaleString() + ' pad pairs.' + comparison;
+  currentResult = { inputs: { ...inputs, units: 'µm', padsPerDie: inputs.side ** 2 }, ...result };
+  exportButton.disabled = false;
+  table.hidden = false;
+}
 
 benchmarkForm.addEventListener('submit', event => {
   event.preventDefault();
-  const side = Number(benchmarkForm.elements.size.value);
-  const pitch = Number(benchmarkForm.elements.pitch.value);
-  const tolerance = Number(benchmarkForm.elements.searchTolerance.value);
-  runButton.disabled = true;
+  if (activeWorker) return;
+  const inputs = readBenchmarkInputs();
+  currentResult = undefined;
+  exportButton.disabled = true;
   table.hidden = true;
+  setBusy(true);
   benchmarkStatus.textContent = 'Measuring both search methods…';
-  // Let the browser render the status before starting the synchronous measurements.
-  requestAnimationFrame(() => setTimeout(() => {
-    try {
-      const { measures, agrees, matchCount } = benchmark(side, pitch, tolerance);
-      if (!agrees) {
-        benchmarkStatus.textContent = 'The methods returned different pad pairs for this fixture.';
-        return;
+  const finish = error => {
+    if (error) benchmarkStatus.textContent = error;
+    activeWorker?.terminate();
+    activeWorker = undefined;
+    setBusy(false);
+    runButton.focus({ preventScroll: true });
+  };
+  try {
+    activeWorker = new Worker(new URL('./experiments/benchmark-worker.mjs', import.meta.url), { type: 'module' });
+    activeWorker.onmessage = ({ data }) => {
+      try {
+        if (data.error) throw new Error(data.error);
+        showBenchmark(inputs, data.result);
+        finish();
+      } catch (error) {
+        finish(error.message);
       }
-
-      ['all', 'bucket'].forEach((id, i) => {
-        const { result, times } = measures[i];
-        const median = times.sort((a, b) => a - b)[2];
-        document.getElementById(id + '-checks').textContent = result.checks.toLocaleString();
-        document.getElementById(id + '-time').textContent = median < .05 ? '< 0.05 ms' : median.toFixed(2) + ' ms';
-      });
-
-      const ratio = measures[0].result.checks / measures[1].result.checks;
-      const comparison = Number.isFinite(ratio) ? ' All-pairs search performed ' + ratio.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' times as many distance checks.' : ' Spatial bucketing found no candidates to check.';
-      benchmarkStatus.textContent = 'Both methods found the same ' + matchCount.toLocaleString() +
-        ' pad pairs.' + comparison;
-      table.hidden = false;
-    } catch {
-      benchmarkStatus.textContent = 'The benchmark could not complete. Try running it again.';
-    } finally {
-      runButton.disabled = false;
-    }
-  }, 0));
+    };
+    activeWorker.onerror = () => finish('Could not start the benchmark worker. Reload to try again.');
+    activeWorker.postMessage(inputs);
+  } catch {
+    finish('This browser could not start the benchmark worker.');
+  }
 });

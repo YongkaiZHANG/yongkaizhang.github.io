@@ -412,3 +412,19 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
   text-align: center;
 }
 .fixture-slots .restricted { border-color: var(--accent); background: var(--active); }
+
+.entry-list { margin: 0; padding: 0; list-style: none; }
+.entry-list li { padding: .65rem 0; }
+.entry-list li + li { border-top: 1px solid var(--line); }
+.entry-list a { font-weight: 720; }
+.entry-list span { display: block; color: var(--muted); margin-top: .2rem; }
+.lab-preview { padding-block: 1rem; margin-top: 0; }
+.lab-preview .text-link { margin-top: .35rem; }
+.lab-controls .actions button { justify-self: auto; }
+.timing-table td { overflow-wrap: anywhere; }
+.benchmark-controls .actions { width: 100%; }
+#home .hero-copy > h1 { margin-top: 0; }
+@media (min-width: 701px) {
+  #home { min-height: 340px; padding-block: clamp(30px, 5vw, 58px); }
+  .credentials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

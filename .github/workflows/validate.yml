@@ -1,0 +1,25 @@
+name: Validate portfolio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Validate HTML, assets, examples, and sitemap
+        run: python3 scripts/check_site.py
+      - name: Check JavaScript syntax
+        run: |
+          git ls-files '*.js' '*.mjs' -z | xargs -0 -n 1 node --check
+      - name: Run deterministic algorithm tests
+        run: node --test tests/*.test.mjs

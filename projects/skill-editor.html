@@ -17,10 +17,14 @@
   <meta property="og:title" content="SKILL Editor — Yongkai Zhang">
   <meta property="og:description" content="Write and explore Cadence Virtuoso SKILL in a browser IDE with lessons and a function reference.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/skill-editor.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -82,6 +86,9 @@
             <dt>Output</dt><dd>Console text and a return value for supported scripts. Use Copy to reuse the source in another editor.</dd>
             <dt>Limitations</dt><dd>The browser engine handles a subset of SKILL. A successful browser run does not verify Cadence database commands, licensed functions, or behavior in a particular Virtuoso release.</dd>
           </dl>
+
+          <h3>Troubleshooting</h3>
+          <p>If the console is empty, confirm the pasted file includes the final <code>arraySummary(6 8)</code> call. If the editor reports a parse error, paste the example as plain text and check balanced parentheses. A Cadence database operation may require a licensed Virtuoso environment.</p>
           <h3>Privacy observations</h3>
           <p>The observed session requested assets from the tool origin, Google Fonts, and jsDelivr. The UI offers autosave. Use generic scripts when evaluating the public editor. Use only data that you’re authorized to share with the public service.</p>
           <h3>Documentation release notes</h3>

@@ -17,10 +17,14 @@
   <meta property="og:title" content="Release Automation — Yongkai Zhang">
   <meta property="og:description" content="Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/release-automation.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -73,6 +77,11 @@
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>The example documents orchestration. Actual command options, rule decks, and pass criteria depend on the authorized design environment.</p>
+        </section>
+
+        <section>
+          <h2>Make each retry traceable</h2>
+          <p>Give each attempt its own run identifier and preserve the original manifest and tool logs. Record file checksums and the explicit dependency outcome alongside the exit status. Report a verification result as unknown if a required log is missing.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
       </article>

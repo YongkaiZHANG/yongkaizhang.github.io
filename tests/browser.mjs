@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const base = (process.argv[2] || 'http://localhost:8000').replace(/\/$/, '');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 },
+  deviceScaleFactor: 2, reducedMotion: 'reduce', acceptDownloads: true });
+const faults = [];
+page.on('pageerror', error => faults.push(error.message));
+page.on('response', response => {
+  if (new URL(response.url()).origin === base && response.status() >= 400) {
+    faults.push(response.status() + ' ' + response.url());
+  }
+});
+page.on('requestfailed', request => {
+  if (new URL(request.url()).origin === base && request.failure()?.errorText !== 'net::ERR_ABORTED') {
+    faults.push(request.failure()?.errorText + ' ' + request.url());
+  }
+});
+
+const change = (id, value) => page.locator(id).evaluate((element, next) => {
+  element.value = next;
+  element.dispatchEvent(new Event('input', { bubbles: true }));
+}, value);
+const result = id => page.locator(id + ' [role="status"]').innerText();
+
+async function downloadJSON(button) {
+  const downloaded = page.waitForEvent('download');
+  await button.click();
+  const file = await downloaded;
+  return JSON.parse(await readFile(await file.path(), 'utf8'));
+}
+
+try {
+  const sitemap = await (await page.request.get(base + '/sitemap.xml')).text();
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/yongkaizhang\.github\.io([^<]*)<\/loc>/g)].map(match => match[1]);
+  assert.ok(paths.length >= 15);
+  for (const width of [1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of paths) {
+      const response = await page.goto(base + path);
+      assert.equal(response.status(), 200, path);
+      assert.equal(await page.locator('h1').count(), 1, path);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px overflow at ' + path);
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(base + '/');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Skip to content');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'main');
+  assert.equal(await page.locator('#tools .tool-link').count(), 3);
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  assert.equal(await page.getByRole('button', { name: 'Expand sidebar' }).getAttribute('aria-expanded'), 'false');
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  assert.equal(await page.getByRole('button', { name: 'Collapse sidebar' }).getAttribute('aria-expanded'), 'true');
+  await page.locator('.sidebar a[href="#projects"]').click();
+  await page.locator('.sidebar a[href="#projects"][aria-current]').waitFor();
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await page.goto(base + '/experiments.html');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+
+  const experiments = ['corner-stitching', 'incremental-drc', 'lvs-matching', 'a-star-routing', 'common-centroid', 'ir-drop'];
+  for (const experiment of experiments) {
+    const section = page.locator('#' + experiment);
+    const canvas = section.locator('canvas');
+    assert.ok(await canvas.evaluate(element => element.width >= 1.9 * element.getBoundingClientRect().width));
+    assert.ok(await canvas.evaluate(element => element.getContext('2d').getImageData(5, 5, 1, 1).data[3] === 255));
+    const data = await downloadJSON(section.getByRole('button', { name: 'Export JSON' }));
+    assert.equal(data.experiment, experiment);
+    assert.ok(data.modelVersion > 0 && Object.keys(data.results).length > 0);
+  }
+  await change('#incremental-drc-offset', '3');
+  assert.match(await result('#incremental-drc'), /4 distance checks.*Pair sets agree/);
+  await page.selectOption('#lvs-matching-variant', 'short');
+  assert.match(await result('#lvs-matching'), /^Mismatch/);
+  await page.locator('#lvs-matching').getByRole('button', { name: 'Reset' }).click();
+  await page.waitForFunction(() => document.querySelector('#lvs-matching [role="status"]').textContent.startsWith('Match.'));
+  await change('#a-star-routing-clearance', '2');
+  assert.match(await result('#a-star-routing'), /No route/);
+  await page.selectOption('#centroid-weight', '2');
+  assert.match(await result('#common-centroid'), /differ/);
+  await change('#ir-drop-load', '0');
+  assert.match(await result('#ir-drop'), /0\.00 mV/);
+
+  await page.goto(base + '/research.html#hybrid-lab');
+  await page.locator('#offset-x').focus();
+  await page.keyboard.press('End');
+  assert.equal(await page.locator('#lab-results').innerText(), '0 matched · 30 mismatched');
+  const alignment = await downloadJSON(page.locator('#hybrid-lab').getByRole('button', { name: 'Export JSON' }));
+  assert.equal(alignment.results.mismatched, 30);
+  await page.getByRole('button', { name: 'Reset controls' }).click();
+  await page.waitForFunction(() => document.querySelector('#lab-results').textContent.startsWith('30 matched'));
+
+  await page.selectOption('#benchmark-distribution', 'coincident');
+  assert.equal(await page.locator('#benchmark-size').inputValue(), '20');
+  await page.getByRole('button', { name: 'Run comparison' }).click();
+  await page.locator('#benchmark-results').waitFor();
+  const benchmark = await downloadJSON(page.locator('#hb-benchmark').getByRole('button', { name: 'Export JSON' }));
+  assert.equal(benchmark.agrees, true);
+  assert.equal(benchmark.matchCount, 160000);
+  assert.equal(benchmark.methods.spatialBuckets.checks, 160000);
+  assert.equal(benchmark.methods.spatialBuckets.samples.length, 5);
+  await page.locator('#hb-benchmark').getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.locator('#benchmark-results').waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('#benchmark-distribution').inputValue(), 'uniform');
+  await page.selectOption('#benchmark-pitch', '4');
+  await page.selectOption('#benchmark-size', '60');
+  await page.selectOption('#benchmark-tolerance', '12');
+  await page.getByRole('button', { name: 'Run comparison' }).click();
+  await page.locator('#benchmark-results').waitFor();
+  assert.match(await page.locator('#benchmark-status').innerText(), /Both methods found the same/);
+
+  if (process.env.AXE_SCRIPT) {
+    for (const theme of ['light', 'dark']) {
+      for (const path of ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html', '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html']) {
+        await page.goto(base + path);
+        if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
+        await page.addScriptTag({ path: process.env.AXE_SCRIPT });
+        const violations = await page.evaluate(async () => (await axe.run({
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+        })).violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)]));
+        assert.deepEqual(violations, [], theme + ' ' + path + ' ' + JSON.stringify(violations));
+      }
+    }
+  }
+  for (const path of ['/cv.pdf', '/examples/pixel-array.xlsx', '/examples/floorplan.svg', '/examples/array-summary.il']) {
+    assert.equal((await page.request.get(base + path)).status(), 200, path);
+  }
+  assert.deepEqual(faults, []);
+  console.log('Verified ' + paths.length + ' pages at 320, 768, and 1440 px, keyboard and theme controls, all eight labs, exports, downloads, and browser error checks.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on seven representative pages in both themes.');
+} finally {
+  await browser.close();
+}

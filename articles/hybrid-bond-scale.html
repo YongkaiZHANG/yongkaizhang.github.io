@@ -17,10 +17,14 @@
   <meta property="og:title" content="Hybrid Bond Verification at Scale — Yongkai Zhang">
   <meta property="og:description" content="Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/articles/hybrid-bond-scale.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Hybrid Bond Verification at Scale", "description": "Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.", "url": "https://yongkaizhang.github.io/articles/hybrid-bond-scale.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
 </head>
 <body>
@@ -65,9 +69,14 @@ for each pad a in die A:
                 emit (a.id, b.id)</code></pre>
 <p>With bounded occupancy and a fixed query footprint, expected search work is O(|B| + |A| + C), where C is the candidate count, assuming near-constant hash lookup. Dense clusters can make C approach |A| × |B|. A unique known pad ID admits a direct map and is often preferable for testing intended assignments. A geometric many-to-many result is also different from a constrained one-to-one assignment.</p>
 </section>
+
+<section><h2>Resolve ambiguity before accepting correspondence</h2>
+<p>Express the geometry matches as edges in a bipartite graph. Zero edges means no geometric candidate. Multiple forward or reverse edges flag ambiguity, even if a nearest candidate exists. Keep duplicate pad coordinates as distinct IDs. If reliable labels are available, first verify their uniqueness and use a direct lookup to establish intended pairs, then flag disagreement with the geometry.</p>
+<p>When labels are unavailable, one-to-one assignment needs a separate policy such as maximum-cardinality matching with a documented tie rule. An uncertain assignment should remain reviewable. The benchmark enumerates candidate pairs only and does not resolve correspondence or verify net connectivity.</p>
+</section>
 <section><h2>Reproduce the comparison</h2>
-<ol><li>Open the benchmark and run the 400-, 1,600-, and 3,600-pad fixtures with the default pitch and tolerance.</li><li>Switch to dense pitch and wider tolerance. Compare candidate counts before interpreting the median time.</li><li>Set tolerance to zero and check exact matches. The automated test fixtures also include coincident pads and negative coordinates on either side of a grid boundary.</li></ol>
-<p>Both implementations must return the same complete pair set. Candidate checks are counted separately from the five timed runs. Timing includes index construction and excludes input generation and comparison of the output pair sets. These experiments do not establish PDK compliance, net connectivity, or a production speedup.</p>
+<ol><li>Open the benchmark and run the 400-, 1,600-, and 3,600-pad fixtures with the default pitch and tolerance.</li><li>Switch to dense pitch and wider tolerance. Compare candidate counts before interpreting the median time.</li><li>Select duplicate coordinates with zero tolerance, then all points coincident. The latter is capped at 400 pads per die and forces both searches to check all 160,000 pairs. The regular 400-pad fixture requires 400 indexed checks at the default pitch and tolerance. These are counts for those fixtures, not a timing guarantee.</li></ol>
+<p>Both implementations must return the same complete pair set. An untimed run checks complete pair-set equality and counts distance evaluations. The timing trials separate index construction and query. Each total is measured independently, so the median component times need not sum to the median total. The UI shows the median and minimum–maximum spread. JSON export includes the configuration and all five raw samples. These experiments do not establish PDK compliance, net connectivity, or a production speedup.</p>
 <p><a href="../research.html#hb-benchmark">Run the benchmark</a> · <a href="../projects/hybrid-bond.html">Case study</a></p></section>
       </article>
       <footer class="page-footer">

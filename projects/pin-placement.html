@@ -17,10 +17,14 @@
   <meta property="og:title" content="Pin Placement Automation — Yongkai Zhang">
   <meta property="og:description" content="Distribute pins along legal edges while preserving spacing, pin order, and access constraints.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/pin-placement.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -72,6 +76,11 @@
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>The walkthrough uses simplified slots. A design implementation also needs technology rules, router access, and hierarchical context.</p>
+        </section>
+
+        <section>
+          <h2>Check capacity before assignment</h2>
+          <p>Compare the ordered group size against the largest contiguous run of legal slots. Total free capacity alone can hide a blocked interval. The review should list each assigned slot, any unresolved pins, and the rule that prevented placement.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
       </article>

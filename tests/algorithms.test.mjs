@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allPairs, spatialBuckets, syntheticDies } from '../experiments/hybrid.mjs';
-import { cornerTiles, spacingViolations, matchNetlists, routeGrid, compareCentroids, solvePowerNetwork } from '../experiments/models.mjs';
+import { allPairs, spatialBuckets, syntheticDies, benchmark } from '../experiments/hybrid.mjs';
+import { cornerTiles, spacingViolations, updateSpacing, matchNetlists, routeGrid, compareCentroids, solvePowerNetwork } from '../experiments/models.mjs';
 import { routingFixture, spacingFixture, referenceNetlist, sampleNetlist, centroidPatterns } from '../experiments/fixtures.mjs';
 
 test('hybrid buckets agree with the reference across sizes, densities, and tolerances', () => {
@@ -54,7 +54,7 @@ test('incremental spacing equals a fresh scan for movement, insertion, and remov
   const edited = spacingFixture.filter(shape => shape.id !== 'D').map(shape => shape.id === 'B'
     ? { ...shape, x: 6, right: 8 } : shape);
   edited.push({ id: 'F', x: 5, right: 6, y: 5, bottom: 6 });
-  const result = spacingViolations(edited, threshold, new Set(['B', 'D', 'F']), before.violations);
+  const result = updateSpacing(edited, threshold, before);
   assert.deepEqual(result.violations, spacingViolations(edited, threshold).violations);
   assert.deepEqual(result.violations, [['B', 'C'], ['B', 'E'], ['B', 'F']]);
   assert.ok(result.checks < spacingViolations(edited, threshold).checks);
@@ -115,6 +115,22 @@ test('A* route cost agrees with a direction-aware relaxation oracle', () => {
       else {
         assert.deepEqual(result.route[0], fixture.start);
         assert.deepEqual(result.route.at(-1), fixture.end);
+        let lastDirection;
+        let cost = 0;
+        for (const [i, [x, y]] of result.route.entries()) {
+          assert.ok(x >= 0 && x < fixture.width && y >= 0 && y < fixture.height);
+          assert.ok(fixture.blocked.every(([bx, by]) => Math.abs(x - bx) + Math.abs(y - by) > clearance));
+          if (i === 0) continue;
+          const previous = result.route[i - 1];
+          const dx = x - previous[0];
+          const dy = y - previous[1];
+          assert.equal(Math.abs(dx) + Math.abs(dy), 1);
+          const direction = [dx, dy].join(',');
+          cost += 1 + (lastDirection && direction !== lastDirection ? bend : 0);
+          lastDirection = direction;
+        }
+        assert.equal(result.cost, cost);
+
       }
     }
   }
@@ -141,4 +157,79 @@ test('IR solver matches a series chain, detects disconnection, and conserves cur
   const mesh = solvePowerNetwork(3, [...edges, [0, 2, 5]], [0, 0, .02], 1);
   assert.ok(Math.abs(mesh.volts[2] - .95) < 1e-10);
   assert.ok(mesh.residual < 1e-10);
+});
+
+
+test('hybrid distributions expose sparse, clustered, duplicate, and coincident candidate costs', () => {
+  for (const distribution of ['uniform', 'clusters', 'duplicates', 'coincident']) {
+    const [a, b] = syntheticDies(8, 24, distribution);
+    for (const tolerance of [0, 4, 12]) {
+      const expected = allPairs(a, b, tolerance);
+      const actual = spatialBuckets(a, b, tolerance);
+      assert.deepEqual(actual.matches.sort((x, y) => x - y), expected.matches);
+      if (distribution === 'coincident') assert.equal(actual.checks, a.length * b.length);
+    }
+  }
+  assert.equal(spatialBuckets([{ x: -0.5, y: 1 }], [], 0).checks, 0);
+  assert.deepEqual(spatialBuckets([{ x: -0.5, y: 1 }], [{ x: 0.25, y: 1 }], .75).matches, [0]);
+  const result = benchmark({ distribution: 'coincident', side: 20, pitch: 24, tolerance: 0 });
+  assert.equal(result.agrees, true);
+  assert.equal(result.matchCount, 160000);
+  assert.equal(result.methods.spatialBuckets.checks, result.methods.allPairs.checks);
+  for (const method of Object.values(result.methods)) {
+    assert.equal(method.samples.length, 5);
+    assert.ok(method.samples.every(({ indexMs, queryMs, totalMs }) => indexMs >= 0 && queryMs >= 0 && totalMs >= 0));
+  }
+  assert.throws(() => benchmark({ side: 60, pitch: 24, tolerance: 4, distribution: 'coincident' }), RangeError);
+});
+
+test('incremental DRC invalidates rule changes and distinguishes touching from overlap', () => {
+  const shape = (id, x, right, y = 0, bottom = 2) => ({ id, x, right, y, bottom });
+  const a = shape('A', 0, 2);
+  const touch = shape('B', 2, 4);
+  const overlap = shape('B', 1, 3);
+  assert.deepEqual(spacingViolations([a, touch], 0).violations, []);
+  assert.deepEqual(spacingViolations([a, overlap], 0).violations, [['A', 'B']]);
+  assert.deepEqual(spacingViolations([a, shape('C', 2, 3, 2, 4)], 1).violations, [['A', 'C']]);
+  const previous = spacingViolations([a, touch, shape('C', 6, 8)], 0);
+  const change = updateSpacing([a, touch, shape('C', 6, 8)], 1, previous);
+  assert.equal(change.checks, 3);
+  assert.deepEqual(change.violations, [['A', 'B']]);
+  const moved = updateSpacing([a, touch, shape('C', 9, 10)], 1, change);
+  assert.equal(moved.checks, 2);
+  assert.deepEqual(moved.violations, [['A', 'B']]);
+  assert.deepEqual(updateSpacing([a, shape('C', 9, 10)], 1, moved).violations, []);
+});
+
+test('LVS handles symmetry and rejects changes in terminal order and device cardinality', () => {
+  const one = { ports: { A: 'a', B: 'b' }, devices: [{ type: 'X', nets: ['a', 'b'] }] };
+  const reverse = { ports: one.ports, devices: [{ type: 'X', nets: ['b', 'a'] }] };
+  assert.equal(matchNetlists(one, reverse), false);
+  assert.equal(matchNetlists(one, { ...one, devices: [] }), false);
+  assert.equal(matchNetlists(one, { ...one, devices: [...one.devices, ...one.devices] }), false);
+  const network = { ports: { A: 'a', B: 'b' }, devices: [
+    { type: 'X', nets: ['a', 'w'] }, { type: 'X', nets: ['a', 'z'] },
+    { type: 'X', nets: ['w', 'b'] }, { type: 'X', nets: ['z', 'b'] }
+  ] };
+  assert.equal(matchNetlists(network, { ...network, devices: [...network.devices].reverse() }), true);
+});
+
+test('weighted centroids respond to both spatial gradient axes', () => {
+  const symmetric = compareCentroids(['AB', 'BA'], [2, 4], 0);
+  assert.equal(symmetric.mismatch, 0);
+  const weighted = compareCentroids(['AB', 'BA'], [2, 4], 0, [[2, 1], [1, 1]]);
+  assert.ok(Math.abs(weighted.a[0] + 1 / 6) < 1e-12);
+  assert.ok(Math.abs(weighted.a[1] + 1 / 6) < 1e-12);
+  assert.equal(weighted.mismatch, -1);
+  assert.throws(() => compareCentroids(['AB'], 0, 0, [[0, 1]]), RangeError);
+});
+
+test('IR retains small drops and a uniformly scaled network is still solvable', () => {
+  const small = solvePowerNetwork(2, [[0, 1, 1]], [0, 1e-16], 1);
+  assert.equal(small.drops[1], 1e-16);
+  assert.equal(small.residual, 0);
+  const large = solvePowerNetwork(3, [[0, 1, 1e15], [1, 2, 1e15]], [0, 0, 1e-16], 1);
+  assert.ok(Math.abs(large.volts[2] - .8) < 1e-12);
+  assert.equal(solvePowerNetwork(3, [[1, 2, 1e15]], [0, 0, 1e-16], 1), null);
+  assert.throws(() => solvePowerNetwork(2, [[0, 1, 0]], [0, 0], 1), RangeError);
 });
