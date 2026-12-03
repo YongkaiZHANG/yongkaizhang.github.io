@@ -86,7 +86,8 @@ def main():
         for label in page.label_targets:
             if label not in page.ids:
                 errors.append(f'{filename}: label points to missing ID {label}')
-        expected = f'{ORIGIN}/' + ('' if filename == 'index.html' else filename)
+        canonical_path = filename.removesuffix('index.html') if Path(filename).name == 'index.html' else filename
+        expected = f'{ORIGIN}/{canonical_path}'
         if page.canonicals != [expected]:
             errors.append(f'{filename}: expected canonical {expected}')
         for link in page.links:

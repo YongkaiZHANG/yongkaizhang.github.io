@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Independent research on hierarchical IP electrical models, current redistribution, and adaptive on-chip power delivery.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Adaptive Power Grid Synthesis — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/research/adaptive-power-grid/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Adaptive Power Grid Synthesis">
+  <meta property="og:description" content="Independent research on hierarchical IP electrical models, current redistribution, and adaptive on-chip power delivery.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://yongkaizhang.github.io/research/adaptive-power-grid/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="stylesheet" href="../../style.css?v=de0f2ea92bf5d242">
+  <script src="../../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="research.css?v=f03385f45b3c782f">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../../">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../../#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../../research.html" aria-current="page" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" class="research-page" tabindex="-1">
+      <header class="hero page-hero">
+        <p class="eyebrow">Independent research project</p>
+        <h1>Adaptive Power Grid Synthesis</h1>
+        <p class="hero-intro">A study of how top-level power delivery networks can allocate metal in response to IP terminal behavior, physical constraints, and operating conditions.</p>
+      </header>
+      <section class="glass-panel reading">
+        <p class="eyebrow">Research 001</p>
+        <h2>Current Redistribution and Hierarchical Electrical Modeling</h2>
+        <p>A two-branch DC study asks what a top-level planner can infer from total current, terminal behavior, and a recoverable electrical equivalent. The first entry presents derivations, an exhaustive discrete sweep, plots, and the original NumPy reproduction script.</p>
+        <div class="actions"><a class="primary" href="research-001.html">Read Research 001</a><a class="secondary" href="pdn_research_001_results.json" download>Download the results</a></div>
+      </section>
+      <section class="glass-panel reading">
+        <h2>Project direction</h2>
+        <p>The next study will test multiple IP blocks, VDD and VSS sources, nonuniform current, blockages, and via capacity on a synthetic 2D grid. The series will report which methods satisfy comparable electrical and geometric constraints before comparing metal use.</p>
+      </section>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

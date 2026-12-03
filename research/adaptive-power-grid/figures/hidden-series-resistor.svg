@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" role="img" aria-labelledby="title description">
+  <title id="title">A one-port current sink with an unobservable hidden series resistor</title>
+  <desc id="description">A port at 1.2 volts feeds either a 0.05 ohm or a 0.35 ohm internal resistor and the same ideal 60 milliamp current sink. Measured from the port, both draw 60 milliamps. Hidden node voltages are 1.197 and 1.179 volts.</desc>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#385e58"/></marker></defs>
+  <rect x="1" y="1" width="638" height="308" rx="14" fill="#fffdfa" stroke="#ded3c6"/>
+  <rect x="19" y="18" width="292" height="274" rx="9" fill="#f3f5ef" stroke="#c3cdbf"/>
+  <rect x="329" y="18" width="292" height="274" rx="9" fill="#faf2e9" stroke="#d7c6b8"/>
+  <g fill="none" stroke="#3b342c" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M65 76H104l8-10 10 20 10-20 10 20 10-20 10 20 8-10H246V151M246 193V222M230 222H262M235 229H257M241 236H251
+      M375 76H414l8-10 10 20 10-20 10 20 10-20 10 20 8-10H556V151M556 193V222M540 222H572M545 229H567M551 236H561"/>
+    <circle cx="246" cy="172" r="21" fill="#fffdfa"/><circle cx="556" cy="172" r="21" fill="#fffdfa"/>
+  </g>
+  <g fill="none" stroke="#385e58" stroke-width="2.2" marker-end="url(#arrow)"><path d="M246 161V182"/><path d="M556 161V182"/></g>
+  <g fill="#963b14"><circle cx="65" cy="76" r="5"/><circle cx="246" cy="76" r="5"/><circle cx="375" cy="76" r="5"/><circle cx="556" cy="76" r="5"/></g>
+  <g fill="#30271e" font-family="Arial,sans-serif" font-size="20">
+    <text x="37" y="54">Port p</text><text x="347" y="54">Port p</text>
+    <text x="211" y="54">Node x</text><text x="521" y="54">Node x</text>
+    <text x="104" y="116">0.05 Ω</text><text x="414" y="116">0.35 Ω</text>
+    <text x="135" y="180">60 mA</text><text x="445" y="180">60 mA</text>
+    <text x="41" y="271" fill="#385e58">x = 1.197 V at p = 1.200 V</text>
+    <text x="351" y="271" fill="#963b14">x = 1.179 V at p = 1.200 V</text>
+  </g>
+</svg>
