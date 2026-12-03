@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 329" role="img" aria-labelledby="name detail">
+  <title id="name">Paired-rail IP boundary and top-level stack</title>
+  <desc id="detail">Two VDD and two VSS terminals feed separate internal resistor ladders. Two current sinks transfer load from the upper ladder to lower ladder. The top-level grid uses horizontal M1, vertical M2 and explicit V12 cuts.</desc>
+  <rect x="1" y="1" width="758" height="327" rx="14" fill="#fffdfa" stroke="#ded3c6"/>
+  <rect x="135" y="25" width="395" height="270" rx="10" fill="#f3f5ef" stroke="#8da59c" stroke-dasharray="6 4"/>
+  <g fill="#30271e" font-family="system-ui,sans-serif" font-size="17">
+    <text x="155" y="52" font-weight="700">Reusable IP boundary</text>
+    <text x="22" y="78">VDD left</text><text x="540" y="78">VDD right</text>
+    <text x="22" y="251">VSS left</text><text x="540" y="251">VSS right</text>
+    <text x="263" y="177">I₁(z)</text><text x="393" y="177">I₂(z)</text>
+    <text x="238" y="282">Hidden differential supply at each load</text>
+    <text x="608" y="120" font-weight="700">Top-level stack</text>
+    <text x="660" y="154">M2</text><text x="608" y="227">M1</text>
+    <text x="638" y="202">V12</text>
+  </g>
+  <g fill="none" stroke="#3b342c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 101h65l10-9 9 18 9-18 9 18 9-18 9 18 9-9h58l9-9 9 18 9-18 9 18 9-18 9 18 9-9h55l9-9 9 18 9-18 9 18 9-18 9 18 9-9h63l9-9 9 18 9-18 9 18 9-18 9 18 9-9h32"/>
+    <path d="M92 224h65l10-9 9 18 9-18 9 18 9-18 9 18 9-9h58l9-9 9 18 9-18 9 18 9-18 9 18 9-9h55l9-9 9 18 9-18 9 18 9-18 9 18 9-9h63l9-9 9 18 9-18 9 18 9-18 9 18 9-9h32"/>
+    <path d="M263 101v40m0 43v40m130-123v40m0 43v40"/>
+    <circle cx="263" cy="162" r="20" fill="#fffdfa"/><circle cx="393" cy="162" r="20" fill="#fffdfa"/>
+  </g>
+  <g fill="#28645c">
+    <path d="M253 151h4v15h6l-8 9-8-9h6zm130 0h4v15h6l-8 9-8-9h6z" transform="translate(8 0)"/>
+    <circle cx="92" cy="101" r="5"/><circle cx="585" cy="101" r="5"/><circle cx="92" cy="224" r="5"/><circle cx="585" cy="224" r="5"/>
+    <path d="M613 190h104v6H613z"/>
+    <path d="M678 160h6v63h-6z" fill="#9d432b"/>
+    <rect x="677" y="189" width="8" height="8" fill="#30271e"/>
+  </g>
+</svg>
