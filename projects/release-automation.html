@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Release Automation — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/projects/release-automation.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Release Automation — Yongkai Zhang">
+  <meta property="og:description" content="Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.">
+  <meta property="og:url" content="https://yongkaizhang.github.io/projects/release-automation.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-current="page" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Release Automation</h1><p class="hero-intro">Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.</p></header>
+      <article class="glass-panel reading">
+        <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
+          <h2>Engineering problem</h2><p>Manual releases make it hard to trace which layout, rules, and job outputs produced a review report.</p>
+        </section>
+        <section>
+          <h2>Design constraints</h2><p>Record inputs, tool versions, exit status, and artifact paths. Preserve the underlying logs and distinguish an unrun check from a passed check.</p>
+        </section>
+        <section>
+          <h2>Approach</h2><p>Model stream-out, Calibre DRC, and Calibre LVS as separate steps with explicit dependencies. Record each step’s outcome in a run manifest, then render that manifest into an HTML report.</p>
+        </section>
+        <section>
+          <h2>Example workflow</h2><p>Use synthetic inputs and mocked command results to demonstrate the report. Include one successful run, one failed export, and one interrupted verification job.</p>
+        </section>
+        <section>
+          <h2>Validation checks</h2><p>Check that downstream steps are skipped after an upstream failure, that a retry creates a traceable result, and that reports link to the correct logs.</p>
+        </section>
+        <section>
+          <h2>Limitations and next steps</h2><p>The example documents orchestration. Actual command options, rule decks, and pass criteria depend on the authorized design environment.</p>
+        </section>
+        <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

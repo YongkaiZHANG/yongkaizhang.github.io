@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Research interests in physical design and a synthetic interactive hybrid-bond alignment lab.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Research &amp; Lab — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/research.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Research &amp; Lab — Yongkai Zhang">
+  <meta property="og:description" content="Research interests in physical design and a synthetic interactive hybrid-bond alignment lab.">
+  <meta property="og:url" content="https://yongkaizhang.github.io/research.html">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="./" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="./" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="./#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="./#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="research.html" aria-current="page" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="hero page-hero"><h1>Research &amp; Lab</h1><p class="hero-intro">Research interests in semiconductor physical design and a hands-on example of how die-to-die alignment checks work.</p></header>
+      <section class="home-section" id="interests" aria-labelledby="interests-title"><div class="section-header"><h2 id="interests-title">Research interests</h2></div><div class="section-grid interest-grid">
+  <article class="glass-panel link-card"><h3>AI-assisted physical design</h3><p>Constraint-aware placement, routing, and optimization with reviewable decisions.</p></article>
+  <article class="glass-panel link-card"><h3>3D IC integration</h3><p>Die-to-die alignment, hybrid-bond connectivity, and scalable verification.</p></article>
+  <article class="glass-panel link-card"><h3>Computational geometry</h3><p>Spatial indexing, connectivity extraction, and incremental checks.</p></article>
+  <article class="glass-panel link-card"><h3>Analog layout automation</h3><p>Parametric generation and workflows that keep layout engineers in control.</p></article>
+</div></section>
+      <section class="glass-panel lab" id="hybrid-lab" aria-labelledby="lab-title">
+        <h2 id="lab-title">Hybrid-bond alignment lab</h2>
+        <p>Educational model using two synthetic pad arrays. Each pad is paired by row and column. A pair matches when the distance between its centers is within the selected tolerance. This simplified model does not perform signoff verification.</p>
+        <div class="lab-layout">
+          <figure class="lab-figure">
+            <canvas id="pad-view" role="img" aria-label="Synthetic pad overlay. Summary counts appear below.">Overlay of the two synthetic pad arrays.</canvas>
+            <figcaption class="lab-legend"><span><i class="pad-a"></i> Die A</span><span><i class="pad-b"></i> Die B</span><span><i class="pad-error"></i> Outside tolerance</span></figcaption>
+          </figure>
+          <form class="lab-controls">
+            <label for="offset-x">X offset <output id="x-value" for="offset-x">0 µm</output></label>
+            <input id="offset-x" name="x" type="range" min="-16" max="16" step="1" value="0">
+            <label for="offset-y">Y offset <output id="y-value" for="offset-y">0 µm</output></label>
+            <input id="offset-y" name="y" type="range" min="-16" max="16" step="1" value="0">
+            <label for="tolerance">Center tolerance <output id="tolerance-value" for="tolerance">4 µm</output></label>
+            <input id="tolerance" name="tolerance" type="range" min="0" max="12" step="1" value="4">
+            <button type="reset" class="secondary">Reset controls</button>
+          </form>
+        </div>
+        <p id="lab-results" class="lab-results" role="status">30 matched · 0 mismatched</p>
+        <p class="lab-tip">Try an X offset of 5 µm at the default 4 µm tolerance. A few pads in die B have fixed local placement errors.</p>
+        <noscript><p>Enable JavaScript to use the alignment controls.</p></noscript>
+      </section>
+      <section class="glass-panel lab" id="hb-benchmark" aria-labelledby="benchmark-title">
+        <h2 id="benchmark-title">Hybrid-bond search benchmark</h2>
+        <p>Compare two ways to find every pad pair within the same center-distance tolerance. Both use the same synthetic inputs and exact distance check. This experiment measures candidate search, which is separate from checking the pad IDs or net labels.</p>
+        <div class="section-grid benchmark-explainer">
+          <div><h3>All-pairs search</h3><p>Compare every pad on die A with every pad on die B. With <var>N</var> pads per die, the number of distance checks is <var>N</var>².</p></div>
+          <div><h3>Spatial bucketing</h3><p>Index die B on a grid with cells as wide as the tolerance. For each die-A pad, search its own cell and the eight neighbors, then apply the exact distance check to the candidates.</p></div>
+        </div>
+        <p>With a bounded number of pads per cell, bucketing uses memory proportional to the pad count and typically keeps search work close to linear. Dense clusters or a tolerance that covers much of the die can bring the cost back toward all-pairs search. When pad IDs are reliable and unique, a direct ID lookup can verify intended pairs without a spatial search.</p>
+        <form class="benchmark-controls">
+          <label for="benchmark-size">Pads per die</label>
+          <select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select>
+          <button type="submit" class="primary">Run comparison</button>
+        </form>
+        <p id="benchmark-status" class="lab-results" role="status">Choose an array size and run the benchmark.</p>
+        <table class="benchmark-table" id="benchmark-results" hidden>
+          <caption>Median of five runs in this browser. Grid indexing time is included.</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Distance checks</th><th scope="col">Median time</th></tr></thead>
+          <tbody><tr><th scope="row">All pairs</th><td id="all-checks"></td><td id="all-time"></td></tr><tr><th scope="row">Spatial buckets</th><td id="bucket-checks"></td><td id="bucket-time"></td></tr></tbody>
+        </table>
+        <p class="lab-tip">The arrays use a 24 µm pitch, bounded placement variation, and a 4 µm tolerance. Candidate counts reflect this fixture. Timing varies by browser and device.</p>
+        <noscript><p>Enable JavaScript to run the benchmark.</p></noscript>
+      </section>
+      <script src="lab.js" defer></script>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

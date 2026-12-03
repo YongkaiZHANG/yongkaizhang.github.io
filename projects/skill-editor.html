@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write and explore Cadence Virtuoso SKILL in a browser IDE with lessons and a function reference.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>SKILL Editor — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/projects/skill-editor.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SKILL Editor — Yongkai Zhang">
+  <meta property="og:description" content="Write and explore Cadence Virtuoso SKILL in a browser IDE with lessons and a function reference.">
+  <meta property="og:url" content="https://yongkaizhang.github.io/projects/skill-editor.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-current="page" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="hero page-hero"><p class="eyebrow">Public tool</p><h1>SKILL Editor</h1><p class="hero-intro">Write and explore Cadence Virtuoso SKILL in a browser IDE with lessons and a function reference.</p></header>
+      <article class="glass-panel reading">
+        <section>
+          <h2>Engineering problem</h2><p>Learning a layout automation language requires a quick way to find functions, inspect examples, and work through small scripts.</p>
+        </section>
+        <section>
+          <h2>Design constraints</h2><p>Keep the language concepts separate from the behavior of a specific licensed Virtuoso installation and its database.</p>
+        </section>
+        <section>
+          <h2>Approach</h2><p>The public workspace provides a script editor, file explorer, console, templates, lessons, challenges, and a function explorer.</p>
+        </section>
+        <section>
+          <h2>Example workflow</h2><p>Open a template or lesson, inspect the function reference for unfamiliar calls, and use the console to explore the editor’s execution feedback.</p>
+        </section>
+        <section>
+          <h2>Validation checks</h2><p>A small arithmetic expression and a deliberate syntax error provide simple checks for the editor feedback. Review design-database calls in the target environment.</p>
+        </section>
+        <section>
+          <h2>Limitations and next steps</h2><p>The browser workspace is a learning and editing aid. Verify scripts in the intended Cadence version before using them on a design.</p>
+        </section>
+        <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="https://skilleditor.zhangyongkai17.workers.dev/">Open SKILL Editor</a></div>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

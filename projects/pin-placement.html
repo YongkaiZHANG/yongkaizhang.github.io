@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Distribute pins along legal edges while preserving spacing, pin order, and access constraints.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Pin Placement Automation — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/projects/pin-placement.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pin Placement Automation — Yongkai Zhang">
+  <meta property="og:description" content="Distribute pins along legal edges while preserving spacing, pin order, and access constraints.">
+  <meta property="og:url" content="https://yongkaizhang.github.io/projects/pin-placement.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-current="page" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Pin Placement Automation</h1><p class="hero-intro">Distribute pins along legal edges while preserving spacing, pin order, and access constraints.</p></header>
+      <article class="glass-panel reading">
+        <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
+          <h2>Engineering problem</h2><p>Hand-placing pins becomes harder when pin count, bus ordering, reserved regions, and routing access compete for the same edge space.</p>
+        </section>
+        <section>
+          <h2>Design constraints</h2><p>Define legal layers, minimum spacing, edge capacity, blocked intervals, and any fixed pins before assigning movable pins.</p>
+        </section>
+        <section>
+          <h2>Approach</h2><p>Convert available edges into legal grid slots. Reserve fixed positions first, then assign ordered pin groups to contiguous runs. Leave pins unplaced with a reason when no legal slot remains.</p>
+        </section>
+        <section>
+          <h2>Example workflow</h2><p>Try an eight-pin synthetic block with one blocked interval and an ordered bus on another edge. Shorten the available edge to exercise capacity reporting.</p>
+        </section>
+        <section>
+          <h2>Validation checks</h2><p>Test exact-minimum spacing, an unplaceable bus, and a fixed pin inside a blocked region. Check grid alignment, uniqueness, and input-order consistency.</p>
+        </section>
+        <section>
+          <h2>Limitations and next steps</h2><p>The walkthrough uses simplified slots. A design implementation also needs technology rules, router access, and hierarchical context.</p>
+        </section>
+        <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

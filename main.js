@@ -2,7 +2,7 @@ const root = document.documentElement;
 const shell = document.querySelector('.shell');
 const themeButton = document.querySelector('.theme-switch');
 const collapseButton = document.querySelector('.collapse');
-const navLinks = [...document.querySelectorAll('nav a')];
+const navLinks = [...document.querySelectorAll('.sidebar nav a')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function updateThemeLabel() {
@@ -57,8 +57,10 @@ collapseButton.addEventListener('click', () => {
 });
 
 function highlightSection() {
+  if (!document.getElementById('home')) return;
   const hash = location.hash;
-  const active = navLinks.find(link => link.hash === hash) || navLinks[0];
+  const active = navLinks.find(link => link.getAttribute('href') === hash) ||
+    navLinks.find(link => hash === '#about' && link.pathname.endsWith('/about.html')) || navLinks[0];
   for (const link of navLinks) {
     if (link === active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');

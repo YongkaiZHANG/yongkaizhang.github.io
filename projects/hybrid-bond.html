@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Hybrid Bond Verification — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/projects/hybrid-bond.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hybrid Bond Verification — Yongkai Zhang">
+  <meta property="og:description" content="Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.">
+  <meta property="og:url" content="https://yongkaizhang.github.io/projects/hybrid-bond.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-current="page" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Hybrid Bond Verification</h1><p class="hero-intro">Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.</p></header>
+      <article class="glass-panel reading">
+        <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
+          <h2>Engineering problem</h2><p>Pads on two dies may carry the same labels while occupying different positions. Origin offsets, mirrored axes, or a unit mismatch can cause an entire array to appear displaced.</p>
+        </section>
+        <section>
+          <h2>Design constraints</h2><p>Use explicit database units, an agreed die orientation, and a one-to-one pairing rule. A geometrically plausible neighbor can still be connected to the wrong net.</p>
+        </section>
+        <section>
+          <h2>Approach</h2><p>Normalize each die to a common frame, then compare intended pad pairs by identifier. For unlabeled candidate searches, index centers in spatial buckets and inspect only buckets intersecting the tolerance window. Report missing, duplicate, and conflicting labels separately.</p>
+        </section>
+        <section>
+          <h2>Example workflow</h2><p>Overlay two synthetic pad arrays with the lab. Change the X/Y offsets and tolerance, then compare each die-B pad against the die-A pad with the same row and column.</p>
+        </section>
+        <section>
+          <h2>Validation checks</h2><p>With zero offset and a 4 µm tolerance, every synthetic pair should match. At zero tolerance, fixed placement variations are flagged. Adjust the offsets to see the boundary move. The lab tests Euclidean center distance using a simplified translation model.</p>
+        </section>
+        <section>
+          <h2>Limitations and next steps</h2><p>A geometry match alone cannot establish electrical connectivity. A fuller example would add mirrored transforms, pad-shape overlap, and independent net-label tests.</p>
+        </section>
+        <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="../research.html#hybrid-lab">Try the alignment lab</a><a class="secondary" href="../research.html#hb-benchmark">Compare search algorithms</a></div>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
