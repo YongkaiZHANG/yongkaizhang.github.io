@@ -62,6 +62,9 @@
 }
 .math-scroll math { width: max-content; min-width: 0; font-size: 1.15rem; }
 .research-page #reduction { scroll-margin-block-start: 1rem; }
+@media (max-width: 700px) {
+  .research-page #reduction { scroll-margin-block-start: 12rem; }
+}
 @media (max-width: 900px) {
   .research-page .research-overview { grid-template-columns: 1fr; grid-template-areas: "question" "circuit" "evidence"; }
 }

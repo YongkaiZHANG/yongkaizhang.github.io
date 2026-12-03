@@ -1,0 +1,51 @@
+name: Reproduce power-grid research
+
+on:
+  pull_request:
+    paths:
+      - 'research/adaptive-power-grid/**'
+      - 'tests/test_research_001.py'
+      - '.github/workflows/research-reproduction.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/adaptive-power-grid/**'
+      - 'tests/test_research_001.py'
+      - '.github/workflows/research-reproduction.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.16'
+      - name: Install research dependencies and independent simulator
+        run: |
+          python -m pip install -r research/adaptive-power-grid/research002/requirements.txt
+          sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y --no-install-recommends ngspice
+      - name: Rerun Research 001 and verify with exact rational references
+        run: |
+          python research/adaptive-power-grid/pdn_research_001.py > "$RUNNER_TEMP/research001.json"
+          RESEARCH_001_RESULTS="$RUNNER_TEMP/research001.json" python -m unittest discover -s tests -p test_research_001.py
+      - name: Verify contracts, geometry, adjoints, and research smoke run
+        working-directory: research/adaptive-power-grid
+        run: |
+          python -m unittest research002.test_research002
+          python -m research002.run --smoke --output "$RUNNER_TEMP/research002.json"
+      - name: Attach synthetic numerical reruns
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: research-reproduction
+          path: |
+            ${{ runner.temp }}/research001.json
+            ${{ runner.temp }}/research002.json
+          retention-days: 7

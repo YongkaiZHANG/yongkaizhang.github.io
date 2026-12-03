@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "units": {"length": "um", "voltage": "V", "current": "A", "resistance": "ohm"},
+  "domains": {"supply": "VDD", "return": "VSS", "sources_V": {"VDD": 1.0, "VSS": 0.0}},
+  "technology": {
+    "pitch_um": 12, "track_offset_um": 5, "end_extension_um": 0.5,
+    "via_cut_width_um": 0.2, "via_cut_pitch_um": 0.3, "via_enclosure_um": 0.1,
+    "same_layer_spacing_um": 0.6,
+    "layers": {
+      "M1": {"direction": "x", "sheet_ohm_per_square": 0.035, "capacity_A_per_um": 0.011, "area_weight": 1.0},
+      "M2": {"direction": "y", "sheet_ohm_per_square": 0.045, "capacity_A_per_um": 0.009, "area_weight": 1.15}
+    },
+    "widths_um": [1.0, 1.8, 3.0], "cut_counts": [1, 2, 3],
+    "via_R_ohm_per_cut": 0.36, "via_A_per_cut": 0.008, "via_cost_um2_per_cut": 4.0
+  },
+  "workload": {
+    "C": [[-1, 0], [0, -1], [1, 0], [0, 1], [1, 1]],
+    "d": [0, 0, 1, 1, 1.25], "nominal": [0.35, 0.35],
+    "held_out_multiplier": 1.2
+  },
+  "ip": {
+    "port_order": ["VDD_left", "VDD_right", "VSS_left", "VSS_right"],
+    "internal_nodes_per_rail": 7,
+    "load_budget_V": 0.955, "branch_capacity_A": 0.031,
+    "tap_R_ohm": [0.38, 0.64, 0.56, 0.33],
+    "chain_R_ohm": [0.065, 0.09], "end_load_split": [0.62, 0.38],
+    "base_A": 0.018, "mode_A": [0.011, 0.008]
+  },
+  "cases": [
+    {"name": "mesh8-seed7", "size": 8, "seed": 7, "ip_count": 4, "blocked_cells": [[3, 3]], "split": "development"},
+    {"name": "mesh8-seed19", "size": 8, "seed": 19, "ip_count": 4, "blocked_cells": [[4, 3]], "split": "held-out"},
+    {"name": "mesh16-seed31", "size": 16, "seed": 31, "ip_count": 9, "blocked_cells": [[7, 7], [8, 7], [7, 8]], "split": "scaling"},
+    {"name": "mesh32-seed53", "size": 32, "seed": 53, "ip_count": 16, "blocked_cells": [[15, 15], [16, 15], [15, 16]], "split": "scaling"}
+  ],
+  "search": {"trial_budget": 96, "shortlist": 8, "initial_level": 1, "topology_trial_budget": 64, "tiny_catalog_count": 5}
+}
