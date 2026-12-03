@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Hybrid Bond Verification at Scale — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/articles/hybrid-bond-scale.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hybrid Bond Verification at Scale — Yongkai Zhang">
+  <meta property="og:description" content="Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:url" content="https://yongkaizhang.github.io/articles/hybrid-bond-scale.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Hybrid Bond Verification at Scale", "description": "Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.", "url": "https://yongkaizhang.github.io/articles/hybrid-bond-scale.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-current="page" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="hero page-hero"><h1>Hybrid Bond Verification at Scale</h1><p class="hero-intro">Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.</p></header>
+      <article class="glass-panel reading technical-article">
+
+<section><h2>Start with coordinate identity</h2>
+<p>A pair of pad coordinates means little until both dies use the same units, orientation, and origin. For each die, convert database units to a physical unit and apply the die transform <var>p′</var> = <var>R</var><var>p</var> + <var>t</var>. Keep the original pad identifier and source location beside the transformed point so each finding can be inspected on the source die.</p>
+<p>The alignment demo implements translation only. For a full verification flow, first check orientation on asymmetric fiducials, then check transformed geometry and net identity independently. Two centers can be close while their intended electrical connections differ.</p>
+</section>
+<section><h2>Use the exact predicate after a cheap lookup</h2>
+<p>The benchmark finds all pairs whose center distance satisfies (xₐ − xᵦ)² + (yₐ − yᵦ)² ≤ τ². All-pairs search checks |A| × |B| points. With a grid cell width of τ &gt; 0, each A point intersects at most three cells per axis. The square query is conservative: diagonal candidates still need the exact circular predicate.</p>
+<figure class="technical-figure"><ol class="engineering-flow"><li><strong>Normalize</strong><span>Convert units and align references.</span></li><li><strong>Index</strong><span>Bucket transformed die-B centers.</span></li><li><strong>Query</strong><span>Gather candidates inside the tolerance window.</span></li><li><strong>Verify</strong><span>Apply the exact predicate and compare identities where available.</span></li></ol><figcaption>Conceptual verification flow. The browser benchmark starts after normalization and measures geometric candidate search.</figcaption></figure>
+<pre><code>index ← grid of die-B pad centers
+for each pad a in die A:
+    for each cell intersecting a ± tolerance:
+        for each pad b in that cell:
+            if squared_distance(a, b) ≤ tolerance²:
+                emit (a.id, b.id)</code></pre>
+<p>With bounded occupancy and a fixed query footprint, expected search work is O(|B| + |A| + C), where C is the candidate count, assuming near-constant hash lookup. Dense clusters can make C approach |A| × |B|. A unique known pad ID admits a direct map and is often preferable for testing intended assignments. A geometric many-to-many result is also different from a constrained one-to-one assignment.</p>
+</section>
+<section><h2>Reproduce the comparison</h2>
+<ol><li>Open the benchmark and run the 400-, 1,600-, and 3,600-pad fixtures with the default pitch and tolerance.</li><li>Switch to dense pitch and wider tolerance. Compare candidate counts before interpreting the median time.</li><li>Set tolerance to zero and check exact matches. The automated test fixtures also include coincident pads and negative coordinates on either side of a grid boundary.</li></ol>
+<p>Both implementations must return the same complete pair set. Candidate checks are counted separately from the five timed runs. Timing includes index construction and excludes input generation and comparison of the output pair sets. These experiments do not establish PDK compliance, net connectivity, or a production speedup.</p>
+<p><a href="../research.html#hb-benchmark">Run the benchmark</a> · <a href="../projects/hybrid-bond.html">Case study</a></p></section>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

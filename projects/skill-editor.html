@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="SKILL Editor — Yongkai Zhang">
   <meta property="og:description" content="Write and explore Cadence Virtuoso SKILL in a browser IDE with lessons and a function reference.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/skill-editor.html">
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -44,7 +45,7 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><p class="eyebrow">Public tool</p><h1>SKILL Editor</h1><p class="hero-intro">Write and explore Cadence Virtuoso SKILL in a browser IDE with lessons and a function reference.</p></header>
       <article class="glass-panel reading">
         <section>
@@ -59,11 +60,32 @@
         <section>
           <h2>Example workflow</h2><p>Open a template or lesson, inspect the function reference for unfamiliar calls, and use the console to explore the editor’s execution feedback.</p>
         </section>
+        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Script</strong><span>Enter source or start from an example.</span></li><li><strong>Editor</strong><span>Inspect outline and function reference.</span></li><li><strong>Browser engine</strong><span>Run supported language constructs.</span></li><li><strong>Console</strong><span>Review output, errors, and results.</span></li></ol></figure></section>
         <section>
           <h2>Validation checks</h2><p>A small arithmetic expression and a deliberate syntax error provide simple checks for the editor feedback. Review design-database calls in the target environment.</p>
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>The browser workspace is a learning and editing aid. Verify scripts in the intended Cadence version before using them on a design.</p>
+        </section>
+        <section id="documentation" class="tool-documentation">
+          <h2>Tool documentation</h2>
+          <h3>Getting started</h3>
+          <ol><li>Download the synthetic <code>.il</code> file, open it in a text editor, and paste the contents into a new script in the browser editor.</li><li>Select <strong>Run SKILL</strong> and open the console. The script prints 6 rows, 8 columns, and 48 sites, then returns 48.</li><li>Try changing the row count to 5 and rerun. Use the function reference to inspect supported functions.</li></ol>
+          <p><a class="secondary" href="../examples/array-summary.il" download>Download the synthetic example</a></p>
+          <figure class="technical-figure">
+            <img src="../assets/skill-editor.webp" width="1000" alt="SKILL Editor with a synthetic array-summary script and console output returning 48." loading="lazy">
+            <figcaption>SKILL Editor running the portfolio’s synthetic example.</figcaption>
+          </figure>
+          <h3>Formats and limitations</h3>
+          <dl class="model-notes">
+            <dt>Input</dt><dd>SKILL source as text. The example uses a .il source file and the paste workflow.</dd>
+            <dt>Output</dt><dd>Console text and a return value for supported scripts. Use Copy to reuse the source in another editor.</dd>
+            <dt>Limitations</dt><dd>The browser engine handles a subset of SKILL. A successful browser run does not verify Cadence database commands, licensed functions, or behavior in a particular Virtuoso release.</dd>
+          </dl>
+          <h3>Privacy observations</h3>
+          <p>The observed session requested assets from the tool origin, Google Fonts, and jsDelivr. The UI offers autosave. Use generic scripts when evaluating the public editor. Use only data that you’re authorized to share with the public service.</p>
+          <h3>Documentation release notes</h3>
+          <p>Phase 2 documentation adds a tested standalone script and its expected console output. These notes describe portfolio documentation and examples.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="https://skilleditor.zhangyongkai17.workers.dev/">Open SKILL Editor</a></div>
       </article>

@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://yongkaizhang.github.io/</loc></url>
-  <url><loc>https://yongkaizhang.github.io/projects/hybrid-bond.html</loc></url>
-  <url><loc>https://yongkaizhang.github.io/projects/smart-buffer.html</loc></url>
-  <url><loc>https://yongkaizhang.github.io/projects/pixel-array.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/about.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/articles/analog-layout-automation.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/articles/corner-stitching-drc.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/articles/hybrid-bond-scale.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/experiments.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/notes.html</loc></url>
   <url><loc>https://yongkaizhang.github.io/projects/floorplanner.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/projects/hybrid-bond.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/projects/pin-placement.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/projects/pixel-array.html</loc></url>
   <url><loc>https://yongkaizhang.github.io/projects/release-automation.html</loc></url>
   <url><loc>https://yongkaizhang.github.io/projects/skill-editor.html</loc></url>
-  <url><loc>https://yongkaizhang.github.io/projects/pin-placement.html</loc></url>
+  <url><loc>https://yongkaizhang.github.io/projects/smart-buffer.html</loc></url>
   <url><loc>https://yongkaizhang.github.io/research.html</loc></url>
-  <url><loc>https://yongkaizhang.github.io/about.html</loc></url>
-  <url><loc>https://yongkaizhang.github.io/notes.html</loc></url>
 </urlset>

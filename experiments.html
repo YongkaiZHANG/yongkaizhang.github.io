@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive synthetic models for corner stitching, incremental DRC, LVS, A* routing, common centroid, and IR drop.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>EDA Experiments — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/experiments.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EDA Experiments — Yongkai Zhang">
+  <meta property="og:description" content="Interactive synthetic models for corner stitching, incremental DRC, LVS, A* routing, common centroid, and IR drop.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:url" content="https://yongkaizhang.github.io/experiments.html">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="./" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="./" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="./#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="./#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="research.html" aria-current="page" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="hero page-hero"><h1>EDA experiments</h1><p class="hero-intro">Six independent educational models for layout geometry, verification, routing, matching, and power integrity.</p></header>
+<div class="glass-panel reading"><h2>Experiments</h2><ul class="notes-index"><li><a href="#corner-stitching">Corner Stitching Visualizer</a></li><li><a href="#incremental-drc">Incremental DRC Visualizer</a></li><li><a href="#lvs-matching">LVS Graph Matching</a></li><li><a href="#a-star-routing">Constraint-Aware A* Routing</a></li><li><a href="#common-centroid">Common Centroid &amp; Device Matching</a></li><li><a href="#ir-drop">IR Drop Network Solver</a></li></ul></div>
+      <section class="glass-panel lab" id="corner-stitching" data-experiment="corners" aria-labelledby="corner-stitching-title">
+        <h2 id="corner-stitching-title">Corner Stitching Visualizer</h2>
+        <p>Partition a binary raster into rectangles, then inspect the corner-neighbor links of one solid tile.</p>
+        <div class="experiment-layout">
+          <figure class="lab-figure">
+            <canvas class="experiment-canvas" width="640" height="360" role="img" aria-label="Corner Stitching Visualizer simulation. See the text result below."></canvas>
+          </figure>
+          <form class="lab-controls experiment-controls">
+            <div><label for="corner-stitching-edit">Extend the orange rectangle (cells)</label> <output for="corner-stitching-edit" data-value="edit">0</output><input id="corner-stitching-edit" name="edit" type="range" min="0" max="2" value="0"></div>
+          </form>
+        </div>
+        <p class="lab-results" role="status">Enable JavaScript to run this experiment.</p>
+        <dl class="model-notes">
+          <dt>Algorithm</dt><dd>Scan each row into runs, merge identical runs across adjacent rows, and sample the neighboring tile immediately across each selected corner. The diagram outlines both material and empty-space tiles.</dd>
+          <dt>Inputs and outputs</dt><dd>A small integer raster and a rectangular edit. The output shows rectangular tile IDs and the four dashed stitches from the active tile.</dd>
+          <dt>Assumptions and limitations</dt><dd>The model rebuilds tiles after each edit. It illustrates the topology of corner stitches without maintaining an incremental linked database or modeling hierarchy.</dd>
+          <dt>Validation</dt><dd>Tests independently verify that every raster cell belongs to exactly one correct tile and that each reported stitch resolves to the owning tile across that corner.</dd>
+        </dl>
+        <p><a class="text-link" href="articles/corner-stitching-drc.html">Corner stitching and incremental DRC</a></p>
+      </section>
+      <section class="glass-panel lab" id="incremental-drc" data-experiment="drc" aria-labelledby="incremental-drc-title">
+        <h2 id="incremental-drc-title">Incremental DRC Visualizer</h2>
+        <p>Move one rectangle and compare a targeted spacing update with a complete scan.</p>
+        <div class="experiment-layout">
+          <figure class="lab-figure">
+            <canvas class="experiment-canvas" width="640" height="360" role="img" aria-label="Incremental DRC Visualizer simulation. See the text result below."></canvas>
+          </figure>
+          <form class="lab-controls experiment-controls">
+            <div><label for="incremental-drc-offset">Move rectangle B in X (grid units)</label> <output for="incremental-drc-offset" data-value="offset">0</output><input id="incremental-drc-offset" name="offset" type="range" min="-1" max="3" value="0"></div><div><label for="incremental-drc-minimum">Minimum spacing (grid units)</label> <output for="incremental-drc-minimum" data-value="minimum">2</output><input id="incremental-drc-minimum" name="minimum" type="range" min="1" max="4" value="2"></div>
+          </form>
+        </div>
+        <p class="lab-results" role="status">Enable JavaScript to run this experiment.</p>
+        <dl class="model-notes">
+          <dt>Algorithm</dt><dd>Compute exact Euclidean distance between axis-aligned rectangle edges. For a fixed rule, preserve old violations between unchanged shapes and recheck each pair touching the edited rectangle.</dd>
+          <dt>Inputs and outputs</dt><dd>Five labeled rectangles, a translation, and one spacing threshold. Outputs are sorted violation pairs and the number of distance checks for each method.</dd>
+          <dt>Assumptions and limitations</dt><dd>Single layer, independent pair rule, and rectilinear rectangles only. Changing the rule requires a fresh baseline. The example scans the changed rectangle against the fixture, with no hierarchy or spatial index.</dd>
+          <dt>Validation</dt><dd>Each edit compares complete violation sets with a fresh all-pairs scan. A separation equal to the threshold passes.</dd>
+        </dl>
+        <p><a class="text-link" href="articles/corner-stitching-drc.html">Corner stitching and incremental DRC</a></p>
+      </section>
+      <section class="glass-panel lab" id="lvs-matching" data-experiment="lvs" aria-labelledby="lvs-matching-title">
+        <h2 id="lvs-matching-title">LVS Graph Matching</h2>
+        <p>Compare one schematic against variants with renamed nets, an open, or a short.</p>
+        <div class="experiment-layout">
+          <figure class="lab-figure">
+            <canvas class="experiment-canvas" width="640" height="360" role="img" aria-label="LVS Graph Matching simulation. See the text result below."></canvas>
+          </figure>
+          <form class="lab-controls experiment-controls">
+            <div><label for="lvs-matching-variant">Extracted netlist</label><select id="lvs-matching-variant" name="variant"><option value="match">Renamed and reordered</option><option value="open">Open at internal node</option><option value="short">Short to output</option></select></div>
+          </form>
+        </div>
+        <p class="lab-results" role="status">Enable JavaScript to run this experiment.</p>
+        <dl class="model-notes">
+          <dt>Algorithm</dt><dd>Backtrack over type-compatible devices while building a bijection of nets. Public port names are fixed anchors and terminals keep their order.</dd>
+          <dt>Inputs and outputs</dt><dd>Two small typed device netlists. The drawing labels each device terminal with its net name and reports whether a consistent mapping exists.</dd>
+          <dt>Assumptions and limitations</dt><dd>No parasitic extraction, parameter comparison, interchangeable terminals, or hierarchy. Backtracking can grow exponentially on ambiguous networks.</dd>
+          <dt>Validation</dt><dd>Test fixtures cover a legal rename and reorder, an open, a short, and a device-type change. Expected outcomes are known from the net assignments.</dd>
+        </dl>
+
+      </section>
+      <section class="glass-panel lab" id="a-star-routing" data-experiment="routing" aria-labelledby="a-star-routing-title">
+        <h2 id="a-star-routing-title">Constraint-Aware A* Routing</h2>
+        <p>Route a single connection on a grid with keepouts, clearance, and a bend penalty.</p>
+        <div class="experiment-layout">
+          <figure class="lab-figure">
+            <canvas class="experiment-canvas" width="640" height="360" role="img" aria-label="Constraint-Aware A* Routing simulation. See the text result below."></canvas>
+          </figure>
+          <form class="lab-controls experiment-controls">
+            <div><label for="a-star-routing-clearance">Obstacle clearance (cells)</label> <output for="a-star-routing-clearance" data-value="clearance">0</output><input id="a-star-routing-clearance" name="clearance" type="range" min="0" max="2" value="0"></div><div><label for="a-star-routing-bend">Cost per bend</label> <output for="a-star-routing-bend" data-value="bend">2</output><input id="a-star-routing-bend" name="bend" type="range" min="0" max="8" value="2"></div>
+          </form>
+        </div>
+        <p class="lab-results" role="status">Enable JavaScript to run this experiment.</p>
+        <dl class="model-notes">
+          <dt>Algorithm</dt><dd>Search states of the form (x, y, incoming direction). Add one per step and the displayed bend cost when direction changes. Manhattan distance is a lower bound because bends only add cost.</dd>
+          <dt>Inputs and outputs</dt><dd>A fixed obstacle grid, horizontal or vertical moves, integer clearance, and bend cost. Outputs are the route, total cost, and expanded states, or an unreachable result.</dd>
+          <dt>Assumptions and limitations</dt><dd>Single layer and one net. The model omits vias, congestion, wire widths, process-specific spacing, and timing.</dd>
+          <dt>Validation</dt><dd>Compare optimal cost against an independent direction-aware shortest-path reference. Test unreachable regions, start equals goal, and blocked terminals.</dd>
+        </dl>
+        <p><a class="text-link" href="articles/analog-layout-automation.html">Constraint-aware analog layout automation</a></p>
+      </section>
+      <section class="glass-panel lab" id="common-centroid" data-experiment="centroid" aria-labelledby="common-centroid-title">
+        <h2 id="common-centroid-title">Common Centroid &amp; Device Matching</h2>
+        <p>Compare grouped and common-centroid arrays under a simple spatial gradient.</p>
+        <div class="experiment-layout">
+          <figure class="lab-figure">
+            <canvas class="experiment-canvas" width="640" height="360" role="img" aria-label="Common Centroid &amp; Device Matching simulation. See the text result below."></canvas>
+          </figure>
+          <form class="lab-controls experiment-controls">
+            <div><label for="common-centroid-pattern">Unit-device arrangement</label><select id="common-centroid-pattern" name="pattern"><option value="common">ABBA</option><option value="grouped">AABB</option><option value="split">Cross-coupled 2 × 2</option></select></div><div><label for="common-centroid-gradient">Linear field coefficient</label> <output for="common-centroid-gradient" data-value="gradient">3</output><input id="common-centroid-gradient" name="gradient" type="range" min="0" max="8" value="3"></div><div><label for="common-centroid-quadratic">Quadratic field coefficient</label> <output for="common-centroid-quadratic" data-value="quadratic">0</output><input id="common-centroid-quadratic" name="quadratic" type="range" min="0" max="8" value="0"></div>
+          </form>
+        </div>
+        <p class="lab-results" role="status">Enable JavaScript to run this experiment.</p>
+        <dl class="model-notes">
+          <dt>Algorithm</dt><dd>Average unit locations and evaluate the field p(x) = g·x + q·x² per unit. Equal centroids cancel the linear contribution to the difference of the group means.</dd>
+          <dt>Inputs and outputs</dt><dd>Equal-weight unit devices, selectable patterns, and integer field coefficients. Outputs are the two centroids and A mean minus B mean.</dd>
+          <dt>Assumptions and limitations</dt><dd>This position-only model excludes random mismatch, routing parasitics, edge effects, and process calibration. A common centroid alone does not generally cancel curvature.</dd>
+          <dt>Validation</dt><dd>Check exact analytical results for ABBA and AABB under a linear gradient, then verify the nonzero ABBA result for a quadratic term.</dd>
+        </dl>
+        <p><a class="text-link" href="articles/analog-layout-automation.html">Constraint-aware analog layout automation</a></p>
+      </section>
+      <section class="glass-panel lab" id="ir-drop" data-experiment="ir" aria-labelledby="ir-drop-title">
+        <h2 id="ir-drop-title">IR Drop Network Solver</h2>
+        <p>Solve a four-node supply network and see how resistance, current, and a second path affect droop.</p>
+        <div class="experiment-layout">
+          <figure class="lab-figure">
+            <canvas class="experiment-canvas" width="640" height="360" role="img" aria-label="IR Drop Network Solver simulation. See the text result below."></canvas>
+          </figure>
+          <form class="lab-controls experiment-controls">
+            <div><label for="ir-drop-load">Current per sink (mA)</label> <output for="ir-drop-load" data-value="load">20</output><input id="ir-drop-load" name="load" type="range" min="0" max="35" value="20"></div><div><label for="ir-drop-resistance">Resistance per edge (Ω)</label> <output for="ir-drop-resistance" data-value="resistance">2</output><input id="ir-drop-resistance" name="resistance" type="range" min="1" max="8" value="2"></div><div><label for="ir-drop-mesh">Extra supply path</label><select id="ir-drop-mesh" name="mesh"><option value="disabled">Off</option><option value="enabled">On</option></select></div>
+          </form>
+        </div>
+        <p class="lab-results" role="status">Enable JavaScript to run this experiment.</p>
+        <dl class="model-notes">
+          <dt>Algorithm</dt><dd>Stamp each resistor conductance into a nodal system, anchor the supply, and solve for unknown voltages using Gaussian elimination with partial pivoting.</dd>
+          <dt>Inputs and outputs</dt><dd>A fixed 1 V supply, positive resistors, and two constant-current sinks. Outputs are node voltages, worst droop, and the maximum current-balance residual at unknown nodes.</dd>
+          <dt>Assumptions and limitations</dt><dd>Steady-state linear DC only. No package model, transients, temperature dependence, extraction, or electromigration analysis.</dd>
+          <dt>Validation</dt><dd>Compare a series chain with the closed-form I·R result. Verify zero-load behavior, a singular disconnected network, and Kirchhoff current balance.</dd>
+        </dl>
+
+      </section>
+      <script type="module" src="experiments/ui.mjs"></script>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

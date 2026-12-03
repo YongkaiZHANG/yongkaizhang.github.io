@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Release Automation — Yongkai Zhang">
   <meta property="og:description" content="Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/release-automation.html">
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -44,7 +45,7 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Release Automation</h1><p class="hero-intro">Organize stream-out, physical-verification runs, and release evidence as a repeatable workflow.</p></header>
       <article class="glass-panel reading">
         <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
@@ -59,6 +60,14 @@
         <section>
           <h2>Example workflow</h2><p>Use synthetic inputs and mocked command results to demonstrate the report. Include one successful run, one failed export, and one interrupted verification job.</p>
         </section>
+        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Run manifest</strong><span>Capture layout, rule versions, and job inputs.</span></li><li><strong>Stream-out</strong><span>Validate the export before dependent checks.</span></li><li><strong>Verification</strong><span>Record independent DRC and LVS outcomes.</span></li><li><strong>Report</strong><span>Link findings to original logs.</span></li></ol></figure></section>
+        <section><h2>Illustrative run manifest</h2><p>For a successful stream-out, verification can proceed. For a failed stream-out, both downstream checks are skipped. For an interrupted LVS run, record the interruption independently of the DRC result. Compare the expected state transitions before rendering any summary.</p>
+<table class="benchmark-table">
+  <caption>Expected outcomes for synthetic job-status fixtures.</caption>
+  <thead><tr><th scope="col">Stream-out</th><th scope="col">DRC</th><th scope="col">LVS</th></tr></thead>
+  <tbody><tr><td>Complete</td><td>Passed</td><td>Passed</td></tr><tr><td>Failed</td><td>Skipped</td><td>Skipped</td></tr><tr><td>Complete</td><td>Passed</td><td>Interrupted</td></tr></tbody>
+</table>
+</section>
         <section>
           <h2>Validation checks</h2><p>Check that downstream steps are skipped after an upstream failure, that a retry creates a traceable result, and that reports link to the correct logs.</p>
         </section>

@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="About and CV — Yongkai Zhang">
   <meta property="og:description" content="Experience, education, technical focus, public CV, and professional links for Yongkai Zhang.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/about.html">
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
@@ -44,20 +45,29 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><h1>About / CV</h1><p class="hero-intro">Analog IC layout and EDA automation, with an engineering background in electronics and ICT.</p></header>
       <article class="glass-panel reading" id="cv">
         <div class="actions"><a class="primary" href="cv.pdf" download>Download public CV</a></div>
         <section>
-          <h2>Experience</h2><h3>OMNIVISION</h3><p>Analog IC layout · Mechelen, Belgium · September 2023 to December 2026</p></section>
+          <h2>Experience</h2><h3>OMNIVISION</h3><p>Analog IC layout · Mechelen, Belgium · September 2023 to December 2026</p>
+          <p>My engineering focus spans top-level physical design, mixed-signal integration, and CMOS image sensor layouts. The portfolio illustrates how I approach placement constraints, verification evidence, and EDA automation.</p>
+        </section>
         <section>
           <h2>Education</h2><h3>KU Leuven</h3><p>Master’s in Electronics Engineering and ICT</p></section>
         <section>
-          <h2>Technical focus</h2><p>Analog and mixed-signal layout, CMOS image sensor arrays, floorplanning, Cadence Virtuoso SKILL, and browser-based EDA tooling.</p></section>
+          <h2>Technical skills</h2>
+          <dl class="model-notes">
+            <dt>Physical design</dt><dd>Analog and mixed-signal layout, CMOS image sensor arrays, die floorplanning, and placement constraints.</dd>
+            <dt>Verification methods</dt><dd>Geometry and spacing checks, die alignment, connectivity comparison, and traceable verification reports.</dd>
+            <dt>EDA automation</dt><dd>Cadence Virtuoso SKILL for layout scripting and browser tools for parameter entry, geometry review, and export.</dd>
+            <dt>Software and algorithms</dt><dd>Python for specification processing, JavaScript for interactive tools, spatial indexing, and reproducible synthetic validation.</dd>
+          </dl>
+        </section>
         <section>
           <h2>Selected public tools</h2><ul><li><a href="projects/pixel-array.html">Pixel Array Generator</a></li><li><a href="projects/floorplanner.html">IC Floorplanner</a></li><li><a href="projects/skill-editor.html">SKILL Editor</a></li></ul></section>
         <section id="contact"><h2>Contact</h2><p><a href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a> and <a href="https://github.com/YongkaiZHANG">GitHub</a></p></section>
-        <section id="site-information"><h2>Site information</h2><p>This is an independent portfolio. The lab uses generated pad coordinates and runs its alignment calculation in the browser. The portfolio stores the theme preference in browser storage. The linked tools are separate websites.</p></section>
+        <section id="site-information"><h2>Site information</h2><p>This is an independent portfolio. The portfolio experiments use generated geometry and run their calculations in the browser. The portfolio stores the theme preference in browser storage. The linked tools are separate websites.</p></section>
       </article>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>

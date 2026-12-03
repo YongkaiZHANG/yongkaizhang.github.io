@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Constraint-Aware Analog Layout Automation — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/articles/analog-layout-automation.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Constraint-Aware Analog Layout Automation — Yongkai Zhang">
+  <meta property="og:description" content="A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:url" content="https://yongkaizhang.github.io/articles/analog-layout-automation.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Constraint-Aware Analog Layout Automation", "description": "A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.", "url": "https://yongkaizhang.github.io/articles/analog-layout-automation.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-current="page" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="hero page-hero"><h1>Constraint-Aware Analog Layout Automation</h1><p class="hero-intro">A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.</p></header>
+      <article class="glass-panel reading technical-article">
+
+<section><h2>Represent intent before optimizing placement</h2>
+<p>A placement script can produce legal rectangles while violating circuit intent. Capture hard constraints explicitly: grid alignment, keepouts, bus order, available pin access, and required symmetry. Keep soft preferences (route length, bend count, and proximity) in a separate cost function. A legal candidate should never depend on a soft value outweighing a physical constraint.</p>
+<figure class="technical-figure"><ol class="engineering-flow"><li><strong>Extract intent</strong><span>Identify ports, ordered groups, and placement constraints.</span></li><li><strong>Enumerate</strong><span>Generate legal positions and orientations.</span></li><li><strong>Rank</strong><span>Score access, length, and bends.</span></li><li><strong>Review</strong><span>Inspect proposals and verify connectivity.</span></li></ol><figcaption>Reviewable automation pipeline. Keep proposals separate from edits to the design database.</figcaption></figure>
+</section>
+<section><h2>Routing needs a directional state</h2>
+<p>If two routes reach the same cell from different directions, the next turn can give them different future costs. Use the state (<var>x</var>, <var>y</var>, direction). For a step of unit cost and bend penalty λ ≥ 0, the accumulated cost is length + λ × bends. Manhattan distance ignores future bends and obstacles, so it remains a lower bound.</p>
+<pre><code>push start with cost 0
+while frontier is nonempty:
+    state ← remove minimum estimated total cost
+    for each legal neighbor and new direction:
+        cost ← prior cost + 1 + (penalty if direction changes, else 0)
+        if cheaper for the neighbor and new direction:
+            update predecessor and queue priority</code></pre>
+<p>Compare A* with a reference shortest-path search on the same directional graph. Feasibility and cost matter more than matching the exact sequence of cells when multiple paths tie. In the routing lab, raise clearance until the route becomes infeasible, then lower it and explore the effect of bends.</p>
+</section>
+<section><h2>Centroid matching has limits</h2>
+<p>For a linear field <var>p</var>(<var>x</var>) = <var>p</var>₀ + <var>g</var><var>x</var>, the difference between group means is <var>g</var>(mean <var>x</var>ₐ − mean <var>x</var>ᵦ). Aligning centroids removes that model’s first-order contribution. With curvature, the next term is proportional to the difference of the mean squared positions. ABBA has equal centroids but different mean squared positions.</p>
+<p>Run ABBA and AABB with a linear gradient, then turn on curvature in ABBA. The demonstrations omit routing parasitics and random mismatch. A layout decision still needs electrical and physical verification.</p>
+<p><a href="../experiments.html#a-star-routing">Routing experiment</a> · <a href="../experiments.html#common-centroid">Matching experiment</a></p></section>
+<section><h2>References</h2><ul><li><a href="https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf">Hart, Nilsson, and Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Paths</a></li><li><a href="https://doi.org/10.23919/DATE51398.2021.9474244">Common-Centroid Layouts for Analog Circuits: Advantages and Limitations</a></li></ul></section>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

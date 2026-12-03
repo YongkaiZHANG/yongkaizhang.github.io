@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6000 -6000 12000 13800" style="background-color: #f8fafc;">
+<metadata class="floorplan-data">
+<![CDATA[{"gridSize":0.005,"topWidth":100,"topHeight":100,"topLibName":"chip_lib","topCellName":"top_asic","masterCells":{},"instances":[],"rulers":[],"shapes":[{"id":"54e51880-6037-49e7-a235-ddc679bbf684","layer":"text","purpose":"drawing","x":-29.135,"y":-2.6,"width":24.41,"height":27.09},{"id":"54b75a94-f30a-4608-ab24-66de18276504","layer":"text","purpose":"drawing","x":0,"y":4.015,"width":16.85,"height":16.535},{"id":"db487ed6-7765-4e53-9ab7-7484dd6585cc","layer":"text","purpose":"drawing","x":-4.725,"y":-9.37,"width":22.05,"height":7.085}],"pixelArray":null}]]>
+</metadata>
+<g transform="scale(1, -1)">
+  <rect x="-5000" y="-5000" width="10000" height="10000" fill="#ffffff" stroke="#334155" stroke-width="3" stroke-dasharray="20,10" vector-effect="non-scaling-stroke" />
+  <text x="-5000" y="-5225" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="225" font-weight="700" dominant-baseline="auto" transform="scale(1, -1)">top_asic  100um × 100um</text>
+  <text x="5000" y="-5225" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" dominant-baseline="auto" text-anchor="end" transform="scale(1, -1)">TR: (50, 50)</text>
+  <text x="-5000" y="5150" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" dominant-baseline="hanging" transform="scale(1, -1)">BL: (-50, -50)</text>
+  <rect x="-2913.5" y="-260" width="2441" height="2709" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+  <text x="-1693" y="-1094.5" fill="#06b6d4" font-family="monospace" font-size="165" font-weight="600" text-anchor="middle" dominant-baseline="middle" transform="scale(1, -1)">text</text>
+  <rect x="0" y="401.49999999999994" width="1685.0000000000002" height="1653.5" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+  <text x="842.5000000000001" y="-1228.25" fill="#06b6d4" font-family="monospace" font-size="165" font-weight="600" text-anchor="middle" dominant-baseline="middle" transform="scale(1, -1)">text</text>
+  <rect x="-472.49999999999994" y="-936.9999999999999" width="2205" height="708.5" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+  <text x="630" y="582.7499999999999" fill="#06b6d4" font-family="monospace" font-size="155.87" font-weight="600" text-anchor="middle" dominant-baseline="middle" transform="scale(1, -1)">text</text>
+  <text x="-5000" y="5600" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="225" font-weight="bold" dominant-baseline="auto" transform="scale(1, -1)">Floorplan Data Summary</text>
+  <rect x="-5000" y="-6350" width="10000" height="300" fill="#1e293b" />
+  <text x="-4850" y="6200" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" font-weight="bold" dominant-baseline="middle" transform="scale(1, -1)">Instance Name</text>
+  <text x="-2850" y="6200" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" font-weight="bold" dominant-baseline="middle" transform="scale(1, -1)">Master Cell</text>
+  <text x="-850" y="6200" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" font-weight="bold" dominant-baseline="middle" transform="scale(1, -1)">X (um)</text>
+  <text x="650" y="6200" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" font-weight="bold" dominant-baseline="middle" transform="scale(1, -1)">Y (um)</text>
+  <text x="2150" y="6200" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" font-weight="bold" dominant-baseline="middle" transform="scale(1, -1)">Orientation</text>
+  <text x="3650" y="6200" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="150" font-weight="bold" dominant-baseline="middle" transform="scale(1, -1)">Size (um)</text>
+  <rect x="-5000" y="-6350" width="10000" height="300" fill="none" stroke="#334155" stroke-width="2" vector-effect="non-scaling-stroke" />
+</g>
+</svg>

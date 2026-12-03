@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pin Placement Automation — Yongkai Zhang">
   <meta property="og:description" content="Distribute pins along legal edges while preserving spacing, pin order, and access constraints.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/pin-placement.html">
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -44,7 +45,7 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Pin Placement Automation</h1><p class="hero-intro">Distribute pins along legal edges while preserving spacing, pin order, and access constraints.</p></header>
       <article class="glass-panel reading">
         <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
@@ -59,6 +60,13 @@
         <section>
           <h2>Example workflow</h2><p>Try an eight-pin synthetic block with one blocked interval and an ordered bus on another edge. Shorten the available edge to exercise capacity reporting.</p>
         </section>
+        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Constraints</strong><span>Supply legal edges, capacity, and ordering.</span></li><li><strong>Grid slots</strong><span>Subtract fixed locations and keepouts.</span></li><li><strong>Assign</strong><span>Fit ordered groups to legal runs.</span></li><li><strong>Review</strong><span>Report unassigned pins and verify spacing.</span></li></ol></figure></section>
+        <section><h2>Capacity-limited edge</h2><p>An edge has slots 0 through 9. Slot 0 is fixed and slots 4–5 are blocked. A four-pin ordered group can occupy 6–9, while a three-pin group can occupy 1–3. Increase the four-pin group to five to see why splitting or reporting an unplaced group is necessary with a contiguity constraint.</p>
+<figure class="technical-figure">
+  <ol class="fixture-slots"><li class="restricted">0 fixed</li><li>1 / B0</li><li>2 / B1</li><li>3 / B2</li><li class="restricted">4 blocked</li><li class="restricted">5 blocked</li><li>6 / A0</li><li>7 / A1</li><li>8 / A2</li><li>9 / A3</li></ol>
+  <figcaption>Synthetic slots for two ordered groups. The blocked interval prevents a five-pin group from occupying the right-hand run.</figcaption>
+</figure>
+</section>
         <section>
           <h2>Validation checks</h2><p>Test exact-minimum spacing, an unplaceable bus, and a fixed pin inside a blocked region. Check grid alignment, uniqueness, and input-order consistency.</p>
         </section>

@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hybrid Bond Verification — Yongkai Zhang">
   <meta property="og:description" content="Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/hybrid-bond.html">
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -44,7 +45,7 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><p class="eyebrow">Engineering case study</p><h1>Hybrid Bond Verification</h1><p class="hero-intro">Check whether corresponding die-to-die pads align after transforming both dies into a common coordinate system.</p></header>
       <article class="glass-panel reading">
         <p class="notice">Illustrative engineering walkthrough using synthetic examples.</p><section>
@@ -59,6 +60,8 @@
         <section>
           <h2>Example workflow</h2><p>Overlay two synthetic pad arrays with the lab. Change the X/Y offsets and tolerance, then compare each die-B pad against the die-A pad with the same row and column.</p>
         </section>
+        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Source pads</strong><span>IDs, centers, and die frames.</span></li><li><strong>Normalize</strong><span>Transform into a shared frame.</span></li><li><strong>Find candidates</strong><span>Direct ID lookup or spatial grid.</span></li><li><strong>Review</strong><span>Separate geometry and net-label findings.</span></li></ol></figure></section>
+        <section><h2>Synthetic overlay and numerical validation</h2><p>The overlay shows paired centers within and outside tolerance. For indexed searches the browser verifies the entire pair set against all-pairs search. The reproducible fixtures cover multiple sizes, grid densities, duplicate coordinates, and zero tolerance. Candidate checks and elapsed times are reported separately.</p><figure class="technical-figure"><img src="../assets/hybrid-overlay.webp" alt="Synthetic pad overlay showing offset pairs and several mismatched centers." loading="lazy" width="640" height="360"><figcaption>Screenshot of the public alignment model with an X offset and the default tolerance.</figcaption></figure><p><a href="../articles/hybrid-bond-scale.html">Read Hybrid Bond Verification at Scale</a></p></section>
         <section>
           <h2>Validation checks</h2><p>With zero offset and a 4 µm tolerance, every synthetic pair should match. At zero tolerance, fixed placement variations are flagged. Adjust the offsets to see the boundary move. The lab tests Euclidean center distance using a simplified translation model.</p>
         </section>

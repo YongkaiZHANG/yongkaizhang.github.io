@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pixel Array Generator — Yongkai Zhang">
   <meta property="og:description" content="Generate and inspect parametric silicon pixel arrays, then export the layout.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/pixel-array.html">
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -44,7 +45,7 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><p class="eyebrow">Public tool</p><h1>Pixel Array Generator</h1><p class="hero-intro">Generate and inspect parametric silicon pixel arrays, then export the layout.</p></header>
       <article class="glass-panel reading">
         <section>
@@ -59,11 +60,32 @@
         <section>
           <h2>Example workflow</h2><p>Start with a small array, adjust the parameters, and compare the staged preview with the applied layout before exporting.</p>
         </section>
+        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Workbook / editor</strong><span>Map cells, rows, pitch, and rotations.</span></li><li><strong>Parsed definition</strong><span>Check row segmentation and dimensions.</span></li><li><strong>Preview</strong><span>Inspect pitch grid and stacked regions.</span></li><li><strong>Exports</strong><span>Review workbook, images, and SKILL output.</span></li></ol></figure></section>
         <section>
           <h2>Validation checks</h2><p>A small array makes it easy to count rows and columns manually and compare the preview with the exported image. Inspect the exported spreadsheet against the same layout.</p>
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>The documentation here covers generation and review. A downstream design flow needs its own design-rule and integration checks.</p>
+        </section>
+        <section id="documentation" class="tool-documentation">
+          <h2>Tool documentation</h2>
+          <h3>Getting started</h3>
+          <ol><li>Download the synthetic workbook and upload it under Excel Spreadsheet Integration. Keep the <code>pix_tbl</code> and <code>format_template</code> sheet names.</li><li>Review the staged dimensions and select <strong>Apply &amp; Compile Spreadsheet</strong>. The fixture renders 140 rows by 128 columns.</li><li>Inspect the map, then download an SVG or PNG for review. Export the active configuration back to Excel or copy the generated SKILL for a controlled Virtuoso check.</li></ol>
+          <p><a class="secondary" href="../examples/pixel-array.xlsx" download>Download the synthetic example</a></p>
+          <figure class="technical-figure">
+            <img src="../assets/pixel-array.webp" width="1000" alt="Pixel Array Generator showing the applied sandbox array and a successful spreadsheet compile." loading="lazy">
+            <figcaption>Pixel Array Generator running the portfolio’s synthetic example.</figcaption>
+          </figure>
+          <h3>Formats and limitations</h3>
+          <dl class="model-notes">
+            <dt>Input</dt><dd>Excel .xlsx with the two required worksheets. The parameter editor also accepts manually entered dimensions, row groups, and cell mappings.</dd>
+            <dt>Output</dt><dd>SVG and PNG previews, .xlsx configuration, and generated Cadence SKILL source.</dd>
+            <dt>Limitations</dt><dd>The preview models pitch and regions. Actual unit-cell bounds and the reference layer are evaluated in Virtuoso. The example uses generic cells that must be mapped to an authorized library before a database import.</dd>
+          </dl>
+          <h3>Privacy observations</h3>
+          <p>A browser session requested assets from the tool origin and Google Fonts. The synthetic workbook was accepted in the browser UI. This check does not establish how the service handles every workflow. Use only data that you’re authorized to share with the public service.</p>
+          <h3>Documentation release notes</h3>
+          <p>Phase 2 documentation adds a tested synthetic workbook and an import-to-preview walkthrough. These notes describe portfolio documentation and examples.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="https://pixelarraygen.zhangyongkai17.workers.dev/">Open Pixel Array Generator</a></div>
       </article>

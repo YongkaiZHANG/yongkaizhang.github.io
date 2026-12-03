@@ -352,3 +352,63 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 @media (min-width: 1150px) {
   #projects .section-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.technical-figure { margin: 1.15rem 0; }
+.technical-figure figcaption { color: var(--muted); font-size: .9rem; margin-top: .55rem; }
+.engineering-flow {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 157px), 1fr));
+  gap: .65rem;
+  margin: 0;
+  counter-reset: flow;
+}
+.engineering-flow li {
+  border-radius: 12px;
+  padding: .8rem;
+  background: var(--control);
+  border: 1px solid var(--line);
+  counter-increment: flow;
+}
+.engineering-flow li::before {
+  content: counter(flow);
+  display: block;
+  font-size: .8rem;
+  font-weight: 720;
+  color: var(--accent);
+}
+.engineering-flow strong, .engineering-flow span { display: block; }
+.engineering-flow strong { color: var(--text); margin: .15rem 0; }
+.engineering-flow span { font-size: .91rem; }
+.model-notes { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 3fr); gap: .65rem 1rem; }
+.model-notes dt { font-weight: 720; }
+.model-notes dd { margin: 0; color: var(--muted); }
+.experiment-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.15rem; }
+.experiment-canvas, .technical-figure img { width: 100%; height: auto; display: block; border-radius: 12px; }
+.experiment-controls output { display: block; }
+.experiment-controls select { margin-top: .25rem; width: 100%; padding: .45rem; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); font: inherit; }
+.technical-article pre { overflow: auto; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--control); }
+.technical-article code { font-size: .92em; }
+.technical-article figure { max-width: 720px; }
+@media (max-width: 700px) {
+  .experiment-layout, .model-notes { grid-template-columns: 1fr; }
+  .model-notes { gap: .15rem; }
+  .model-notes dd + dt { margin-top: .65rem; }
+}
+.fixture-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: .3rem;
+}
+.fixture-slots li {
+  background: var(--control);
+  border: 1px solid var(--line);
+  padding: .5rem;
+  font-size: .9rem;
+  border-radius: 6px;
+  text-align: center;
+}
+.fixture-slots .restricted { border-color: var(--accent); background: var(--active); }

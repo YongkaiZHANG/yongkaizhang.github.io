@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="IC Floorplanner — Yongkai Zhang">
   <meta property="og:description" content="Plan die geometry, block placement, pad rings, and pixel arrays in a browser canvas.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/projects/floorplanner.html">
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -44,7 +45,7 @@
         </button>
       </div>
     </aside>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="hero page-hero"><p class="eyebrow">Public tool</p><h1>IC Floorplanner</h1><p class="hero-intro">Plan die geometry, block placement, pad rings, and pixel arrays in a browser canvas.</p></header>
       <article class="glass-panel reading">
         <section>
@@ -59,11 +60,32 @@
         <section>
           <h2>Example workflow</h2><p>Set the die size and grid, place a few blocks, then use alignment tools and boundary warnings to inspect the plan. Export SKILL for the next workflow step.</p>
         </section>
+        <section><h2>System architecture</h2><figure class="technical-figure"><ol class="engineering-flow"><li><strong>Canvas geometry</strong><span>Die, rectangular blocks, pads, and instances.</span></li><li><strong>Design state</strong><span>Cell hierarchy, orientation, and units.</span></li><li><strong>Inspect</strong><span>Measure edges and review bounds.</span></li><li><strong>Export</strong><span>Editable SVG, CSV, or SKILL.</span></li></ol></figure></section>
         <section>
           <h2>Validation checks</h2><p>Use two blocks of known dimensions to inspect edge distance and orientation. Place a block beyond the die boundary and check the warning before exporting.</p>
         </section>
         <section>
           <h2>Limitations and next steps</h2><p>Boundary warnings are early design feedback. Verify any generated layout in the target design environment.</p>
+        </section>
+        <section id="documentation" class="tool-documentation">
+          <h2>Tool documentation</h2>
+          <h3>Getting started</h3>
+          <ol><li>Dismiss the workflow guide with <strong>Start Planning</strong>. Use <strong>File → Import SVG / JSON</strong> to open the editable example.</li><li>Inspect the three rectangles on the 100 × 100 µm die. Use the ruler and Properties panel to compare dimensions and coordinates.</li><li>Review any boundary or overlap indications. Export an editable SVG for round-tripping, a CSV table for inspection, or SKILL for verification in the supported Virtuoso setup.</li></ol>
+          <p><a class="secondary" href="../examples/floorplan.svg" download>Download the synthetic example</a></p>
+          <figure class="technical-figure">
+            <img src="../assets/floorplanner.webp" width="1000" alt="IC Floorplanner canvas showing three synthetic rectangles within a 100 micrometre square die." loading="lazy">
+            <figcaption>IC Floorplanner running the portfolio’s synthetic example.</figcaption>
+          </figure>
+          <h3>Formats and limitations</h3>
+          <dl class="model-notes">
+            <dt>Input</dt><dd>Editable SVG exported by the application, or the application’s JSON format. Arbitrary SVG drawings may not carry the project data needed for editing.</dd>
+            <dt>Output</dt><dd>Editable SVG, CSV table, and Virtuoso SKILL. The File menu also exposes local browser saving.</dd>
+            <dt>Limitations</dt><dd>The example uses plain rectangular shapes. Geometry warnings are preliminary. Verify physical rules and the SKILL output in the intended environment.</dd>
+          </dl>
+          <h3>Privacy observations</h3>
+          <p>The observed browser session made network requests to the tool origin. Browser saving is available. The capture is limited to the tested workflow. Use only data that you’re authorized to share with the public service.</p>
+          <h3>Documentation release notes</h3>
+          <p>Phase 2 documentation adds an editable three-shape fixture and a round-trip checklist. These notes describe portfolio documentation and examples.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="https://floorplanner.zhangyongkai17.workers.dev/">Open IC Floorplanner</a></div>
       </article>

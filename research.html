@@ -16,6 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Research &amp; Lab — Yongkai Zhang">
   <meta property="og:description" content="Research interests in physical design and a synthetic interactive hybrid-bond alignment lab.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:url" content="https://yongkaizhang.github.io/research.html">
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
@@ -44,14 +45,26 @@
         </button>
       </div>
     </aside>
-    <main id="main">
-      <header class="hero page-hero"><h1>Research &amp; Lab</h1><p class="hero-intro">Research interests in semiconductor physical design and a hands-on example of how die-to-die alignment checks work.</p></header>
+    <main id="main" tabindex="-1">
+      <header class="hero page-hero"><h1>Research &amp; Lab</h1><p class="hero-intro">Research interests in semiconductor physical design and interactive models for layout geometry, verification, routing, matching, and power integrity.</p></header>
       <section class="home-section" id="interests" aria-labelledby="interests-title"><div class="section-header"><h2 id="interests-title">Research interests</h2></div><div class="section-grid interest-grid">
   <article class="glass-panel link-card"><h3>AI-assisted physical design</h3><p>Constraint-aware placement, routing, and optimization with reviewable decisions.</p></article>
   <article class="glass-panel link-card"><h3>3D IC integration</h3><p>Die-to-die alignment, hybrid-bond connectivity, and scalable verification.</p></article>
   <article class="glass-panel link-card"><h3>Computational geometry</h3><p>Spatial indexing, connectivity extraction, and incremental checks.</p></article>
   <article class="glass-panel link-card"><h3>Analog layout automation</h3><p>Parametric generation and workflows that keep layout engineers in control.</p></article>
 </div></section>
+      <section class="glass-panel reading" id="experiments">
+        <h2>Interactive experiments</h2>
+        <p>Explore six independent models with synthetic inputs, documented assumptions, and deterministic checks.</p>
+        <ul class="notes-index">
+          <li><a href="experiments.html#corner-stitching">Corner Stitching Visualizer</a></li>
+          <li><a href="experiments.html#incremental-drc">Incremental DRC Visualizer</a></li>
+          <li><a href="experiments.html#lvs-matching">LVS Graph Matching</a></li>
+          <li><a href="experiments.html#a-star-routing">Constraint-Aware A* Routing</a></li>
+          <li><a href="experiments.html#common-centroid">Common Centroid &amp; Device Matching</a></li>
+          <li><a href="experiments.html#ir-drop">IR Drop Network Solver</a></li>
+        </ul>
+      </section>
       <section class="glass-panel lab" id="hybrid-lab" aria-labelledby="lab-title">
         <h2 id="lab-title">Hybrid-bond alignment lab</h2>
         <p>Educational model using two synthetic pad arrays. Each pad is paired by row and column. A pair matches when the distance between its centers is within the selected tolerance. This simplified model does not perform signoff verification.</p>
@@ -85,18 +98,22 @@
         <form class="benchmark-controls">
           <label for="benchmark-size">Pads per die</label>
           <select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select>
+          <label for="benchmark-pitch">Pad pitch (µm)</label>
+          <select id="benchmark-pitch" name="pitch"><option value="24">24 (spread)</option><option value="4">4 (dense)</option></select>
+          <label for="benchmark-tolerance">Tolerance (µm)</label>
+          <select id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select>
           <button type="submit" class="primary">Run comparison</button>
         </form>
         <p id="benchmark-status" class="lab-results" role="status">Choose an array size and run the benchmark.</p>
         <table class="benchmark-table" id="benchmark-results" hidden>
-          <caption>Median of five runs in this browser. Grid indexing time is included.</caption>
+          <caption>Median of five timed runs, including grid construction. Candidate checks are counted in a separate run.</caption>
           <thead><tr><th scope="col">Method</th><th scope="col">Distance checks</th><th scope="col">Median time</th></tr></thead>
           <tbody><tr><th scope="row">All pairs</th><td id="all-checks"></td><td id="all-time"></td></tr><tr><th scope="row">Spatial buckets</th><td id="bucket-checks"></td><td id="bucket-time"></td></tr></tbody>
         </table>
-        <p class="lab-tip">The arrays use a 24 µm pitch, bounded placement variation, and a 4 µm tolerance. Candidate counts reflect this fixture. Timing varies by browser and device.</p>
+        <p class="lab-tip">Both methods receive identical deterministic arrays with bounded placement variation. Try dense pitch or a wider tolerance to see how occupied buckets change candidate counts. Timing varies by browser and device.</p>
         <noscript><p>Enable JavaScript to run the benchmark.</p></noscript>
       </section>
-      <script src="lab.js" defer></script>
+      <script type="module" src="lab.js"></script>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
         <a href="about.html#contact">Contact &amp; site information</a>
