@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Yongkai Zhang’s personal site and collection of tools for silicon layout, floorplanning, and Cadence SKILL.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Yongkai Zhang — Engineering &amp; Tools</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="#home" aria-label="Yongkai Zhang, home">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="#home" aria-current="location" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="#tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="#about" title="About"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="hero" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Electronics engineering</p>
+          <h1>Yongkai Zhang</h1>
+          <p class="hero-intro">I build browser tools for chip design, from pixel arrays and IC floorplanning to Cadence SKILL automation.</p>
+          <div class="actions">
+            <a class="primary" href="#tools">Explore my tools</a>
+            <a class="secondary" href="#about">About me</a>
+          </div>
+        </div>
+      </header>
+      <section id="tools" aria-labelledby="tools-title">
+        <div class="section-header"><h2 id="tools-title">Tools I’ve built</h2></div>
+        <div class="tool-grid">
+          <article class="tool-card pixel">
+            <div class="art"><canvas data-art="pixels" aria-hidden="true"></canvas></div>
+            <div class="card-content">
+              <p class="category">Silicon layout</p>
+              <h3>Pixel Array Generator</h3>
+              <p>Configure and visualize silicon pixel arrays, then export the layout for review or reuse.</p>
+              <a class="tool-link" href="https://pixelarraygen.zhangyongkai17.workers.dev/" target="_blank" rel="noopener" aria-label="Open Pixel Array Generator in a new tab">Open tool <span aria-hidden="true" class="external-icon"></span></a>
+            </div>
+          </article>
+          <article class="tool-card floor">
+            <div class="art"><canvas data-art="floorplan" aria-hidden="true"></canvas></div>
+            <div class="card-content">
+              <p class="category">Physical design</p>
+              <h3>Floorplanner</h3>
+              <p>Plan die geometry, place blocks and pad rings, and export layouts as Cadence Virtuoso SKILL.</p>
+              <a class="tool-link" href="https://floorplanner.zhangyongkai17.workers.dev/" target="_blank" rel="noopener" aria-label="Open Floorplanner in a new tab">Open tool <span aria-hidden="true" class="external-icon"></span></a>
+            </div>
+          </article>
+          <article class="tool-card skills">
+            <div class="art"><canvas data-art="skills" aria-hidden="true"></canvas></div>
+            <div class="card-content">
+              <p class="category">Design automation</p>
+              <h3>Skill Editor</h3>
+              <p>Write and debug Cadence Virtuoso SKILL scripts in a browser IDE with lessons and a function reference.</p>
+              <a class="tool-link" href="https://skilleditor.zhangyongkai17.workers.dev/" target="_blank" rel="noopener" aria-label="Open Skill Editor in a new tab">Open tool <span aria-hidden="true" class="external-icon"></span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title">About me</h2>
+          <p>I earned a master’s in Electronics Engineering and ICT at KU Leuven. I worked at OMNIVISION in Mechelen, Belgium, from September 2023 to December 2026.</p>
+        </div>
+        <a class="secondary" href="https://be.linkedin.com/in/yongkai-zhang-429627239" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true" class="external-icon"></span></a>
+      </section>
+      <footer class="page-footer">Yongkai Zhang</footer>
+    </main>
+  </div>
+</body>
+</html>
