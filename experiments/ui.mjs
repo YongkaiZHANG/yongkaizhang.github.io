@@ -1,4 +1,4 @@
-import { resizeCanvas, downloadJSON } from './canvas.mjs?v=af7e3ac49b58ba75';
+import { resizeCanvas, downloadJSON } from './canvas.mjs?v=64862190c0641fa7';
 import { cornerTiles, spacingViolations, updateSpacing, matchNetlists, routeGrid, compareCentroids, solvePowerNetwork } from './models.mjs?v=ab42ee4a6f88e4ae';
 import { routingFixture, spacingFixture, referenceNetlist, sampleNetlist, centroidPatterns } from './fixtures.mjs?v=282f90e7c05cdb5b';
 
@@ -178,7 +178,7 @@ const drawings = {
   }
 };
 
-const modelVersions = { corners: 1, drc: 2, lvs: 2, routing: 1, centroid: 2, ir: 2 };
+const modelVersions = { corners: 1, drc: 3, lvs: 2, routing: 1, centroid: 2, ir: 2 };
 
 for (const section of document.querySelectorAll('[data-experiment]')) {
   const form = section.querySelector('form');

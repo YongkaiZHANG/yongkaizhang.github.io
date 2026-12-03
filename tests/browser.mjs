@@ -53,6 +53,21 @@ try {
       assert.equal(response.status(), 200, path);
       assert.equal(await page.locator('h1').count(), 1, path);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px overflow at ' + path);
+      if (path === '/experiments.html' || path === '/research.html') {
+        const sizes = await page.locator('.lab-controls .actions button, .benchmark-controls .actions button')
+          .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
+        assert.ok(sizes.length > 0 && sizes.every(height => height >= 44 && height <= 50),
+          width + 'px lab controls unexpectedly stretched or shrank: ' + sizes.join(', '));
+      }
+      if (path === '/research.html') {
+        const rows = await page.locator('.benchmark-field select').evaluateAll(fields =>
+          Object.values(fields.reduce((counts, field) => {
+            const row = Math.round(field.getBoundingClientRect().top);
+            counts[row] = (counts[row] ?? 0) + 1;
+            return counts;
+          }, {})));
+        assert.deepEqual(rows, width === 320 ? [1, 1, 1, 1] : width === 768 ? [2, 2] : [4]);
+      }
     }
   }
 
@@ -81,6 +96,7 @@ try {
     assert.ok(await canvas.evaluate(element => element.getContext('2d').getImageData(5, 5, 1, 1).data[3] === 255));
     const data = await downloadJSON(section.getByRole('button', { name: 'Export JSON' }));
     assert.equal(data.experiment, experiment);
+    assert.equal(data.schemaVersion, 1);
     assert.ok(data.modelVersion > 0 && Object.keys(data.results).length > 0);
   }
   await change('#incremental-drc-offset', '3');
@@ -101,6 +117,8 @@ try {
   await page.keyboard.press('End');
   assert.equal(await page.locator('#lab-results').innerText(), '0 matched · 30 mismatched');
   const alignment = await downloadJSON(page.locator('#hybrid-lab').getByRole('button', { name: 'Export JSON' }));
+  assert.equal(alignment.schemaVersion, 1);
+  assert.equal(alignment.modelVersion, 1);
   assert.equal(alignment.results.mismatched, 30);
   await page.getByRole('button', { name: 'Reset controls' }).click();
   await page.waitForFunction(() => document.querySelector('#lab-results').textContent.startsWith('30 matched'));
@@ -110,6 +128,9 @@ try {
   await page.getByRole('button', { name: 'Run comparison' }).click();
   await page.locator('#benchmark-results').waitFor();
   const benchmark = await downloadJSON(page.locator('#hb-benchmark').getByRole('button', { name: 'Export JSON' }));
+  assert.equal(benchmark.schemaVersion, 1);
+  assert.equal(benchmark.modelVersion, 3);
+  assert.equal(benchmark.version, benchmark.modelVersion);
   assert.equal(benchmark.agrees, true);
   assert.equal(benchmark.matchCount, 160000);
   assert.equal(benchmark.methods.spatialBuckets.checks, 160000);

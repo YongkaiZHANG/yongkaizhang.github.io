@@ -34,7 +34,7 @@ Set `CHROMIUM_EXECUTABLE` to use an installed Chromium-based browser. Run the sa
 
 ## Asset URLs
 
-After changing a browser entry point, module, worker, stylesheet, or referenced stylesheet asset, run `python3 scripts/version_assets.py` and commit the regenerated URL hashes. The generator follows the site's static dependency graph, so a change to an imported worker dependency changes the worker and entry URL as well. CI rejects stale hashes with `python3 scripts/version_assets.py --check`. The site remains static and Pages serves the committed files directly.
+After changing a browser entry point, module, worker, stylesheet, or referenced stylesheet asset, run `python3 scripts/version_assets.py` and commit the regenerated URL hashes. The generator follows the site's static dependency graph, so a change to an imported worker dependency changes the worker and entry URL as well. CI rejects stale hashes with `python3 scripts/version_assets.py --check`. The site remains static and Pages serves the committed files directly. Hash query strings give updated pages distinct cache keys and propagate dependency changes, but the URLs still point to mutable filenames. Previously issued URLs may eventually return the latest file after cache revalidation. They do not provide immutable historical asset snapshots.
 
 ## Educational model inputs
 
@@ -49,3 +49,10 @@ After changing a browser entry point, module, worker, stylesheet, or referenced 
 | `solvePowerNetwork` | Small educational DC networks with 0-indexed distinct edge endpoints, positive finite resistances, finite supply voltage, and one finite signed current per node. Node zero is the fixed supply. Positive other loads draw current. Singular or numerically unusable solves return null. |
 
 The hybrid benchmark verifies full match sets before timing. A same-origin worker handles five alternating trials and times index build and query separately. The coincident case remains limited to 400 pads per die because matching-pair output can be quadratic. A run can be cancelled and times out after 20 seconds.
+
+
+## Experiment export versions
+
+`schemaVersion` describes the JSON structure. Version 1 adds explicit metadata while retaining the existing top-level fields, so readers can treat older exports without this field as the same layout. `modelVersion` describes experiment behavior. Increment it when a change can alter results or the meaning of measured outcomes. The hybrid benchmark retains its legacy `version` field as an alias for `modelVersion`. Its version 3 records the Phase 4 coordinate contract and exact/tiny-distance handling. The incremental DRC model is version 3 to identify its Phase 4 distance calculation and input contract. Asset URL hashes identify browser file revisions and are independent of both JSON versions.
+
+The distance model uses IEEE-754 numbers within the documented coordinate limits. Exact-tolerance checks refer to represented coordinates, not arbitrary-precision decimal geometry. The benchmark remains bounded to the documented synthetic fixtures.

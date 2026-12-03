@@ -1,4 +1,4 @@
-import { downloadJSON } from './experiments/canvas.mjs?v=af7e3ac49b58ba75';
+import { downloadJSON } from './experiments/canvas.mjs?v=64862190c0641fa7';
 import { createBenchmarkRunner } from './experiments/benchmark-runner.mjs?v=777c10522c1b8645';
 
 const lab = document.getElementById('hybrid-lab');
@@ -138,13 +138,13 @@ function showBenchmark(inputs, result) {
     ratio.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' times as many distance checks.' :
     ' Spatial bucketing found no candidates to check.';
   benchmarkStatus.textContent = 'Both methods found the same ' + result.matchCount.toLocaleString() + ' pad pairs.' + comparison;
-  currentResult = { inputs: { ...inputs, units: 'µm', padsPerDie: inputs.side ** 2 }, ...result };
+  currentResult = { modelVersion: result.version, inputs: { ...inputs, units: 'µm', padsPerDie: inputs.side ** 2 }, ...result };
   exportButton.disabled = false;
   table.hidden = false;
 }
 
 const runner = createBenchmarkRunner({
-  createWorker: () => new Worker(new URL('./experiments/benchmark-worker.mjs?v=f5e9e158985c3870', import.meta.url), { type: 'module' }),
+  createWorker: () => new Worker(new URL('./experiments/benchmark-worker.mjs?v=17d9600f1169e216', import.meta.url), { type: 'module' }),
   onResult: showBenchmark,
   onFinish(error) {
     if (error) benchmarkStatus.textContent = error;

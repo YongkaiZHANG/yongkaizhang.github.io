@@ -1,4 +1,4 @@
-export const hybridModelVersion = 2;
+export const hybridModelVersion = 3;
 
 const coordinateLimit = Number.MAX_SAFE_INTEGER / 4;
 

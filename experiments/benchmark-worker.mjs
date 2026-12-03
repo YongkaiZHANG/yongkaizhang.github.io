@@ -1,4 +1,4 @@
-import { benchmark } from './hybrid.mjs?v=d9a4a51607789297';
+import { benchmark } from './hybrid.mjs?v=a965ad6cb14e05ad';
 
 self.onmessage = ({ data }) => {
   try {

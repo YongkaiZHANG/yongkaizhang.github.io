@@ -271,3 +271,21 @@ test('educational models reject invalid shape, routing, device, and network inpu
     [2, [[0, 1, 1]], [0, NaN], 1], [2, [[0, 1, 1]], [0], 1], [2, [[0, 1, 1]], [0, 1], Infinity]
   ]) assert.throws(() => solvePowerNetwork(...args), RangeError);
 });
+
+test('hybrid distance decisions match independently derived axis and 3–4–5 geometry', () => {
+  const cases = [
+    { center: [-4, -3], points: [[-1, 1], [-1, 0.75], [-1, 1.25]], tolerance: 5, expected: [0, 1] },
+    { center: [-0.75, 0.5], points: [[-0.375, 1], [-0.375, 0.875], [-0.375, 1.125]], tolerance: 0.625, expected: [0, 1] },
+    { center: [-0.5, 0.25], points: [[-0.5, 0.25], [-0.5, 0.25 + 2 ** -52]], tolerance: 0, expected: [0] },
+    { center: [0, 0], points: [[2 ** -540, 0], [-(2 ** -539), 0]], tolerance: 2 ** -540, expected: [0] }
+  ];
+  const pad = ([x, y]) => ({ x, y });
+  for (const search of [allPairs, spatialBuckets]) {
+    for (const { center, points, tolerance, expected } of cases) {
+      assert.deepEqual(search([pad(center)], points.map(pad), tolerance).matches.sort((a, b) => a - b), expected);
+    }
+    const limit = Number.MAX_SAFE_INTEGER / 4;
+    assert.deepEqual(search([pad([limit, -limit])], [pad([limit, -limit])], 0).matches, [0]);
+    assert.throws(() => search([pad([limit + 1, 0])], [], 0), RangeError);
+  }
+});

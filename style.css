@@ -194,7 +194,7 @@ section, header { scroll-margin-top: 1.5rem; }
 h1, h2, h3 { margin: 0; line-height: 1.08; }
 h1 { margin-top: .8rem; font-family: Georgia, serif; font-weight: 400; font-size: clamp(3.2rem, 6.05vw, 6rem); letter-spacing: -.068em; }
 .hero-intro { max-width: 400px; margin: 1.05rem 0 1.55rem; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.21rem); line-height: 1.55; }
-.actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .primary, .secondary {
   display: inline-flex;
   align-items: center;
@@ -332,7 +332,7 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 .lab-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .lab-legend i { width: .75rem; height: .75rem; background: var(--swatch); border: 1px solid #55423a; border-radius: 3px; }
 .pad-a { --swatch: #86cec8; }.pad-b { --swatch: #ffd298; }.pad-error { --swatch: #ff9a99; }
-.lab-controls { display: grid; gap: .5rem; }
+.lab-controls { display: grid; align-content: start; gap: .5rem; }
 .lab-controls label { display: flex; flex-wrap: wrap; justify-content: space-between; font-weight: 680; gap: .25rem .7rem; }
 .lab-controls output { font-variant-numeric: tabular-nums; color: var(--accent); }
 .lab-controls input { width: 100%; margin: 0 0 .45rem; accent-color: var(--button); min-height: 30px; }
@@ -341,10 +341,10 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 .lab .lab-tip { margin-top: .45rem; }
 .benchmark-explainer { padding: 1rem 0; }
 .benchmark-explainer p { margin: .6rem 0 0; }
-.benchmark-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin: 1.3rem 0; }
+.benchmark-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin: 1.3rem 0; }
 .benchmark-controls label { font-weight: 680; }
 .benchmark-controls select { min-height: 45px; border-radius: 9px; border: 1px solid var(--line); background: var(--control); color: var(--text); font: inherit; padding: .3rem .6rem; }
-.benchmark-controls button:disabled { opacity: .7; cursor: progress; }
+.benchmark-controls button:disabled { opacity: .7; cursor: not-allowed; }
 .benchmark-table { width: min(100%, 630px); border-collapse: collapse; margin: .85rem 0; font-variant-numeric: tabular-nums; text-align: left; }
 .benchmark-table th, .benchmark-table td { border-bottom: 1px solid var(--line); padding: .5rem .3rem; }
 .benchmark-table caption { color: var(--muted); text-align: left; font-size: .9rem; margin-bottom: .35rem; }
@@ -394,7 +394,7 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 .model-notes { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 3fr); gap: .65rem 1rem; }
 .model-notes dt { font-weight: 720; }
 .model-notes dd { margin: 0; color: var(--muted); }
-.experiment-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.15rem; }
+.experiment-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 1.15rem; }
 .experiment-canvas, .technical-figure img { width: 100%; height: auto; display: block; border-radius: 12px; }
 .experiment-controls output { display: block; }
 .experiment-controls select { margin-top: .25rem; width: 100%; padding: .45rem; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); font: inherit; }
@@ -430,14 +430,41 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 .entry-list span { display: block; color: var(--muted); margin-top: .2rem; }
 .lab-preview { padding-block: 1rem; margin-top: 0; }
 .lab-preview .text-link { margin-top: .35rem; }
-.lab-controls .actions button { justify-self: auto; }
+.lab-controls .actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+.lab-controls .actions button { justify-self: stretch; }
 .timing-table td { overflow-wrap: anywhere; }
-.benchmark-controls .actions { width: 100%; }
+.benchmark-controls .actions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 42rem;
+}
+.benchmark-controls .actions button, .lab-controls .actions button { padding: .35rem .5rem; line-height: 1.2; text-align: center; }
 #home .hero-copy > h1 { margin-top: 0; }
 @media (min-width: 701px) {
   #home { min-height: 340px; padding-block: clamp(30px, 5vw, 58px); }
   .credentials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.benchmark-field { flex: 1 1 145px; min-width: 0; max-width: 240px; }
+.benchmark-field { min-width: 0; }
 .benchmark-field label { display: block; margin-bottom: .28rem; }
 .benchmark-field select { display: block; width: 100%; }
+
+
+@media (max-width: 1050px) {
+  .benchmark-controls, .benchmark-controls .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 701px) and (max-width: 840px) {
+  .card-actions { display: grid; justify-items: center; width: 100%; }
+  .card-actions .tool-link { width: 100%; justify-content: center; }
+}
+@media (max-width: 470px) {
+  #home .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #home .actions .primary { grid-column: 1 / -1; }
+  #home .actions a { text-align: center; }
+}
+@media (max-width: 360px) {
+  .benchmark-controls { grid-template-columns: minmax(0, 1fr); }
+}
