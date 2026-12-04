@@ -269,14 +269,37 @@ try {
   assert.equal(incrementalResult.tiles['8.88'].pitch_dbu, 8880);
   assert.equal(incrementalResult.cases.length, 4);
 
+  await page.goto(base + researchSeries);
+  await page.getByRole('link', { name: /Research 004A/ }).click();
+  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-004.html');
+  await page.getByRole('heading', { name: 'Process-Aware Power-Grid Catalogs' }).waitFor();
+  assert.equal(await page.locator('.research-figure img').evaluate(image => image.complete && image.naturalWidth > 0), true);
+  for (const [label, expected] of [['Benchmark results', 'results.json'],
+      ['GDS layouts and net manifest', 'research004-layouts.zip'],
+      ['Source and reproduction package', 'research004-source.zip']]) {
+    const event = page.waitForEvent('download');
+    await page.getByRole('link', { name: label, exact: true }).click();
+    const download = await event;
+    assert.equal(download.suggestedFilename(), expected);
+    const contents = await readFile(await download.path());
+    if (expected.endsWith('.zip')) assert.equal(contents.subarray(0, 2).toString(), 'PK');
+    else assert.equal(JSON.parse(contents).cases['parallel-recovery'].topology.counts.robust_feasible, 9);
+  }
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      `Research 004 overflows at ${width}px`);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   if (process.env.AXE_SCRIPT) {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
-        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html'] },
+        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html'] },
       { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
         '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
         '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle,
-        researchSeries + 'research-002.html', researchSeries + 'research-003.html'] }
+        researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html'] }
     ];
     for (const { width, paths } of accessibilityPages) {
       await page.setViewportSize({ width, height: 900 });
@@ -339,7 +362,7 @@ try {
   }
   assert.deepEqual(faults, []);
   console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research figures and data, native math, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on eleven desktop and ten mobile pages in both themes.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on twelve desktop and eleven mobile pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([

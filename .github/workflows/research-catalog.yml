@@ -1,0 +1,34 @@
+name: Reproduce Research 004
+
+on:
+  pull_request:
+    paths:
+      - 'research/adaptive-power-grid/research004/**'
+      - '.github/workflows/research-catalog.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/adaptive-power-grid/research004/**'
+      - '.github/workflows/research-catalog.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  process-catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.16'
+      - name: Install pinned KLayout runtime
+        run: python -m pip install -r research/adaptive-power-grid/research004/requirements.txt
+      - name: Compare exact catalog, independent GDS readback, and published evidence
+        working-directory: research/adaptive-power-grid
+        run: |
+          python -m unittest research004.test_catalog
+          python -m research004.benchmark --output "$RUNNER_TEMP/research004" --check
+          python -m research004.figure "$RUNNER_TEMP/research004/results.json" "$RUNNER_TEMP/research004/track-catalog.svg"
+          cmp research004/track-catalog.svg "$RUNNER_TEMP/research004/track-catalog.svg"

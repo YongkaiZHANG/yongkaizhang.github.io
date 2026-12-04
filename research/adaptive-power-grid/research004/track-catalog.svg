@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="524" viewBox="0 0 640 524">
+<rect width="640" height="524" rx="14" fill="#faf7f0"/>
+<g font-family="system-ui,sans-serif" fill="#1e3341">
+<text x="63" y="41" font-size="21" font-weight="680">Parallel recovery · 12 mA</text>
+<rect x="63.00" y="57.80" width="504.00" height="151.20" fill="#ebe6d9" opacity="1"/>
+<path d="M 63 193.88 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<path d="M 63 163.64 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<path d="M 63 103.16 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<path d="M 63 72.92 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<rect x="63.00" y="188.84" width="504.00" height="10.08" fill="#ae471f" opacity="1"/>
+<rect x="63.00" y="153.56" width="504.00" height="20.16" fill="#ae471f" opacity="1"/>
+<rect x="63.00" y="98.12" width="504.00" height="10.08" fill="#126579" opacity="1"/>
+<rect x="63.00" y="62.84" width="504.00" height="20.16" fill="#126579" opacity="1"/>
+<path d="M 315.0 54 v 157" stroke="#182d39" stroke-width="1.5" stroke-dasharray="5 6"/>
+<text x="63" y="230" text-anchor="middle" font-size="16">0</text>
+<text x="315.0" y="230" text-anchor="middle" font-size="16">0.5</text>
+<text x="567" y="230" text-anchor="middle" font-size="16">1 µm</text>
+<text x="63" y="260" font-size="21" font-weight="680">Local keepout · 11 mA</text>
+<rect x="63.00" y="276.80" width="504.00" height="151.20" fill="#ebe6d9" opacity="1"/>
+<path d="M 63 412.88 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<path d="M 63 382.64 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<path d="M 63 322.16 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<path d="M 63 291.92 h 504" stroke="#68808b" stroke-dasharray="3 4"/>
+<rect x="63.00" y="405.32" width="504.00" height="15.12" fill="#ae471f" opacity="1"/>
+<rect x="63.00" y="375.08" width="504.00" height="15.12" fill="#ae471f" opacity="1"/>
+<rect x="63.00" y="317.12" width="504.00" height="10.08" fill="#126579" opacity="1"/>
+<rect x="63.00" y="281.84" width="504.00" height="20.16" fill="#126579" opacity="1"/>
+<rect x="289.80" y="356.18" width="100.80" height="7.56" fill="#473749" opacity="1"/>
+<path d="M 315.0 273 v 157" stroke="#182d39" stroke-width="1.5" stroke-dasharray="5 6"/>
+<text x="63" y="449" text-anchor="middle" font-size="16">0</text>
+<text x="315.0" y="449" text-anchor="middle" font-size="16">0.5</text>
+<text x="567" y="449" text-anchor="middle" font-size="16">1 µm</text>
+<rect x="63" y="485" width="16" height="13" fill="#ae471f"/>
+<text x="88" y="497" font-size="17">Supply</text>
+<rect x="197" y="485" width="16" height="13" fill="#126579"/>
+<text x="222" y="497" font-size="17">Return</text>
+<rect x="328" y="485" width="16" height="13" fill="#473749"/>
+<text x="353" y="497" font-size="17">Keepout</text>
+<path d="M 458 491 h 20" stroke="#182d39" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="487" y="497" font-size="17">Tile seam</text>
+</g>
+</svg>
