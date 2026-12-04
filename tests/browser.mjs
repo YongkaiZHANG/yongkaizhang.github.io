@@ -329,6 +329,7 @@ try {
   assert.ok(await viewer.getByRole('table', {name:'Oriented branch values'}).first().isVisible());
   if (artifactDirectory) {
     await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
+    await viewer.getByLabel('First algorithm').selectOption('uniform');
     await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-desktop.png')});
   }
   await fixture.selectOption('capacity-infeasible');
@@ -353,7 +354,8 @@ try {
   }
   if (artifactDirectory) {
     await page.setViewportSize({width:390,height:900});
-    await viewer.locator('[data-guard]').screenshot({path:join(artifactDirectory,'research-results-mobile.png')});
+    await viewer.locator('.result-plot').evaluate(node => node.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.screenshot({path:join(artifactDirectory,'research-results-mobile.png')});
   }
   await page.setViewportSize({width:1440,height:1000});
 
