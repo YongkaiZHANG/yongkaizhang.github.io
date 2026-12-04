@@ -1,30 +1,23 @@
-# Adaptive Power Grid Synthesis
+# Automatic Power Grid Synthesis for Chip Integration
 
-[Research 001](research-001.html) studies current redistribution, exact DC port reduction, and discrete sizing in a synthetic two-branch network. The original issue script requires NumPy. The website serves static HTML, SVG figures, and the saved results.
+Goal: generate a verified top-level power delivery network for already placed IP blocks from explicit physical and electrical constraints. Prefer reuse of existing open-source algorithms and libraries to new infrastructure. Novelty is not an acceptance requirement.
 
-## Reproduce Research 001
+## Current implementation
 
-Run from the repository root with Python 3.12.16 and NumPy 2.3.5. The published baseline was captured on macOS arm64.
+[Research 004C prototype](research004c/PROTOCOL.md) is the existing executable multi-IP synthetic validation baseline. Its M1/M2 fixture is not a realistic global routing target. The next implementation should accept eligible upper-metal resources as input rather than hardcode a layer or a particular floorplan.
 
-```sh
-python3 -m venv .venv-research
-. .venv-research/bin/activate
-python -m pip install numpy==2.3.5
-python research/adaptive-power-grid/pdn_research_001.py > /tmp/research-001-rerun.json
-RESEARCH_001_RESULTS=/tmp/research-001-rerun.json python -m unittest discover -s tests -p test_research_001.py
-```
-
-The test independently checks the recorded width choices, circuit results, and derivatives using exact rational arithmetic. It also checks the stated tolerances for the numerical residuals. Floating-point last digits can vary across environments.
-
-To regenerate the three quantitative SVGs from the saved JSON, install Matplotlib and run the plot script. The two circuit schematics are authored SVGs.
+From this directory, install the pinned Research 003 and Research 004 requirements in an isolated Python environment with SuiteSparse/CHOLMOD and ngspice. See the protocol for full prerequisites.
 
 ```sh
-python -m pip install matplotlib==3.10.8
-python research/adaptive-power-grid/make_figures.py
+python -m pip install -r research003/requirements.txt -r research004/requirements.txt
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest research004c.test_model
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m research004c.benchmark --out /tmp/research004c --check
 ```
 
-## Figure and equation formats
+The current prototype is not yet a general input-driven generator. Preserve reusable sparse solving, IP models, rule checks and independent tests while adapting OpenROAD PDNGEN, OpeNPDN and PDNSim where appropriate. Require a machine-readable input/output contract, legal upper-metal routes and vias, complete workload verification, and explicit feasible, unresolved or certified-infeasible status.
 
-- Matplotlib 3.10.8 runs offline and writes the three result SVGs from the saved JSON. The SVGs include DejaVu Sans glyph outlines for consistent plot labels. [Matplotlib license](licenses/Matplotlib.txt) · [DejaVu and Bitstream notices](licenses/DejaVu.txt).
-- The two circuit diagrams are original SVG files. The project and article figures under `assets/diagrams` depict independent synthetic examples. Regenerate those files from the repository root with `python3 scripts/draw_portfolio_diagrams.py`.
-- Research 001 uses native [MathML Core](https://www.w3.org/TR/mathml-core/) with readable prose surrounding the formulas and local horizontal scroll for wide expressions. The pages use the browser’s math fonts. No KaTeX, font package, graph library, or chart runtime ships with these changes.
+## Retained regression code
+
+Research 002–004B packages remain for reproducibility and reusable numerical and geometry routines. Research 004C depends on the earlier models, solver and catalog. Do not remove dependencies before migrating and validating them. The original source, figures, articles and numerical evidence (including Research 001 and the retired browser displays) are available at the [frozen Git baseline](https://github.com/YongkaiZHANG/yongkaizhang.github.io/tree/90a7408d072d7ce58ddb766b52751d1f2a182c98/research/adaptive-power-grid). The earlier scientific results are not changed by this cleanup.
+
+See [Issue #7, algorithm-first and reuse-first direction](https://github.com/YongkaiZHANG/yongkaizhang.github.io/issues/7#issuecomment-7417060620).
