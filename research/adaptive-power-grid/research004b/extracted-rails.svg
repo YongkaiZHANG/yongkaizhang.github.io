@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+<rect width="640" height="420" fill="#faf7ef" rx="14"/>
+<g font-family="system-ui,sans-serif" fill="#21353d">
+<text x="52" y="46" font-weight="680" font-size="24">Extracted supply and return</text>
+<text x="52" y="73" font-size="15">M2 bypasses connect through four drawn V1 cuts</text>
+<rect x="61" y="104" width="255" height="243" fill="#ede7d9"/>
+<rect x="316" y="104" width="255" height="243" fill="#eee9dc"/>
+<path d="M 316 104 v 243" stroke="#43515f" stroke-dasharray="5 5"/>
+<text x="81" y="124" font-size="15">Source tile</text>
+<text x="454" y="124" font-size="15">IP tile</text>
+<path d="M 66.17 206 L 78.23 206" stroke="#a34027" stroke-width="6"/>
+<path d="M 66.17 321 L 78.23 321" stroke="#a34027" stroke-width="6"/>
+<path d="M 78.23 206 L 550.32 206" stroke="#a34027" stroke-width="6"/>
+<path d="M 78.23 206 L 78.23 163" stroke="#533e5c" stroke-width="5"/>
+<path d="M 78.23 321 L 550.32 321" stroke="#a34027" stroke-width="6"/>
+<path d="M 78.23 321 L 78.23 278" stroke="#533e5c" stroke-width="5"/>
+<path d="M 550.32 206 L 562.39 206" stroke="#a34027" stroke-width="6"/>
+<path d="M 550.32 206 L 550.32 163" stroke="#533e5c" stroke-width="5"/>
+<path d="M 550.32 321 L 562.39 321" stroke="#a34027" stroke-width="6"/>
+<path d="M 550.32 321 L 550.32 278" stroke="#533e5c" stroke-width="5"/>
+<path d="M 78.23 163 L 550.32 163" stroke="#126275" stroke-width="6"/>
+<path d="M 78.23 278 L 550.32 278" stroke="#126275" stroke-width="6"/>
+<circle cx="562.39" cy="206" r="6" fill="#283a43"/>
+<circle cx="562.39" cy="321" r="6" fill="#283a43"/>
+<circle cx="66.17" cy="206" r="6" fill="#283a43"/>
+<circle cx="66.17" cy="321" r="6" fill="#283a43"/>
+<text x="74" y="231" font-size="15">VDD</text>
+<text x="74" y="343" font-size="15">VSS</text>
+<path d="M 69 380 h 21" stroke="#a34027" stroke-width="6"/><text x="98" y="385" font-size="16">M1</text>
+<path d="M 184 380 h 21" stroke="#126275" stroke-width="6"/><text x="213" y="385" font-size="16">M2</text>
+<path d="M 305 380 h 21" stroke="#533e5c" stroke-width="5"/><text x="334" y="385" font-size="16">V1 connection</text>
+<circle cx="488" cy="380" r="6" fill="#283a43"/><text x="503" y="385" font-size="16">Terminal</text>
+</g></svg>

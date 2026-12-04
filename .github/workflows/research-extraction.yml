@@ -1,0 +1,40 @@
+name: Reproduce Research 004B
+
+on:
+  pull_request:
+    paths:
+      - 'research/adaptive-power-grid/research004b/**'
+      - '.github/workflows/research-extraction.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/adaptive-power-grid/research004b/**'
+      - '.github/workflows/research-extraction.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  extracted-grid:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.16'
+      - name: Install pinned research runtimes
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y --no-install-recommends libsuitesparse-dev ngspice
+          python -m pip install -r research/adaptive-power-grid/research003/requirements.txt -r research/adaptive-power-grid/research004/requirements.txt
+      - name: Compare extracted connectivity, sparse solves and published optimizer evidence
+        working-directory: research/adaptive-power-grid
+        run: |
+          python -m unittest research004b.test_model research004b.test_compare
+          python -m research004b.benchmark --output "$RUNNER_TEMP/research004b" --check
+          python -m research004b.figure "$RUNNER_TEMP/research004b/results.json" "$RUNNER_TEMP/research004b/extracted-rails.svg"
+          cmp research004b/extracted-rails.svg "$RUNNER_TEMP/research004b/extracted-rails.svg"

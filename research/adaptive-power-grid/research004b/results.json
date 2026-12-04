@@ -1,0 +1,1327 @@
+{
+  "capacity_fraction": 0.95,
+  "catalogue_designs": 81,
+  "die": {
+    "x0": 0,
+    "x1": 7104,
+    "y0": 0,
+    "y1": 3552
+  },
+  "grid": {
+    "dbu_um": "1/400",
+    "die": {
+      "x0": 0,
+      "x1": 7104,
+      "y0": 0,
+      "y1": 3552
+    },
+    "manufacturing_step": 1,
+    "origin": [
+      0,
+      0
+    ],
+    "pitch_um": "8.88"
+  },
+  "heuristic_probe_budget": 32,
+  "incremental_width_edits": [
+    {
+      "design": [
+        {
+          "m1": 8,
+          "m2": 12
+        },
+        {
+          "m1": 12,
+          "m2": 12
+        }
+      ],
+      "path": "cholmod_fresh",
+      "updates": 0
+    },
+    {
+      "design": [
+        {
+          "m1": 12,
+          "m2": 12
+        },
+        {
+          "m1": 12,
+          "m2": 28
+        }
+      ],
+      "path": "cholmod_update",
+      "updates": 1
+    },
+    {
+      "design": [
+        {
+          "m1": 16,
+          "m2": 12
+        },
+        {
+          "m1": 16,
+          "m2": 28
+        }
+      ],
+      "path": "cholmod_update",
+      "updates": 2
+    },
+    {
+      "design": [
+        {
+          "m1": 12,
+          "m2": 28
+        },
+        {
+          "m1": 16,
+          "m2": 28
+        }
+      ],
+      "path": "cholmod_update",
+      "updates": 3
+    }
+  ],
+  "ip_allocation": {
+    "actual": {
+      "x0": 6876,
+      "x1": 7084,
+      "y0": 724,
+      "y1": 1124
+    },
+    "instance": "load",
+    "keepout": {
+      "x0": 6868,
+      "x1": 7092,
+      "y0": 716,
+      "y1": 1132
+    },
+    "pins": [
+      {
+        "box": {
+          "x0": 6980,
+          "x1": 6988,
+          "y0": 802,
+          "y1": 806
+        },
+        "layer": "M1",
+        "name": "load.VDD",
+        "net": "VDD"
+      },
+      {
+        "box": {
+          "x0": 6980,
+          "x1": 6988,
+          "y0": 1042,
+          "y1": 1046
+        },
+        "layer": "M1",
+        "name": "load.VSS",
+        "net": "VSS"
+      }
+    ],
+    "reserved": {
+      "x0": 3552,
+      "x1": 7104,
+      "y0": 0,
+      "y1": 3552
+    },
+    "tile_range": [
+      1,
+      0,
+      2,
+      1
+    ]
+  },
+  "klayout": "0.30.14",
+  "limit_v": 0.94,
+  "loads_a": {
+    "capacity-infeasible": [
+      "0.0006",
+      "0.0015",
+      "0.008"
+    ],
+    "parallel-recovery": [
+      "0.00055",
+      "0.0010",
+      "0.0015"
+    ],
+    "voltage-infeasible": [
+      "0.0006",
+      "0.0015",
+      "0.0024"
+    ],
+    "width-and-topology": [
+      "0.0004",
+      "0.0006",
+      "0.00078"
+    ]
+  },
+  "model_version": "two-tile-rectangular-extraction-v1",
+  "physical_evidence": {
+    "mandatory-transfer": {
+      "cut_capacity_a": {
+        "VDD": 0.00114,
+        "VSS": 0.00114
+      },
+      "delivered_v": 0.9337942857,
+      "design": [
+        {
+          "m1": 16,
+          "m2": 28
+        },
+        {
+          "m1": 16,
+          "m2": 28
+        }
+      ],
+      "extracted_circuit": {
+        "branches": [
+          {
+            "a": {
+              "layer": "M1",
+              "x": 72,
+              "y": 804
+            },
+            "b": {
+              "layer": "M1",
+              "x": 240,
+              "y": 804
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 0.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 72,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M1",
+              "x": 240,
+              "y": 1044
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 0.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 240,
+              "y": 804
+            },
+            "b": {
+              "layer": "M2",
+              "x": 240,
+              "y": 804
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 240,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M2",
+              "x": 240,
+              "y": 1044
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 804
+            },
+            "b": {
+              "layer": "M1",
+              "x": 6984,
+              "y": 804
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 0.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 804
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 804
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M1",
+              "x": 6984,
+              "y": 1044
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 0.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 1044
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M2",
+              "x": 240,
+              "y": 804
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 804
+            },
+            "capacity_a": 0.014,
+            "layer": "M2",
+            "ohms": 18.78857142857143
+          },
+          {
+            "a": {
+              "layer": "M2",
+              "x": 240,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 1044
+            },
+            "capacity_a": 0.014,
+            "layer": "M2",
+            "ohms": 18.78857142857143
+          }
+        ],
+        "nodes": [
+          {
+            "layer": "M1",
+            "x": 72,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 72,
+            "y": 1044
+          },
+          {
+            "layer": "M1",
+            "x": 240,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 240,
+            "y": 1044
+          },
+          {
+            "layer": "M1",
+            "x": 6816,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 6816,
+            "y": 1044
+          },
+          {
+            "layer": "M1",
+            "x": 6984,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 6984,
+            "y": 1044
+          },
+          {
+            "layer": "M2",
+            "x": 240,
+            "y": 804
+          },
+          {
+            "layer": "M2",
+            "x": 240,
+            "y": 1044
+          },
+          {
+            "layer": "M2",
+            "x": 6816,
+            "y": 804
+          },
+          {
+            "layer": "M2",
+            "x": 6816,
+            "y": 1044
+          }
+        ],
+        "ports": {
+          "load.VDD": {
+            "layer": "M1",
+            "x": 6984,
+            "y": 804
+          },
+          "load.VSS": {
+            "layer": "M1",
+            "x": 6984,
+            "y": 1044
+          },
+          "source.VDD": {
+            "layer": "M1",
+            "x": 72,
+            "y": 804
+          },
+          "source.VSS": {
+            "layer": "M1",
+            "x": 72,
+            "y": 1044
+          }
+        }
+      },
+      "file": "mandatory-transfer.gds",
+      "gds_mapping": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            2
+          ],
+          "layer": "M1",
+          "net": "VSS",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            3
+          ],
+          "layer": "M2",
+          "net": "VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            4
+          ],
+          "layer": "M2",
+          "net": "VSS",
+          "type": "metal"
+        },
+        {
+          "array": [
+            0,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            5
+          ],
+          "layer": "V1",
+          "net": "VDD",
+          "type": "via"
+        },
+        {
+          "array": [
+            1,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            6
+          ],
+          "layer": "V1",
+          "net": "VDD",
+          "type": "via"
+        },
+        {
+          "array": [
+            2,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            7
+          ],
+          "layer": "V1",
+          "net": "VSS",
+          "type": "via"
+        },
+        {
+          "array": [
+            3,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            8
+          ],
+          "layer": "V1",
+          "net": "VSS",
+          "type": "via"
+        }
+      ],
+      "geometry": {
+        "peak_density": {
+          "M1": 0.3333333333333333
+        },
+        "union_area_dbu2": 385152,
+        "violations": []
+      },
+      "load_a": 0.0015,
+      "sha256": "058cfadb5d52e3a0293493992910e8d2510a440e600ff315112cc488974bc5b6",
+      "signed_branch_currents_a": [
+        0.0015,
+        -0.0015,
+        0.0015,
+        -0.0015,
+        0.0015,
+        -0.0015,
+        -0.0015,
+        0.0015,
+        0.0015,
+        -0.0015
+      ],
+      "utilization": 1.3157894737
+    },
+    "recovery": {
+      "cut_capacity_a": {
+        "VDD": 0.0057,
+        "VSS": 0.0076
+      },
+      "delivered_v": 0.9417734989,
+      "design": [
+        {
+          "m1": 12,
+          "m2": 12
+        },
+        {
+          "m1": 16,
+          "m2": 28
+        }
+      ],
+      "extracted_circuit": {
+        "branches": [
+          {
+            "a": {
+              "layer": "M1",
+              "x": 72,
+              "y": 804
+            },
+            "b": {
+              "layer": "M1",
+              "x": 240,
+              "y": 804
+            },
+            "capacity_a": 0.006,
+            "layer": "M1",
+            "ohms": 1.12
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 72,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M1",
+              "x": 240,
+              "y": 1044
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 0.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 240,
+              "y": 804
+            },
+            "b": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 804
+            },
+            "capacity_a": 0.006,
+            "layer": "M1",
+            "ohms": 43.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 240,
+              "y": 804
+            },
+            "b": {
+              "layer": "M2",
+              "x": 240,
+              "y": 804
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 240,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 1044
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 32.88
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 240,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M2",
+              "x": 240,
+              "y": 1044
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 804
+            },
+            "b": {
+              "layer": "M1",
+              "x": 6984,
+              "y": 804
+            },
+            "capacity_a": 0.006,
+            "layer": "M1",
+            "ohms": 1.12
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 804
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 804
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M1",
+              "x": 6984,
+              "y": 1044
+            },
+            "capacity_a": 0.008,
+            "layer": "M1",
+            "ohms": 0.84
+          },
+          {
+            "a": {
+              "layer": "M1",
+              "x": 6816,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 1044
+            },
+            "capacity_a": 0.0012,
+            "layer": "V1",
+            "ohms": 0.8
+          },
+          {
+            "a": {
+              "layer": "M2",
+              "x": 240,
+              "y": 804
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 804
+            },
+            "capacity_a": 0.006,
+            "layer": "M2",
+            "ohms": 43.84
+          },
+          {
+            "a": {
+              "layer": "M2",
+              "x": 240,
+              "y": 1044
+            },
+            "b": {
+              "layer": "M2",
+              "x": 6816,
+              "y": 1044
+            },
+            "capacity_a": 0.014,
+            "layer": "M2",
+            "ohms": 18.78857142857143
+          }
+        ],
+        "nodes": [
+          {
+            "layer": "M1",
+            "x": 72,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 72,
+            "y": 1044
+          },
+          {
+            "layer": "M1",
+            "x": 240,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 240,
+            "y": 1044
+          },
+          {
+            "layer": "M1",
+            "x": 6816,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 6816,
+            "y": 1044
+          },
+          {
+            "layer": "M1",
+            "x": 6984,
+            "y": 804
+          },
+          {
+            "layer": "M1",
+            "x": 6984,
+            "y": 1044
+          },
+          {
+            "layer": "M2",
+            "x": 240,
+            "y": 804
+          },
+          {
+            "layer": "M2",
+            "x": 240,
+            "y": 1044
+          },
+          {
+            "layer": "M2",
+            "x": 6816,
+            "y": 804
+          },
+          {
+            "layer": "M2",
+            "x": 6816,
+            "y": 1044
+          }
+        ],
+        "ports": {
+          "load.VDD": {
+            "layer": "M1",
+            "x": 6984,
+            "y": 804
+          },
+          "load.VSS": {
+            "layer": "M1",
+            "x": 6984,
+            "y": 1044
+          },
+          "source.VDD": {
+            "layer": "M1",
+            "x": 72,
+            "y": 804
+          },
+          "source.VSS": {
+            "layer": "M1",
+            "x": 72,
+            "y": 1044
+          }
+        }
+      },
+      "file": "recovery.gds",
+      "gds_mapping": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            2
+          ],
+          "layer": "M1",
+          "net": "VSS",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            3
+          ],
+          "layer": "M2",
+          "net": "VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            4
+          ],
+          "layer": "M2",
+          "net": "VSS",
+          "type": "metal"
+        },
+        {
+          "array": [
+            0,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            5
+          ],
+          "layer": "V1",
+          "net": "VDD",
+          "type": "via"
+        },
+        {
+          "array": [
+            1,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            6
+          ],
+          "layer": "V1",
+          "net": "VDD",
+          "type": "via"
+        },
+        {
+          "array": [
+            2,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            7
+          ],
+          "layer": "V1",
+          "net": "VSS",
+          "type": "via"
+        },
+        {
+          "array": [
+            3,
+            1,
+            1
+          ],
+          "gds": [
+            3,
+            8
+          ],
+          "layer": "V1",
+          "net": "VSS",
+          "type": "via"
+        }
+      ],
+      "geometry": {
+        "peak_density": {
+          "M1": 0.3333333333333333
+        },
+        "union_area_dbu2": 460176,
+        "violations": []
+      },
+      "load_a": 0.0015,
+      "sha256": "fb383e720b3a328afa54b0330d8c3dd164206c8b13a0a9b1354d74e8ccb10255",
+      "signed_branch_currents_a": [
+        0.0015,
+        -0.0015,
+        0.00076344086,
+        0.00073655914,
+        -0.000574125724,
+        -0.000925874276,
+        0.0015,
+        -0.00073655914,
+        -0.0015,
+        0.000925874276,
+        0.00073655914,
+        -0.000925874276
+      ],
+      "utilization": 0.8121704175
+    }
+  },
+  "pilot": {
+    "capacity-infeasible": {
+      "dcfo_continuation": {
+        "alpha_reached": 0.0,
+        "capacity_upper_a": 0.0076,
+        "solver_probes": 0,
+        "status": "proven-infeasible"
+      },
+      "dcfo_direct": {
+        "alpha_reached": 0.0,
+        "capacity_upper_a": 0.0076,
+        "solver_probes": 0,
+        "status": "proven-infeasible"
+      },
+      "exhaustive_reference": {
+        "feasible_designs": 0,
+        "solver_probes": 81,
+        "status": "proven-infeasible"
+      },
+      "highs_option_milp": {
+        "highs_status": 2,
+        "solver_probes": 0,
+        "status": "proven-infeasible"
+      },
+      "projected_adjoint": {
+        "solver_probes": 19,
+        "status": "search-exhausted"
+      },
+      "uniform": {
+        "solver_probes": 9,
+        "status": "search-exhausted"
+      }
+    },
+    "parallel-recovery": {
+      "dcfo_continuation": {
+        "accepted_alpha": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "alpha_reached": 1.0,
+        "area_um2": 2.8761,
+        "cut_pruned": 0,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 12
+          },
+          {
+            "m1": 16,
+            "m2": 28
+          }
+        ],
+        "peak_utilization": 0.8121704175,
+        "solver_probes": 20,
+        "status": "feasible",
+        "worst_voltage_v": 0.9417734989
+      },
+      "dcfo_direct": {
+        "accepted_alpha": [
+          1.0
+        ],
+        "alpha_reached": 1.0,
+        "area_um2": 2.8761,
+        "cut_pruned": 0,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 12
+          },
+          {
+            "m1": 16,
+            "m2": 28
+          }
+        ],
+        "peak_utilization": 0.8121704175,
+        "solver_probes": 15,
+        "status": "feasible",
+        "worst_voltage_v": 0.9417734989
+      },
+      "exhaustive_reference": {
+        "area_um2": 2.8761,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 12
+          },
+          {
+            "m1": 16,
+            "m2": 28
+          }
+        ],
+        "feasible_designs": 10,
+        "peak_utilization": 0.8121704175,
+        "solver_probes": 81,
+        "status": "feasible",
+        "worst_voltage_v": 0.9417734989
+      },
+      "highs_option_milp": {
+        "area_um2": 2.8761,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 28
+          },
+          {
+            "m1": 16,
+            "m2": 12
+          }
+        ],
+        "dual_bound_um2": 2.8761,
+        "highs_status": 0,
+        "peak_utilization": 0.89810826,
+        "solver_probes": 1,
+        "status": "feasible",
+        "worst_voltage_v": 0.9446306273
+      },
+      "projected_adjoint": {
+        "area_um2": 2.8761,
+        "design": [
+          {
+            "m1": 16,
+            "m2": 28
+          },
+          {
+            "m1": 12,
+            "m2": 12
+          }
+        ],
+        "peak_utilization": 0.8121704175,
+        "solver_probes": 24,
+        "status": "feasible",
+        "worst_voltage_v": 0.9417734989
+      },
+      "uniform": {
+        "area_um2": 3.3642,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 28
+          },
+          {
+            "m1": 12,
+            "m2": 28
+          }
+        ],
+        "peak_utilization": 0.89810826,
+        "solver_probes": 8,
+        "status": "feasible",
+        "worst_voltage_v": 0.9515305907
+      }
+    },
+    "voltage-infeasible": {
+      "dcfo_continuation": {
+        "accepted_alpha": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "alpha_reached": 0.75,
+        "cut_pruned": 0,
+        "solver_probes": 32,
+        "status": "search-exhausted"
+      },
+      "dcfo_direct": {
+        "accepted_alpha": [],
+        "alpha_reached": 0.0,
+        "cut_pruned": 0,
+        "solver_probes": 18,
+        "status": "search-exhausted"
+      },
+      "exhaustive_reference": {
+        "feasible_designs": 0,
+        "solver_probes": 81,
+        "status": "proven-infeasible"
+      },
+      "highs_option_milp": {
+        "highs_status": 2,
+        "solver_probes": 0,
+        "status": "proven-infeasible"
+      },
+      "projected_adjoint": {
+        "solver_probes": 19,
+        "status": "search-exhausted"
+      },
+      "uniform": {
+        "solver_probes": 9,
+        "status": "search-exhausted"
+      }
+    },
+    "width-and-topology": {
+      "dcfo_continuation": {
+        "accepted_alpha": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "alpha_reached": 1.0,
+        "area_um2": 1.3683,
+        "cut_pruned": 0,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 0
+          },
+          {
+            "m1": 8,
+            "m2": 12
+          }
+        ],
+        "peak_utilization": 0.4046194623,
+        "solver_probes": 10,
+        "status": "feasible",
+        "worst_voltage_v": 0.9404768645
+      },
+      "dcfo_direct": {
+        "accepted_alpha": [
+          1.0
+        ],
+        "alpha_reached": 1.0,
+        "area_um2": 1.3683,
+        "cut_pruned": 0,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 0
+          },
+          {
+            "m1": 8,
+            "m2": 12
+          }
+        ],
+        "peak_utilization": 0.4046194623,
+        "solver_probes": 7,
+        "status": "feasible",
+        "worst_voltage_v": 0.9404768645
+      },
+      "exhaustive_reference": {
+        "area_um2": 1.3683,
+        "design": [
+          {
+            "m1": 8,
+            "m2": 12
+          },
+          {
+            "m1": 12,
+            "m2": 0
+          }
+        ],
+        "feasible_designs": 61,
+        "peak_utilization": 0.4046194623,
+        "solver_probes": 81,
+        "status": "feasible",
+        "worst_voltage_v": 0.9404768645
+      },
+      "highs_option_milp": {
+        "area_um2": 1.3683,
+        "design": [
+          {
+            "m1": 12,
+            "m2": 0
+          },
+          {
+            "m1": 8,
+            "m2": 12
+          }
+        ],
+        "dual_bound_um2": 1.3683,
+        "highs_status": 0,
+        "peak_utilization": 0.4046194623,
+        "solver_probes": 1,
+        "status": "feasible",
+        "worst_voltage_v": 0.9404768645
+      },
+      "projected_adjoint": {
+        "area_um2": 1.3944,
+        "design": [
+          {
+            "m1": 16,
+            "m2": 0
+          },
+          {
+            "m1": 16,
+            "m2": 0
+          }
+        ],
+        "peak_utilization": 0.1026315789,
+        "solver_probes": 9,
+        "status": "feasible",
+        "worst_voltage_v": 0.9460864
+      },
+      "uniform": {
+        "area_um2": 1.3944,
+        "design": [
+          {
+            "m1": 16,
+            "m2": 0
+          },
+          {
+            "m1": 16,
+            "m2": 0
+          }
+        ],
+        "peak_utilization": 0.1026315789,
+        "solver_probes": 3,
+        "status": "feasible",
+        "worst_voltage_v": 0.9460864
+      }
+    }
+  },
+  "pins": [
+    {
+      "box": {
+        "x0": 68,
+        "x1": 76,
+        "y0": 802,
+        "y1": 806
+      },
+      "layer": "M1",
+      "name": "source.VDD",
+      "net": "VDD"
+    },
+    {
+      "box": {
+        "x0": 68,
+        "x1": 76,
+        "y0": 1042,
+        "y1": 1046
+      },
+      "layer": "M1",
+      "name": "source.VSS",
+      "net": "VSS"
+    },
+    {
+      "box": {
+        "x0": 6980,
+        "x1": 6988,
+        "y0": 802,
+        "y1": 806
+      },
+      "layer": "M1",
+      "name": "load.VDD",
+      "net": "VDD"
+    },
+    {
+      "box": {
+        "x0": 6980,
+        "x1": 6988,
+        "y0": 1042,
+        "y1": 1046
+      },
+      "layer": "M1",
+      "name": "load.VSS",
+      "net": "VSS"
+    }
+  ],
+  "profile": "explicit-caps-v1",
+  "profile_sha256": "b9d797561d01406f7bbe095883885419c5a0e592937f25a2c81c92381b2aaccf",
+  "schema_version": 1,
+  "scipy": "1.16.3",
+  "via_electrical_assumptions": {
+    "amp_per_cut": 0.0012,
+    "ohms_per_cut": 0.8,
+    "source": "synthetic fixture only"
+  }
+}
