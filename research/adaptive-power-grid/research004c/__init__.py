@@ -1,1 +1,4 @@
-"""Research 004C multi-IP physical-electrical milestone."""
+"""Callable PDN synthesis for placed chip-level IPs."""
+from .integration import synthesize
+
+__all__ = ["synthesize"]

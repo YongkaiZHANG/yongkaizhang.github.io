@@ -1,7 +1,7 @@
 """Input-driven upper-metal PDN synthesis for placed IPs."""
 
 from dataclasses import dataclass
-from itertools import product, permutations
+from itertools import product
 from math import isfinite
 from time import perf_counter
 
@@ -117,13 +117,23 @@ class Model:
     grid: int
     guard: float
     area: int
+    per_layer_area: dict
     max_cuts: int
     attempts: int
     node_limit: int
     provenance: str
 
 
+def allowed_keys(record, keys, label):
+    unknown=set(record)-set(keys.split())
+    if unknown:
+        raise ValueError(f"{label}: unsupported fields {', '.join(sorted(unknown))}")
+
+
 def parse(problem, constraints):
+    allowed_keys(problem,"version die domains ips ports transfers scenarios blockages","problem")
+    allowed_keys(constraints,"version provenance dbu_um manufacturing_grid layers vias capacity_derating max_metal_area "
+                 "max_via_cuts attempts max_nodes per_layer_area","constraints")
     if problem["version"]!=1 or constraints["version"]!=1:
         raise ValueError("Use version 1 input")
     provenance=constraints["provenance"]
@@ -134,6 +144,7 @@ def parse(problem, constraints):
     die=rectangle(problem["die"],grid)
     layers={}
     for name,row in constraints["layers"].items():
+        allowed_keys(row,"direction gds pitch phase widths spacing sheet_ohms amp_per_um",name)
         pitch=integer(row["pitch"],"pitch",grid)
         phase=integer(row["phase"],"phase")
         spacing=integer(row["spacing"],"spacing",grid)
@@ -148,6 +159,7 @@ def parse(problem, constraints):
     vias={}
     stack=tuple(layers)
     for name,row in constraints["vias"].items():
+        allowed_keys(row,"layers gds size spacing enclosure cut_ohms cut_capacity_a arrays",name)
         lower,upper=row["layers"]
         if lower not in layers or upper not in layers or stack.index(upper)!=stack.index(lower)+1:
             raise ValueError(f"{name}: via must connect adjacent layers in declared stack order")
@@ -168,6 +180,8 @@ def parse(problem, constraints):
     if not layers or len(set(ids))!=len(ids) or any(i>=60000 for i in ids):
         raise ValueError("Each metal or via requires a unique GDS layer below 60000")
     domains=problem["domains"]
+    for name,domain in domains.items():
+        allowed_keys(domain,"supply return",name)
     if not domains or any(d["supply"]==d["return"] for d in domains.values()):
         raise ValueError("Declare separate explicit supply/return nets per domain")
     nets=tuple(dict.fromkeys(net for d in domains.values() for net in (d["supply"],d["return"])))
@@ -176,6 +190,7 @@ def parse(problem, constraints):
 
     ips={}
     for name,row in problem["ips"].items():
+        allowed_keys(row,"box domain",name)
         bounds=rectangle(row["box"],grid)
         if not die.contains(bounds) or row["domain"] not in domains:
             raise ValueError("IP extends beyond die or has an invalid domain")
@@ -184,6 +199,7 @@ def parse(problem, constraints):
         ips[name]={"box":bounds,"domain":row["domain"]}
     ports={}
     for name,row in problem["ports"].items():
+        allowed_keys(row,"box layer net source_v ip",name)
         bounds=rectangle(row["box"],grid)
         layer = layers[row["layer"]]
         net=row["net"]
@@ -210,6 +226,7 @@ def parse(problem, constraints):
         ports[name]=port
     transfers={}
     for name,row in problem["transfers"].items():
+        allowed_keys(row,"supply return minimum_v",name)
         a,b=(ports[row[k]] for k in ("supply","return"))
         if a.voltage is not None or b.voltage is not None or a.net==b.net:
             raise ValueError("Each transfer uses load pins on distinct supply and return rails")
@@ -232,6 +249,7 @@ def parse(problem, constraints):
             number(amps,"load current")
     blocked=[]
     for row in problem["blockages"]:
+        allowed_keys(row,"layer box","blockage")
         bounds=rectangle(row["box"],grid)
         if row["layer"] not in layers or not die.contains(bounds):
             raise ValueError("Invalid blockage layer or bounds")
@@ -239,8 +257,12 @@ def parse(problem, constraints):
     guard=number(constraints["capacity_derating"],"capacity_derating")
     if guard>=1:
         raise ValueError("Capacity derating must be below 1")
+    layer_budgets = {name:integer(limit,"layer metal budget",1)
+                     for name,limit in constraints.get("per_layer_area",{}).items()}
+    if not set(layer_budgets)<=set(layers):
+        raise ValueError("Metal resource limit uses an undeclared layer")
     return Model(die,ips,nets,layers,vias,ports,transfers,scenarios,tuple(blocked),units,grid,guard,
-                 integer(constraints["max_metal_area"],"metal budget",1),
+                 integer(constraints["max_metal_area"],"metal budget",1),layer_budgets,
                  integer(constraints["max_via_cuts"],"via budget"),
                  integer(constraints["attempts"],"attempts",1),
                  integer(constraints.get("max_nodes",15000),"max_nodes",1),provenance)
@@ -379,22 +401,31 @@ def synthesize(problem, constraints):
     max_width=max(len(l.widths) for l in model.layers.values())
     max_array=max((len(v.arrays) for v in model.vias.values()),default=1)
     orders=tuple(dict.fromkeys((model.nets,tuple(reversed(model.nets)))))
+    seen=set()
+    verification=0.0
     for attempt,(w,a,order) in enumerate(product(range(max_width),range(max_array),orders)):
         if attempt>=model.attempts:
             break
         try:
             wires,cuts=route(model,lattice,w,a,order)
+            identity=(frozenset(wires),frozenset(cuts))
+            if identity in seen:
+                continue
+            seen.add(identity)
             solves+=1
             record=evaluate(model,wires,cuts)
             history.append({"width_choice":w,"array_choice":a,"order":order,
                             "margin_v":record["minimum_margin_v"],"utilization":record["maximum_utilization"]})
             if record["feasible"]:
                 verify_start=perf_counter()
-                evidence=gds_check(model,wires,cuts,record)
+                try:
+                    evidence=gds_check(model,wires,cuts,record)
+                finally:
+                    verification+=perf_counter()-verify_start
                 return {"status":"feasible","layout":evidence,"electrical":record,"diagnostics":history,
-                        "solves":solves,"setup_s":setup,"verification_s":perf_counter()-verify_start,
+                        "solves":solves,"setup_s":setup,"verification_s":verification,
                         "total_s":perf_counter()-start}
         except (ValueError,ArithmeticError) as error:
             history.append({"width_choice":w,"array_choice":a,"order":order,"rejected":str(error)})
     return {"status":"search-exhausted","diagnostics":history,"solves":solves,
-            "setup_s":setup,"total_s":perf_counter()-start}
+            "setup_s":setup,"verification_s":verification,"total_s":perf_counter()-start}

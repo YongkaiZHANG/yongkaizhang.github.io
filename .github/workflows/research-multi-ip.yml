@@ -34,5 +34,5 @@ jobs:
       - name: Reproduce physical layouts, optimizer results and independent checks
         working-directory: research/adaptive-power-grid
         run: |
-          python -m unittest research004c.test_model
-          python -m research004c.benchmark --out "$RUNNER_TEMP/research004c" --check
+          python -m unittest research004c.test_integration
+          python -m research004c.benchmark_integration --out "$RUNNER_TEMP/research004c" --check

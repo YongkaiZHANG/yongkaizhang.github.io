@@ -80,7 +80,8 @@ def rules(model,wires,cuts):
             if any(name==via.name and close(piece,other,via.spacing) for name,other in real_cuts):
                 raise ValueError("Via cut spacing violation")
             real_cuts.append((via.name,piece))
-    if sum(area.values())>model.area or len(real_cuts)>model.max_cuts:
+    if (sum(area.values())>model.area or len(real_cuts)>model.max_cuts
+            or any(area[name]>limit for name,limit in model.per_layer_area.items())):
         raise ValueError("Metal area or cut budget exceeded")
     return {"metal_area_dbu2":sum(area.values()),"area_by_layer_dbu2":dict(area),"via_cuts":len(real_cuts)}
 

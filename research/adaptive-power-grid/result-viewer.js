@@ -1,4 +1,4 @@
-const layers = { M1: '#a74327', M2: '#14657b', V1: '#6f437b' };
+const palette = ['#a74327','#14657b','#6f437b','#746017','#22694f'];
 const inks = { cool: '#145a79', warm: '#a13a25', dark: '#243c42', seam: '#616c64' };
 const NS = 'http://www.w3.org/2000/svg';
 const fmt = (n, digits = 3) => n == null ? '—' : Number(n).toFixed(digits);
@@ -78,7 +78,7 @@ function voltageColor(voltage, nominal, scale) {
 }
 
 function plan(layout, observation, settings, box, name) {
-  const { zoom, focus, vertical, mode, visible } = settings;
+  const { zoom, focus, vertical, mode, visible, layerColors } = settings;
   const [x0, y0, x1, y1] = box;
   const w = Math.max(1, x1 - x0);
   const h = Math.max(w / 2.2, y1 - y0);
@@ -88,7 +88,7 @@ function plan(layout, observation, settings, box, name) {
   const top = -(y0 + y1 + height) / 2 - h * (vertical - .5) * (1 - 1 / zoom);
   const image = svg('svg', { viewBox: [left, top, width, height].join(' '), role: 'img',
     'aria-label': `${name} GDS layout, ${mode} view` });
-  const point = node => [node.x, -node.y + (mode !== 'layout' && node.layer === 'M2' ? -w * .022 : 0)];
+  const point = node => [node.x, -node.y + (mode !== 'layout' && layerColors.get(node.layer)?.index > 0 ? -w * .018 * layerColors.get(node.layer).index : 0)];
   for (const x of layout.seams) {
     image.append(svg('line', { x1: x, x2: x, y1: top, y2: top + height, stroke: inks.seam,
       'stroke-dasharray': `${width*.007} ${width*.009}`, 'stroke-width': width*.0011 }));
@@ -112,7 +112,7 @@ function plan(layout, observation, settings, box, name) {
   for (const rect of layout.rectangles) {
     if (!visible.has(rect.layer)) continue;
     const [x, y, xEnd, yEnd] = rect.box;
-    const fill = rect.role === 'obstacle' ? '#665f52' : rect.role === 'terminal' ? inks.dark : layers[rect.layer];
+    const fill = rect.role === 'obstacle' ? '#665f52' : rect.role === 'terminal' ? inks.dark : layerColors.get(rect.layer)?.color;
     image.append(title(svg('rect', { x, y: -yEnd, width: xEnd-x, height: yEnd-y, fill,
       opacity: mode === 'layout' ? .86 : .3 }),
     `${rect.layer} ${rect.net} · ${rect.box.join(', ')} DBU`));
@@ -201,43 +201,6 @@ function pane(row, layouts, scenario, settings, box) {
   return figure;
 }
 
-function tradeoff(host, rows, dbuNm) {
-  host.replaceChildren();
-  const colors=['#145a79','#a13a25'];
-  const points=rows.flatMap((row,method)=>(row.history ?? []).filter(x=>x.area_dbu2!=null)
-    .map(x=>({...x,method,label:row.label,area:x.area_dbu2*(dbuNm/1000)**2,margin:x.minimum_margin_v*1000})));
-  if (!points.length) return;
-  host.append(el('h3','Metal area versus voltage margin'));
-  const minA=Math.min(...points.map(p=>p.area)), maxA=Math.max(...points.map(p=>p.area));
-  const minV=Math.min(0,...points.map(p=>p.margin)), maxV=Math.max(0,...points.map(p=>p.margin));
-  const x=v=>66+465*(v-minA)/Math.max(.001,maxA-minA);
-  const y=v=>195-146*(v-minV)/Math.max(.001,maxV-minV);
-  const plot=svg('svg',{viewBox:'0 0 570 247',role:'img','aria-label':'Measured candidate metal area versus worst IP margin'});
-  plot.append(svg('path',{d:'M66 49 V195 H531',stroke:inks.dark,fill:'none'}));
-  plot.append(svg('line',{x1:66,x2:531,y1:y(0),y2:y(0),stroke:'#7d542d','stroke-dasharray':'5 5'}));
-  for (const tick of [...new Set([minV,0,maxV])]) {
-    plot.append(svg('text',{x:60,y:y(tick)+4,'text-anchor':'end',fill:inks.dark,'font-size':13},fmt(tick,1)));
-  }
-  for (const tick of [...new Set([minA,maxA])]) {
-    plot.append(svg('text',{x:x(tick),y:214,'text-anchor':'middle',fill:inks.dark,'font-size':13},fmt(tick,2)));
-  }
-  plot.append(svg('text',{x:66,y:26,fill:inks.dark,'font-size':15},'Worst IP margin (mV)'),
-    svg('text',{x:295,y:241,'text-anchor':'middle',fill:inks.dark,'font-size':15},'Metal area (µm²)'));
-  points.forEach(p=>plot.append(title(svg('circle',{cx:x(p.area),cy:y(p.margin),r:p.accepted?5:3,
-    fill:p.feasible?colors[p.method]:'#f7f5ec',stroke:colors[p.method],'stroke-width':1.6}),
-    `${p.label}: ${p.edit} · ${fmt(p.area,3)} µm² · ${fmt(p.margin,2)} mV`)));
-  const figure=el('figure');
-  figure.className='result-plot';
-  figure.append(plot,el('figcaption',`Blue: ${rows[0].label}. Rust: ${rows[1].label}. Filled markers passed every electrical limit.`));
-  host.append(figure);
-  const details=el('details');
-  details.append(el('summary','Inspect measured candidate history'),
-    table('Generated candidate history',['Method and edit','Area (µm²)','Worst margin (mV)','Decision'],
-      rows.flatMap(row=>row.history.map(p=>[`${row.label} · ${p.edit}`,fmt(p.area_dbu2==null?null:p.area_dbu2*(dbuNm/1000)**2,4),
-      fmt(p.minimum_margin_v==null?null:p.minimum_margin_v*1000),p.rejection ?? (p.accepted?'Accepted':'Retained incumbent')]))));
-  host.append(details);
-}
-
 async function setup(host) {
   const data = await fetch(host.querySelector('[data-evidence]').href, {cache:'no-cache'}).then(response => {
     if (!response.ok) throw new Error('Evidence fetch failed');
@@ -253,17 +216,16 @@ async function setup(host) {
   const get = key => host.querySelector(`[data-${key}]`);
   const fixture = get('fixture'), scenario = get('scenario'), first = get('first'), second = get('second');
   const indicators = {
-    layout: [['M1',layers.M1],['M2',layers.M2],['V1 cut',layers.V1],['Tile seam',inks.seam],
-      ['CORE IP','#9b4f37'],['I/O IP','#276878']],
     voltage: [['Supply voltage drop',inks.warm],['Return voltage rise',inks.cool]],
     current: [['Positive along listed branch',inks.warm],['Negative along listed branch',inks.cool]],
     utilization: [['Below 80%','#21654c'],['80–100%','#9a5615'],['Above 100%','#a52226']],
   };
+  let layerColors = new Map();
   function render(viewOnly = false) {
     const current = data.cases.find(c=>c.id===fixture.value);
     const rows = [first,second].map(select=>current.methods.find(row=>row.id===select.value));
     const visible = new Set([...host.querySelectorAll('[data-layer]:checked')].map(box=>box.value));
-    const settings = { mode:get('mode').value, visible, zoom:Number(get('zoom').value),
+    const settings = { mode:get('mode').value, visible, layerColors, zoom:Number(get('zoom').value),
       focus:Number(get('pan').value)/100, vertical:Number(get('vertical').value)/100 };
     const plotted = rows.filter(row=>row.layout).map(row=>({
       observation:row.observations[scenario.value], nodes:data.layouts[row.layout].nodes,
@@ -273,17 +235,18 @@ async function setup(host) {
       observation.voltage.map((v,i)=>Math.abs(v-nodes[i].nominal_v))));
     get('case-note').textContent = (current.split ? `${words(current.split)} fixture. ` : '') + current.explanation;
     const legend = get('legend');
-    legend.replaceChildren(...indicators[settings.mode].map(([label,color]) => {
+    const entries = settings.mode==='layout' ? [...layerColors].map(([label,{color}])=>[label,color]) : indicators[settings.mode];
+    legend.replaceChildren(...entries.map(([label,color]) => {
       const swatch=el('i'), item=el('span',label);
       swatch.style.backgroundColor=color;
       item.prepend(swatch);
       return item;
     }));
     get('display-note').textContent = settings.mode === 'layout'
-      ? 'Rectangles are shown at GDS scale. Dashed lines mark tile seams.'
+      ? 'Rectangles are shown at GDS scale. Outlines mark placed IPs and the die.'
       : `${settings.mode === 'voltage' ? `Darkest markers represent ${fmt(1000*settings.maxVoltageDeviation,2)} mV deviation from each node’s nominal rail.`
         : settings.mode === 'current' ? `Stroke width encodes current magnitude up to ${fmt(settings.maxCurrent,3)} mA.`
-        : 'Percentages use the selected layout’s branch capacities.'} Both panels share the scale. M2 electrical markers are offset for legibility.`;
+        : 'Percentages use the selected layout’s branch capacities.'} Both panels share the scale. Electrical markers on different layers are offset for legibility.`;
     const box = fullBox(rows.filter(row=>row.layout).map(row=>data.layouts[row.layout]));
     if (viewOnly) {
       rows.forEach((row,index) => {
@@ -295,27 +258,21 @@ async function setup(host) {
     }
     get('plans').replaceChildren(...rows.map(row=>pane(row,data.layouts,scenario.value,settings,box)));
     const columns = ['Method','Status','Metal area (µm²)','Worst margin (mV)','Runtime (ms)','Electrical probes'];
-    if (timings) columns.push('Preprocess (ms)','Verification (ms)','Via cuts','Peak utilization','Peak Python (KiB)','Generated');
+    if (timings) columns.push('Preprocess (ms)','Verification (ms)','Via cuts','Peak utilization');
     const measurements=timings?.methods[current.id];
     get('metrics').replaceChildren(table('Full-workload benchmark comparison',columns,current.methods.map(row=>[
       row.label,labels[row.status],fmt(row.area,4),fmt(row.margin_mv,3),fmt(measurements ? measurements[row.id].total_s*1000 : row.runtime_ms,3),row.probes ?? '—',
       ...(measurements ? [fmt(measurements[row.id].preprocessing_s*1000),fmt(measurements[row.id].verification_s*1000),
-        row.vias ?? '—',row.peak_utilization==null?'—':`${fmt(row.peak_utilization*100,1)}%`,
-        fmt(measurements[row.id].traced_peak_bytes/1024,1),row.generated] : []),
+        row.vias ?? '—',row.peak_utilization==null?'—':`${fmt(row.peak_utilization*100,1)}%`] : []),
     ])));
     get('time-note').textContent = (current.shared_runtime_ms == null ? '' :
       `Shared run median: ${fmt(current.shared_runtime_ms,2)} ms. `) + data.time_note;
-    if (get('tradeoff')) {
-      tradeoff(get('tradeoff'),rows,data.dbu_nm);
-      const eco=Object.entries(measurements).filter(([,measure])=>measure.eco);
-      if (eco.length) {
-        get('tradeoff').append(table('Measured load-only ECO',['Method','Edit','Warm (ms)','Cold (ms)','Worst margin (mV)'],
-          eco.map(([id,m])=>{
-            const row=current.methods.find(c=>c.id===id);
-            return [row.label,row.eco.edit,fmt(m.eco.warm_s*1000),fmt(m.eco.cold_s*1000),fmt(row.eco.margin_mv)];
-          })));
-      }
-    }
+    const details=el('details');
+    details.append(el('summary','Inspect generation diagnostics'),
+      table('Candidate diagnostics',['Method','Width index','Array index','Outcome'],
+        rows.flatMap(row=>row.diagnostics.map(d=>[row.label,d.width_choice ?? '—',d.array_choice ?? '—',
+          typeof d==='string' ? d : d.rejected ?? `Margin ${fmt(1000*d.margin_v)} mV · ${fmt(100*d.utilization,2)}% utilization`]))));
+    get('diagnostics').replaceChildren(details);
     get('status').textContent = `${words(current.id)} · ${scenario.options[scenario.selectedIndex].textContent}`;
   }
   function changeCase() {
@@ -323,12 +280,22 @@ async function setup(host) {
     const methods = current.methods.map(row=>[row.id,row.label]);
     setOptions(scenario,Object.entries(current.scenarios).map(([id,value])=>[id,`${words(id)} · ${value}`]),
       Object.keys(current.scenarios).find(id=>id.toLowerCase()==='peak'));
-    setOptions(first,methods,'uniform');
-    setOptions(second,methods,'adjoint');
+    const names = [...new Set(current.methods.filter(row=>row.layout)
+      .flatMap(row=>data.layouts[row.layout].rectangles.map(rect=>rect.layer)))];
+    layerColors = new Map(names.map((name,index)=>[name,{index,color:palette[index%palette.length]}]));
+    get('layer-controls').replaceChildren(...names.map(name=>{
+      const label=el('label'); const check=el('input');
+      check.type='checkbox'; check.value=name; check.checked=true; check.dataset.layer='';
+      check.addEventListener('change',()=>render(true));
+      label.append(check,document.createTextNode(' '+name));
+      return label;
+    }));
+    setOptions(first,methods,'adapted');
+    setOptions(second,methods,'uniform');
     render();
   }
   get('scope').textContent = data.note;
-  setOptions(fixture,data.cases.map(item=>[item.id,words(item.id)]),'shared-trunks');
+  setOptions(fixture,data.cases.map(item=>[item.id,words(item.id)]),data.default_case);
   fixture.addEventListener('change',changeCase);
   for (const control of host.querySelectorAll('select:not([data-fixture]), input')) {
     control.addEventListener(control.type==='range'?'input':'change',()=>{

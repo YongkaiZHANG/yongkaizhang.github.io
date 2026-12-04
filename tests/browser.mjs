@@ -194,55 +194,45 @@ try {
   const viewer = page.locator('[data-result-viewer]');
   const draw = viewer.locator('[data-plans] svg');
   const fixture = viewer.getByLabel('Benchmark fixture');
-  await viewer.locator('[data-tradeoff] svg').waitFor();
-  assert.equal(await draw.count(), 2);
-  assert.match(await viewer.locator('[data-metrics] table').innerText(), /5\.0363/);
-  assert.ok(await draw.first().locator('title').filter({hasText:'filter · core'}).count());
+  await draw.first().waitFor();
+  assert.equal(await draw.count(), 1);
+  assert.match(await viewer.locator('[data-metrics] table').innerText(), /563\.5200/);
+  assert.ok(await draw.first().locator('title').filter({hasText:'io_phy · io'}).count());
   await viewer.getByLabel('View', {exact:true}).selectOption('voltage');
   const ioSource = draw.first().locator('circle').filter({
-    hasText:/io\.VDD\.source0 · 0\.800000 V · 0\.800 V nominal · 0\.000 mV deviation/
-  });
-  const coreSource = draw.first().locator('circle').filter({
-    hasText:/core\.VDD\.source0 · 1\.000000 V · 1\.000 V nominal · 0\.000 mV deviation/
+    hasText:/io_feed · 0\.800000 V · 0\.800 V nominal · 0\.000 mV deviation/
   });
   assert.equal(await ioSource.count(), 1);
-  assert.equal(await ioSource.getAttribute('fill'), await coreSource.getAttribute('fill'));
-  const scaleNote = await viewer.locator('[data-display-note]').innerText();
-  assert.ok(Number(scaleNote.match(/represent ([\d.]+) mV/)[1]) < 200);
   await viewer.getByLabel('View', {exact:true}).selectOption('current');
   assert.ok(await draw.first().locator('path').count());
-  await viewer.getByLabel('Load scenario').selectOption('near-hot');
-  assert.match(await viewer.locator('[role="status"]').innerText(), /sensor 0\.7/);
+  await viewer.getByLabel('Load scenario').selectOption('stream');
+  assert.match(await viewer.locator('[role="status"]').innerText(), /stream/i);
   const originalBox = await draw.first().getAttribute('viewBox');
   await viewer.getByLabel('Zoom', {exact:true}).fill('2');
   assert.notEqual(await draw.first().getAttribute('viewBox'), originalBox);
   await viewer.getByLabel('Zoom', {exact:true}).fill('1');
   await viewer.getByLabel('View', {exact:true}).selectOption('layout');
-  assert.ok(await draw.first().locator('title').filter({hasText:/^M2 /}).count());
-  await viewer.getByLabel('M2', {exact:true}).uncheck();
-  assert.equal(await draw.first().locator('title').filter({hasText:/^M2 /}).count(), 0);
-  await viewer.getByLabel('M2', {exact:true}).check();
-  await viewer.getByLabel('First algorithm').selectOption('current');
-  assert.match(await viewer.locator('.result-plan').first().innerText(), /Current-driven/);
-  await viewer.getByLabel('First algorithm').selectOption('uniform');
+  assert.ok(await draw.first().locator('title').filter({hasText:/^M10 /}).count());
+  await viewer.getByLabel('M10', {exact:true}).uncheck();
+  assert.equal(await draw.first().locator('title').filter({hasText:/^M10 /}).count(), 0);
+  await viewer.getByLabel('M10', {exact:true}).check();
   await viewer.getByLabel('View', {exact:true}).selectOption('utilization');
-  assert.ok(await draw.first().locator('title').filter({hasText:/^V1 ·/}).count() > 0);
+  assert.ok(await draw.first().locator('title').filter({hasText:/^V9 ·/}).count() > 0);
   await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
   assert.ok(await viewer.getByRole('table', {name:'Oriented branch values'}).first().isVisible());
   await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
-  await fixture.selectOption('offset-macros');
-  assert.match(await viewer.locator('[data-case-note]').innerText(), /Held Out/);
-  assert.match(await viewer.locator('.result-plan').first().innerText(), /Search exhausted/);
+  await fixture.selectOption('area-limited');
+  assert.equal(await draw.count(), 0);
+  assert.match(await viewer.locator('[data-case-note]').innerText(), /minimum mandatory/);
+  await fixture.selectOption('asymmetric-feed');
+  await draw.first().waitFor();
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),
-      `004C viewer overflows at ${width}px`);
+      `PDN viewer overflows at ${width}px`);
   }
-  await fixture.selectOption('via-limited');
-  assert.equal(await draw.count(), 0);
-  assert.match(await viewer.locator('[data-case-note]').innerText(), /1\.14 mA/);
   if (artifactDirectory) {
-    await fixture.selectOption('shared-trunks');
+    await fixture.selectOption('dual-domain');
     await page.setViewportSize({width:1440,height:1000});
     await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-desktop.png')});
     await page.setViewportSize({width:390,height:900});
