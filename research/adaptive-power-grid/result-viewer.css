@@ -1,0 +1,30 @@
+.result-viewer { margin-block: 2rem; }
+.result-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+.result-controls label { display: grid; gap: .3rem; min-width: 0; font-size: .9rem; font-weight: 650; }
+.result-controls div label { margin-bottom: .3rem; }
+.result-controls select, .result-controls input[type="range"] { width: 100%; min-width: 0; }
+.result-controls select { color: var(--text); background: var(--surface-strong, var(--panel, Canvas)); border: 1px solid var(--line); border-radius: .55rem; padding: .5rem; min-height: 2.6rem; }
+.result-layers { border: 0; padding: 0; margin: .9rem 0; }
+.result-layers legend { font-weight: 700; }
+.result-layers label { display: inline-flex; gap: .35rem; margin-inline-end: 1rem; min-height: 2rem; align-items: center; }
+.result-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.result-plan { min-width: 0; margin: 0; border-top: 1px solid var(--line); padding-top: .55rem; }
+.result-plan figcaption { font-weight: 700; margin-bottom: .45rem; }
+.result-plan svg, .result-plot svg { width: 100%; height: auto; display: block; background: #f7f5ec; border: 1px solid #d5c8b7; border-radius: .5rem; }
+.result-plan svg { aspect-ratio: 2 / 1; }
+.result-plan details { margin-top: .65rem; }
+.result-plan details summary { cursor: pointer; }
+.result-plot { max-width: 660px; margin: .9rem 0; }
+.result-svg-legend { display: flex; flex-wrap: wrap; column-gap: .85rem; row-gap: .2rem; font-size: .87rem; }
+.result-svg-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.result-svg-legend i { width: .75rem; height: .75rem; border-radius: .15rem; display: inline-block; }
+.result-data-table { margin-bottom: 1rem; }
+.result-viewer .results-table-region { padding-bottom: .15rem; }
+.result-viewer .results-table { min-width: 27rem; }
+.result-viewer .result-plan .results-table { min-width: 22rem; }
+.result-source { font-size: .88rem; overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .result-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-controls div:has([data-mode]) { grid-column: span 2; }
+}
+@media (max-width: 700px) { .result-plans { grid-template-columns: minmax(0, 1fr); } }

@@ -9,7 +9,7 @@ import klayout.db as kdb
 import numpy as np
 
 from research003.solver import Backend, Graph, System
-from research004.klayout_check import read_rectangles
+from research004.klayout_check import inspect, read_rectangles
 
 from .fixture import CAPACITY_SCALE, LIMIT_V, PINS, PROFILE, VIA_AMP, VIA_OHMS
 
@@ -73,6 +73,16 @@ def topology_reference(regions, ports):
 
 
 def extract(path, manifest, pins=PINS):
+    pins = tuple(pins)
+    required = {pin.name: pin.net for pin in PINS}
+    if len(pins) != len(required) or {pin.name: pin.net for pin in pins} != required:
+        raise ValueError("Expected one correctly named terminal for each source and load rail")
+    if any(pin.layer not in PROFILE.data["layers"] or
+           any(v % PROFILE.grid for v in vars(pin.box).values()) for pin in pins):
+        raise ValueError("Terminal layer or manufacturing grid is invalid")
+    violations = inspect(path, manifest, PROFILE)["violations"]
+    if violations:
+        raise ValueError(f"GDS fails declared geometry checks: {violations}")
     _, groups = read_rectangles(path, manifest, PROFILE)
     regions = {layer: kdb.Region() for layer in (*PROFILE.data["layers"], *PROFILE.data["vias"])}
     for entry, boxes in groups:
@@ -118,7 +128,28 @@ def extract(path, manifest, pins=PINS):
                 branches.append(Branch(a, b, rsheet * (b.x - a.x) / box.height(), capacity, layer))
     circuit = Circuit(tuple(sorted(set(ports.values()) | {n for b in branches for n in (b.a, b.b)})),
                       tuple(sorted(branches, key=lambda b: (b.a, b.b))), ports)
-    validate_connectivity(circuit, topology_reference(regions, ports))
+    probes = {f"node {i}": node for i, node in enumerate(circuit.nodes)}
+    reference = topology_reference(regions, {**ports, **probes})
+    components = validate_connectivity(circuit, reference)
+    physical_rails = {components[ports[pin.name]]: pin.net for pin in pins}
+    for (a, pa), (b, pb) in combinations(probes.items(), 2):
+        if (components[pa] == components[pb]) != (reference[a] == reference[b]):
+            raise ValueError("Internal extracted continuity disagrees with KLayout")
+    for entry, boxes in groups:
+        if entry["type"] not in ("metal", "via"):
+            continue
+        layer = entry["layer"] if entry["type"] == "metal" else PROFILE.data["vias"][entry["layer"]]["layers"][0]
+        for box in boxes:
+            if entry["type"] == "metal":
+                stripe_index = next(i for i, stripe in enumerate(strips[layer])
+                                    if stripe.left <= box.left and stripe.right >= box.right
+                                    and stripe.bottom <= box.bottom and stripe.top >= box.top)
+                node = min(contacts[layer, stripe_index])
+            else:
+                point = center_rect(box)
+                node = Node(layer, point.x, point.y)
+            if physical_rails[components[node]] != entry["net"]:
+                raise ValueError("Declared metal or via net disagrees with physical terminal connectivity")
     return circuit
 
 
@@ -146,15 +177,18 @@ def validate_connectivity(circuit, reference):
     grounded = {components[node] for name, node in circuit.ports.items() if name.startswith("source.")}
     if not set(components.values()) <= grounded:
         raise ValueError("Floating extracted resistor component")
+    return components
 
 
 def build_system(circuit, loads):
     """Stamp source boundary and signed workload columns on the extracted node graph."""
     ids = {node: i for i, node in enumerate(circuit.nodes)}
-    loads = tuple(loads)
+    loads = np.asarray(tuple(loads), dtype=float)
+    if loads.ndim != 1 or not loads.size or not np.isfinite(loads).all() or np.any(loads < 0):
+        raise ValueError("Expected a nonempty vector of finite, nonnegative load currents")
     injections = np.zeros((len(ids), len(loads)))
-    injections[ids[circuit.ports["load.VDD"]]] = -np.asarray(loads, dtype=float)
-    injections[ids[circuit.ports["load.VSS"]]] = np.asarray(loads, dtype=float)
+    injections[ids[circuit.ports["load.VDD"]]] = -loads
+    injections[ids[circuit.ports["load.VSS"]]] = loads
     source = ((ids[circuit.ports["source.VDD"]], (1.,) * len(loads)),
               (ids[circuit.ports["source.VSS"]], (0.,) * len(loads)))
     graph = Graph(tuple((ids[b.a], ids[b.b]) for b in circuit.branches), tuple(injections), source)
@@ -191,4 +225,9 @@ def cut_capacity(circuit, rail):
 
 
 def pass_limits(voltage, ratio):
-    return min(voltage) >= float(LIMIT_V) - 1e-10 and max(ratio) <= 1 + 1e-10
+    voltage = np.asarray(voltage, dtype=float)
+    ratio = np.asarray(ratio, dtype=float)
+    if (voltage.ndim != 1 or not voltage.size or voltage.shape != ratio.shape
+            or not np.isfinite(voltage).all() or not np.isfinite(ratio).all() or np.any(ratio < 0)):
+        raise ValueError("Voltage and utilization must cover the same nonempty, finite set of scenarios")
+    return bool(np.all(voltage >= float(LIMIT_V)) and np.all(ratio <= 1))

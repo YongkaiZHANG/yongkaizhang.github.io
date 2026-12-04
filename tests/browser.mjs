@@ -302,6 +302,61 @@ try {
   assert.equal(extracted.catalogue_designs, 81);
   assert.equal(extracted.pilot['parallel-recovery'].highs_option_milp.area_um2, 2.8761);
 
+  const viewer = page.locator('[data-result-viewer]');
+  const draw = viewer.locator('[data-plans] svg');
+  await draw.first().waitFor();
+  assert.equal(await draw.count(), 2);
+  assert.match(await viewer.locator('[data-metrics] table').innerText(), /2\.8761/);
+  const fixture = viewer.getByLabel('Benchmark fixture');
+  await viewer.getByLabel('Load scenario').selectOption('Low');
+  assert.match(await viewer.locator('[role="status"]').innerText(), /0\.55 mA/);
+  await viewer.getByLabel('View', {exact:true}).selectOption('current');
+  assert.ok(await draw.first().locator('path').count() > 0);
+  await viewer.getByLabel('M2', {exact:true}).uncheck();
+  assert.equal(await draw.first().locator('title').filter({hasText:/^M2 /}).count(), 0);
+  await viewer.getByLabel('M2', {exact:true}).check();
+  const originalBox = await draw.first().getAttribute('viewBox');
+  await viewer.getByLabel('Zoom', {exact:true}).fill('2');
+  assert.notEqual(await draw.first().getAttribute('viewBox'), originalBox);
+  await viewer.getByLabel('Zoom', {exact:true}).fill('1');
+  await viewer.getByLabel('First algorithm').selectOption('dcfo_direct');
+  assert.match(await viewer.locator('.result-plan').first().innerText(), /DCFO direct/);
+  await viewer.getByLabel('Load scenario').selectOption('Peak');
+  await viewer.getByLabel('View', {exact:true}).selectOption('utilization');
+  assert.ok(await draw.first().locator('title').filter({hasText:/^V1 ·/}).count() > 0);
+  assert.ok(await viewer.locator('[data-guard] svg').count());
+  await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
+  assert.ok(await viewer.getByRole('table', {name:'Oriented branch values'}).first().isVisible());
+  if (artifactDirectory) {
+    await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
+    await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-desktop.png')});
+  }
+  await fixture.selectOption('capacity-infeasible');
+  assert.equal(await draw.count(), 0);
+  assert.match(await viewer.locator('[data-case-note]').innerText(), /7\.6 mA/);
+  await fixture.selectOption('mandatory-transfer');
+  assert.equal(await draw.count(), 2);
+  assert.match(await viewer.locator('.result-plan').first().innerText(), /Infeasible/);
+  await page.goto(base + researchSeries + 'research-004.html');
+  await viewer.locator('[data-guard] svg').waitFor();
+  await viewer.getByLabel('View', {exact:true}).selectOption('voltage');
+  assert.ok(await draw.first().locator('circle').count());
+  await viewer.getByLabel('Second algorithm').selectOption('width_only');
+  assert.equal(await draw.count(), 1);
+  assert.match(await viewer.locator('.result-plan').nth(1).innerText(), /No feasible layout/);
+  await viewer.getByLabel('Second algorithm').selectOption('guard-0.01');
+  assert.equal(await draw.count(), 2);
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),
+      `Results viewer overflows at ${width}px`);
+  }
+  if (artifactDirectory) {
+    await page.setViewportSize({width:390,height:900});
+    await viewer.locator('[data-guard]').screenshot({path:join(artifactDirectory,'research-results-mobile.png')});
+  }
+  await page.setViewportSize({width:1440,height:1000});
+
   if (process.env.AXE_SCRIPT) {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
