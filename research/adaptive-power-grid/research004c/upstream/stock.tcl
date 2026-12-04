@@ -13,6 +13,31 @@ if {$macro} {
   set input [open [file join $here chip.lef] r]
   set lef [string map {"SIZE 2 BY 12" "SIZE 5 BY 12" "2 3.6" "5 3.6" "2 9.6" "5 9.6"} [read $input]]
   close $input
+  # The top horizontal trunks cross the macro on a separate upper metal.
+  set extra {
+LAYER V10
+  TYPE CUT ;
+  SPACING 0.88 ;
+  RESISTANCE 0.5 ;
+END V10
+LAYER M11
+  TYPE ROUTING ;
+  DIRECTION HORIZONTAL ;
+  PITCH 6 ;
+  WIDTH 1.2 ;
+  SPACING 0.8 ;
+  RESISTANCE RPERSQ 0.03 ;
+END M11
+VIA P10 DEFAULT
+  LAYER M10 ;
+    RECT -0.6 -0.6 0.6 0.6 ;
+  LAYER V10 ;
+    RECT -0.4 -0.4 0.4 0.4 ;
+  LAYER M11 ;
+    RECT -0.6 -0.6 0.6 0.6 ;
+END P10
+}
+  set lef [string map [list "VIA P9 DEFAULT" "${extra}VIA P9 DEFAULT"] $lef]
   set generated [open [file join $out macro.lef] w]
   puts -nonewline $generated $lef
   close $generated
@@ -28,20 +53,22 @@ global_connect
 set_voltage_domain -power VDD -ground VSS
 set polarity {}
 if {$aligned} { set polarity {-starts_with POWER} }
-define_pdn_grid -name top -pins {M9 M10} {*}$polarity
 if {$macro} {
-  # Cross each macro's vertical access straps on M9 away from the pin rows.
+  define_pdn_grid -name top -pins {M10 M11} {*}$polarity
+  # Cross each macro's vertical access straps on M11, away from the pin rows.
   # Keep the global M10 trunks outside the macro access tracks.
-  add_pdn_stripe -grid top -layer M9 -width 1.2 -spacing 4.8 -pitch 12 -offset 4 -starts_with POWER
+  add_pdn_stripe -grid top -layer M11 -width 1.2 -spacing 4.8 -pitch 12 -offset 4 -starts_with POWER
   add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 2 -starts_with POWER
   define_pdn_grid -macro -name ip_access -cells {IP} -grid_over_boundary -halo {0 0 0 0} -starts_with POWER
   add_pdn_stripe -grid ip_access -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 1 -starts_with POWER
   add_pdn_connect -grid ip_access -layers {M9 M10} -fixed_vias {P9}
+  add_pdn_connect -grid top -layers {M10 M11} -fixed_vias {P10}
 } else {
+  define_pdn_grid -name top -pins {M9 M10} {*}$polarity
   add_pdn_stripe -grid top -layer M9 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
   add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
+  add_pdn_connect -grid top -layers {M9 M10} -fixed_vias {P9}
 }
-add_pdn_connect -grid top -layers {M9 M10} -fixed_vias {P9}
 if {$macro} {
   # Keep the generated structural evidence even when a branch is dangling.
   if {[catch {pdngen -skip_trim -failed_via_report [file join $out failed-vias.rpt]} why]} {
