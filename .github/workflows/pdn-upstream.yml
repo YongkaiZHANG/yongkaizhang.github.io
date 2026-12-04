@@ -18,7 +18,16 @@ jobs:
       - name: Run stock PDNGEN and PDNSim on public synthetic upper-metal LEF/DEF
         run: |
           mkdir -p "$RUNNER_TEMP/stock-pdn"
-          docker run --rm --entrypoint bash -v "$PWD:/src:ro" -v "$RUNNER_TEMP/stock-pdn:/out"             openroad/orfs@sha256:1293f4c35c3035974dbd9cc4ef9e78796e78ccc28eb513ab1e351f24573c7490             -c 'set -eo pipefail; export PATH=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin:$PATH; openroad -version; export STOCK_PDN_OUT=/out; openroad -exit /src/research/adaptive-power-grid/research004c/upstream/stock.tcl | tee /out/openroad.log'
+          docker run --rm --entrypoint bash -v "$PWD:/src:ro" -v "$RUNNER_TEMP/stock-pdn:/out" \
+            openroad/orfs@sha256:1293f4c35c3035974dbd9cc4ef9e78796e78ccc28eb513ab1e351f24573c7490 \
+            -c 'set -eo pipefail
+                export PATH=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin:$PATH
+                openroad -version
+                for recipe in stock pin-aligned; do
+                  export STOCK_PDN_RECIPE="$recipe" STOCK_PDN_OUT="/out/$recipe"
+                  mkdir -p "$STOCK_PDN_OUT"
+                  openroad -exit /src/research/adaptive-power-grid/research004c/upstream/stock.tcl | tee "$STOCK_PDN_OUT/openroad.log"
+                done'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
