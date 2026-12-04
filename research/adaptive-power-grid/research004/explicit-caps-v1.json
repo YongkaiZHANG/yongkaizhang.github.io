@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "id": "explicit-caps-v1",
+  "provenance": {
+    "reference": "Independently authored synthetic rule fixture",
+    "license": "CC0-1.0 data",
+    "source_url": null,
+    "source_sha256": null
+  },
+  "scope": "parallel_rectangles_only",
+  "dbu_nm": "2.5",
+  "manufacturing_grid_dbu": {
+    "status": "implemented",
+    "value": 1,
+    "source": "Synthetic rule definition"
+  },
+  "layers": {
+    "M1": {
+      "gds": {
+        "status": "research_assumption",
+        "value": [
+          1,
+          0
+        ],
+        "source": "Research export mapping; see manifest for net-specific datatypes"
+      },
+      "lpp": [
+        "M1",
+        "drawing"
+      ],
+      "routing_direction": {
+        "status": "research_assumption",
+        "value": "horizontal",
+        "source": "Research fixture, not a process limit"
+      },
+      "track_pitch_dbu": {
+        "status": "research_assumption",
+        "value": 24,
+        "source": "Research fixture, not a process limit"
+      },
+      "track_phase_dbu": {
+        "status": "research_assumption",
+        "value": 12,
+        "source": "Research fixture, not a process limit"
+      },
+      "thickness_nm": {
+        "status": "unavailable",
+        "value": null
+      },
+      "sheet_resistance_ohms": {
+        "status": "research_assumption",
+        "value": "0.08",
+        "source": "DC model parameter; unspecified process corner and temperature"
+      },
+      "corner": {
+        "status": "unavailable",
+        "value": null
+      },
+      "temperature_c": {
+        "status": "unavailable",
+        "value": null
+      },
+      "min_width_dbu": {
+        "status": "implemented",
+        "value": 8,
+        "source": "Synthetic rule definition"
+      },
+      "width_catalog_dbu": {
+        "status": "research_assumption",
+        "value": [
+          8,
+          12,
+          16,
+          20,
+          24
+        ],
+        "source": "Research fixture, not a process limit"
+      },
+      "hard_max_dbu": {
+        "status": "implemented",
+        "value": 20,
+        "source": "Synthetic rule definition"
+      },
+      "unslotted_max_dbu": {
+        "status": "implemented",
+        "value": 16,
+        "source": "Synthetic rule definition"
+      },
+      "slotting": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "design_budget_dbu": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "recommended_max_dbu": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "base_spacing_dbu": {
+        "status": "implemented",
+        "value": 8,
+        "source": "Synthetic rule definition"
+      },
+      "wide_spacing_dbu": {
+        "status": "implemented",
+        "value": [
+          [
+            12,
+            120,
+            12
+          ]
+        ],
+        "source": "Synthetic rule definition"
+      },
+      "eol_spacing": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "min_area_dbu2": {
+        "status": "implemented",
+        "value": 64,
+        "source": "Synthetic rule definition"
+      },
+      "notch": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "density": {
+        "status": "implemented",
+        "value": {
+          "window_dbu": [
+            120,
+            48
+          ],
+          "max_fraction": "5/8"
+        },
+        "source": "Synthetic rule definition"
+      },
+      "metal_current_a_per_dbu": {
+        "status": "research_assumption",
+        "value": "0.0005",
+        "source": "Linear current proxy, no EM calibration"
+      }
+    },
+    "M2": {
+      "gds": {
+        "status": "research_assumption",
+        "value": [
+          2,
+          0
+        ],
+        "source": "Research export mapping; see manifest for net-specific datatypes"
+      },
+      "lpp": [
+        "M2",
+        "drawing"
+      ],
+      "routing_direction": {
+        "status": "research_assumption",
+        "value": "horizontal",
+        "source": "Research fixture, not a process limit"
+      },
+      "track_pitch_dbu": {
+        "status": "research_assumption",
+        "value": 24,
+        "source": "Research fixture, not a process limit"
+      },
+      "track_phase_dbu": {
+        "status": "research_assumption",
+        "value": 12,
+        "source": "Research fixture, not a process limit"
+      },
+      "thickness_nm": {
+        "status": "unavailable",
+        "value": null
+      },
+      "sheet_resistance_ohms": {
+        "status": "research_assumption",
+        "value": "0.08",
+        "source": "DC model parameter; unspecified process corner and temperature"
+      },
+      "corner": {
+        "status": "unavailable",
+        "value": null
+      },
+      "temperature_c": {
+        "status": "unavailable",
+        "value": null
+      },
+      "min_width_dbu": {
+        "status": "implemented",
+        "value": 12,
+        "source": "Synthetic rule definition"
+      },
+      "width_catalog_dbu": {
+        "status": "research_assumption",
+        "value": [
+          12,
+          16,
+          20,
+          24,
+          28,
+          32
+        ],
+        "source": "Research fixture, not a process limit"
+      },
+      "hard_max_dbu": {
+        "status": "implemented",
+        "value": 28,
+        "source": "Synthetic rule definition"
+      },
+      "unslotted_max_dbu": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "slotting": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "design_budget_dbu": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "recommended_max_dbu": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "base_spacing_dbu": {
+        "status": "implemented",
+        "value": 12,
+        "source": "Synthetic rule definition"
+      },
+      "wide_spacing_dbu": {
+        "status": "implemented",
+        "value": [
+          [
+            12,
+            120,
+            12
+          ]
+        ],
+        "source": "Synthetic rule definition"
+      },
+      "eol_spacing": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "min_area_dbu2": {
+        "status": "implemented",
+        "value": 144,
+        "source": "Synthetic rule definition"
+      },
+      "notch": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "density": {
+        "status": "explicitly_absent",
+        "value": null,
+        "source": "Synthetic rule definition"
+      },
+      "metal_current_a_per_dbu": {
+        "status": "research_assumption",
+        "value": "0.0005",
+        "source": "Linear current proxy, no EM calibration"
+      }
+    }
+  },
+  "vias": {
+    "V1": {
+      "layers": [
+        "M1",
+        "M2"
+      ],
+      "cut_gds": {
+        "status": "research_assumption",
+        "value": [
+          3,
+          0
+        ],
+        "source": "Research export mapping"
+      },
+      "cut_size_dbu": {
+        "status": "implemented",
+        "value": 4,
+        "source": "Synthetic rule definition"
+      },
+      "cut_spacing_dbu": {
+        "status": "implemented",
+        "value": 4,
+        "source": "Synthetic rule definition"
+      },
+      "enclosure_dbu": {
+        "status": "implemented",
+        "value": [
+          2,
+          4
+        ],
+        "source": "Synthetic rule definition"
+      },
+      "array_shapes": {
+        "status": "research_assumption",
+        "value": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "source": "Research fixture, not a process limit"
+      },
+      "resistance_ohms": {
+        "status": "unavailable",
+        "value": null
+      },
+      "capacity_a": {
+        "status": "unavailable",
+        "value": null
+      },
+      "sharing_model": {
+        "status": "unavailable",
+        "value": null
+      }
+    }
+  },
+  "domain_spacing": {
+    "status": "explicitly_absent",
+    "value": null,
+    "source": "Synthetic rule definition"
+  },
+  "isolation": {
+    "status": "research_assumption",
+    "value": "strict separate nets; no touch on the same layer; no via to another net",
+    "source": "Research fixture, not a process limit"
+  }
+}

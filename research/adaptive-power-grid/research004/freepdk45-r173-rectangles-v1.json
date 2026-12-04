@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "id": "freepdk45-r173-rectangles-v1",
+  "provenance": {
+    "reference": "NCSU FreePDK45 1.4, SVN revision 173, April 2011",
+    "source_url": "https://eda.ncsu.edu/freepdk/freepdk45/",
+    "source_sha256": "4e930c3c093420219fa87883309a36e31ff1e1f0dcc7e842fd9a49ec6f119077",
+    "license": "Apache-2.0 base kit; Calibre SVRF has separate click-through terms; no rule decks redistributed"
+  },
+  "scope": "parallel_rectangles_only",
+  "dbu_nm": "2.5",
+  "manufacturing_grid_dbu": {
+    "status": "implemented",
+    "value": 1,
+    "source": "GRID"
+  },
+  "layers": {
+    "M1": {
+      "gds": {
+        "status": "research_assumption",
+        "value": [
+          1,
+          0
+        ],
+        "source": "Research export mapping; see manifest for net-specific datatypes"
+      },
+      "lpp": [
+        "metal1",
+        "drawing"
+      ],
+      "routing_direction": {
+        "status": "research_assumption",
+        "value": "horizontal",
+        "source": "Research fixture, not a process limit"
+      },
+      "track_pitch_dbu": {
+        "status": "research_assumption",
+        "value": 64,
+        "source": "Research fixture, not a process limit"
+      },
+      "track_phase_dbu": {
+        "status": "research_assumption",
+        "value": 32,
+        "source": "Research fixture, not a process limit"
+      },
+      "thickness_nm": {
+        "status": "unavailable",
+        "value": null
+      },
+      "sheet_resistance_ohms": {
+        "status": "research_assumption",
+        "value": "0.10",
+        "source": "DC model parameter; unspecified process corner and temperature"
+      },
+      "corner": {
+        "status": "unavailable",
+        "value": null
+      },
+      "temperature_c": {
+        "status": "unavailable",
+        "value": null
+      },
+      "min_width_dbu": {
+        "status": "implemented",
+        "value": 26,
+        "source": "METAL1.1"
+      },
+      "width_catalog_dbu": {
+        "status": "research_assumption",
+        "value": [
+          26,
+          32,
+          36,
+          40,
+          52,
+          60,
+          64,
+          80
+        ],
+        "source": "Research fixture, not a process limit"
+      },
+      "hard_max_dbu": {
+        "status": "unavailable",
+        "value": null
+      },
+      "unslotted_max_dbu": {
+        "status": "unavailable",
+        "value": null
+      },
+      "slotting": {
+        "status": "unavailable",
+        "value": null
+      },
+      "design_budget_dbu": {
+        "status": "research_assumption",
+        "value": 64,
+        "source": "Research fixture, not a process limit"
+      },
+      "recommended_max_dbu": {
+        "status": "unavailable",
+        "value": null
+      },
+      "base_spacing_dbu": {
+        "status": "implemented",
+        "value": 26,
+        "source": "METAL1.2"
+      },
+      "wide_spacing_dbu": {
+        "status": "implemented",
+        "value": [
+          [
+            36,
+            360,
+            36
+          ],
+          [
+            108,
+            120,
+            108
+          ],
+          [
+            200,
+            720,
+            200
+          ],
+          [
+            360,
+            1080,
+            360
+          ],
+          [
+            600,
+            1600,
+            600
+          ]
+        ],
+        "source": "METAL1.5\u20139; parallel rectangles, see methods"
+      },
+      "eol_spacing": {
+        "status": "unavailable",
+        "value": null
+      },
+      "min_area_dbu2": {
+        "status": "unavailable",
+        "value": null
+      },
+      "notch": {
+        "status": "unavailable",
+        "value": null
+      },
+      "density": {
+        "status": "unavailable",
+        "value": null
+      },
+      "metal_current_a_per_dbu": {
+        "status": "research_assumption",
+        "value": "0.0002",
+        "source": "Linear current proxy, no EM calibration"
+      }
+    },
+    "M2": {
+      "gds": {
+        "status": "research_assumption",
+        "value": [
+          2,
+          0
+        ],
+        "source": "Research export mapping; see manifest for net-specific datatypes"
+      },
+      "lpp": [
+        "metal2",
+        "drawing"
+      ],
+      "routing_direction": {
+        "status": "research_assumption",
+        "value": "horizontal",
+        "source": "Research fixture, not a process limit"
+      },
+      "track_pitch_dbu": {
+        "status": "research_assumption",
+        "value": 64,
+        "source": "Research fixture, not a process limit"
+      },
+      "track_phase_dbu": {
+        "status": "research_assumption",
+        "value": 32,
+        "source": "Research fixture, not a process limit"
+      },
+      "thickness_nm": {
+        "status": "unavailable",
+        "value": null
+      },
+      "sheet_resistance_ohms": {
+        "status": "research_assumption",
+        "value": "0.10",
+        "source": "DC model parameter; unspecified process corner and temperature"
+      },
+      "corner": {
+        "status": "unavailable",
+        "value": null
+      },
+      "temperature_c": {
+        "status": "unavailable",
+        "value": null
+      },
+      "min_width_dbu": {
+        "status": "implemented",
+        "value": 28,
+        "source": "METALINT.1"
+      },
+      "width_catalog_dbu": {
+        "status": "research_assumption",
+        "value": [
+          28,
+          32,
+          36,
+          40,
+          52,
+          60,
+          64,
+          80
+        ],
+        "source": "Research fixture, not a process limit"
+      },
+      "hard_max_dbu": {
+        "status": "unavailable",
+        "value": null
+      },
+      "unslotted_max_dbu": {
+        "status": "unavailable",
+        "value": null
+      },
+      "slotting": {
+        "status": "unavailable",
+        "value": null
+      },
+      "design_budget_dbu": {
+        "status": "research_assumption",
+        "value": 64,
+        "source": "Research fixture, not a process limit"
+      },
+      "recommended_max_dbu": {
+        "status": "unavailable",
+        "value": null
+      },
+      "base_spacing_dbu": {
+        "status": "implemented",
+        "value": 28,
+        "source": "METALINT.2"
+      },
+      "wide_spacing_dbu": {
+        "status": "implemented",
+        "value": [
+          [
+            36,
+            360,
+            36
+          ],
+          [
+            108,
+            120,
+            108
+          ],
+          [
+            200,
+            720,
+            200
+          ],
+          [
+            360,
+            1080,
+            360
+          ],
+          [
+            600,
+            1600,
+            600
+          ]
+        ],
+        "source": "METALINT.5\u20139; parallel rectangles, see methods"
+      },
+      "eol_spacing": {
+        "status": "unavailable",
+        "value": null
+      },
+      "min_area_dbu2": {
+        "status": "unavailable",
+        "value": null
+      },
+      "notch": {
+        "status": "unavailable",
+        "value": null
+      },
+      "density": {
+        "status": "unavailable",
+        "value": null
+      },
+      "metal_current_a_per_dbu": {
+        "status": "research_assumption",
+        "value": "0.0002",
+        "source": "Linear current proxy, no EM calibration"
+      }
+    }
+  },
+  "vias": {
+    "V1": {
+      "layers": [
+        "M1",
+        "M2"
+      ],
+      "cut_gds": {
+        "status": "research_assumption",
+        "value": [
+          3,
+          0
+        ],
+        "source": "Research export mapping"
+      },
+      "cut_size_dbu": {
+        "status": "implemented",
+        "value": 26,
+        "source": "VIA1.1; square minimum cut only"
+      },
+      "cut_spacing_dbu": {
+        "status": "implemented",
+        "value": 30,
+        "source": "VIA1.2"
+      },
+      "enclosure_dbu": {
+        "status": "implemented",
+        "value": [
+          14,
+          14
+        ],
+        "source": "METAL1.4 and METALINT.3; at either pair of opposite sides plus full containment"
+      },
+      "array_shapes": {
+        "status": "research_assumption",
+        "value": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "source": "Research fixture, not a process limit"
+      },
+      "resistance_ohms": {
+        "status": "unavailable",
+        "value": null
+      },
+      "capacity_a": {
+        "status": "unavailable",
+        "value": null
+      },
+      "sharing_model": {
+        "status": "unavailable",
+        "value": null
+      }
+    }
+  },
+  "domain_spacing": {
+    "status": "unavailable",
+    "value": null
+  },
+  "isolation": {
+    "status": "research_assumption",
+    "value": "strict separate nets; no touch on the same layer; no via to another net",
+    "source": "Research fixture, not a process limit"
+  }
+}
