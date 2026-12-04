@@ -287,11 +287,13 @@ def spice(model,reference):
                      "wrdata result.dat "+" ".join(f"v(n{i})" for i in range(len(nodes))),
                      "quit",".endc",".end"]
             (path/"model.cir").write_text("\n".join(lines)+"\n")
+            result=path/"result.dat"
+            result.unlink(missing_ok=True)
             try:
                 subprocess.run(["ngspice","-b","model.cir"],cwd=path,check=True,capture_output=True,timeout=30)
-            except (OSError,subprocess.SubprocessError) as error:
-                raise ValueError(f"Independent ngspice verification unavailable: {error}") from error
-            voltage=np.array([float(v) for v in (path/"result.dat").read_text().split()][1:])
+                voltage=np.array([float(v) for v in result.read_text().split()][1:])
+            except (OSError,ValueError,subprocess.SubprocessError) as error:
+                raise ValueError(f"Independent ngspice verification unavailable in {name}: {error}") from error
             expected=reference["scenarios"][name]
             if (voltage.shape!=(len(nodes),) or not np.isfinite(voltage).all()
                     or np.max(np.abs(voltage-expected["voltages_v"]))>1e-9):

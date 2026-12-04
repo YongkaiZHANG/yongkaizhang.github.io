@@ -3,12 +3,13 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from . import synthesize
 from .__main__ import export_result
 from .benchmark_integration import baseline
 from .integration import parse
-from .verify_integration import gds_readback
+from .verify_integration import gds_readback, spice
 
 
 class IntegrationTests(unittest.TestCase):
@@ -55,6 +56,21 @@ class IntegrationTests(unittest.TestCase):
             if edit=="source": del job["problem"]["ports"]["core_return"]
             with self.subTest(edit=edit):
                 self.assertEqual(synthesize(**job)["status"],"invalid-input")
+
+    def test_second_workload_requires_fresh_spice_output(self):
+        model=parse(**self.job)
+        circuit=self.result["electrical"]
+        first=next(iter(model.scenarios))
+        sample=circuit["scenarios"][first]["voltages_v"]
+        second=next(name for name in model.scenarios if name!=first)
+        with patch("research004c.verify_integration.subprocess.run") as run:
+            def write_first(*args, cwd, **kwargs):
+                if run.call_count==1:
+                    (cwd/"result.dat").write_text("0 "+" ".join(map(str,sample)))
+            run.side_effect=write_first
+            with self.assertRaisesRegex(ValueError,f"verification unavailable in {second}"):
+                spice(model,circuit)
+        self.assertEqual(run.call_count,2)
 
     def test_gds_bindings_reject_moved_blockage(self):
         with TemporaryDirectory() as tmp:
