@@ -22,6 +22,9 @@ if {$macro} {
 }
 read_def [file join $here chip.def]
 read_liberty [file join $here chip.lib]
+add_global_connection -net VDD -pin_pattern {^VP$} -power
+add_global_connection -net VSS -pin_pattern {^VG$} -ground
+global_connect
 set_voltage_domain -power VDD -ground VSS
 set polarity {}
 if {$aligned} { set polarity {-starts_with POWER} }
@@ -39,7 +42,16 @@ if {$macro} {
   add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
 }
 add_pdn_connect -grid top -layers {M9 M10} -fixed_vias {P9}
-pdngen
+if {$macro} {
+  # Keep the generated structural evidence even when a branch is dangling.
+  if {[catch {pdngen -skip_trim -failed_via_report [file join $out failed-vias.rpt]} why]} {
+    if {$why ne "PDN-0233"} { error $why }
+    puts "PDNGEN_MACRO_REJECTED $why"
+    exit
+  }
+} else {
+  pdngen
+}
 write_def [file join $out layout.def]
 set block [ord::get_db_block]
 foreach net_name {VDD VSS} {
