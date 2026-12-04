@@ -69,9 +69,14 @@ function fullBox(layouts) {
     Math.max(...boxes.map(b => b[2])), Math.max(...boxes.map(b => b[3]))];
 }
 
-function voltageColor(voltage, scale) {
-  const high = voltage >= .5;
-  const fraction = Math.min(1, Math.abs(voltage - (high ? 1 : 0)) / scale);
+function nominalVoltage(node, voltage) {
+  // 004A and 004B have archived single-supply display records.
+  return node.nominal_v ?? (voltage >= .5 ? 1 : 0);
+}
+
+function voltageColor(voltage, nominal, scale) {
+  const high = nominal > 0;
+  const fraction = Math.min(1, Math.abs(voltage - nominal) / scale);
   const a = high ? [244, 176, 142] : [151, 212, 228];
   const b = high ? [125, 31, 24] : [13, 69, 104];
   return `rgb(${a.map((value,i)=>Math.round(value+(b[i]-value)*fraction)).join(',')})`;
@@ -112,7 +117,7 @@ function plan(layout, observation, settings, box, name) {
   for (const rect of layout.rectangles) {
     if (!visible.has(rect.layer)) continue;
     const [x, y, xEnd, yEnd] = rect.box;
-    const fill = rect.role === 'obstacle' ? '#665f52' : layers[rect.layer];
+    const fill = rect.role === 'obstacle' ? '#665f52' : rect.role === 'terminal' ? inks.dark : layers[rect.layer];
     image.append(title(svg('rect', { x, y: -yEnd, width: xEnd-x, height: yEnd-y, fill,
       opacity: mode === 'layout' ? .86 : .3 }),
     `${rect.layer} ${rect.net} · ${rect.box.join(', ')} DBU`));
@@ -130,10 +135,11 @@ function plan(layout, observation, settings, box, name) {
       if (!visible.has(node.layer)) return;
       const [cx, cy] = point(node);
       const voltage = observation.voltage[i];
-      const color = voltageColor(voltage, settings.maxVoltageDeviation);
+      const nominal = nominalVoltage(node, voltage);
+      const color = voltageColor(voltage, nominal, settings.maxVoltageDeviation);
       image.append(title(svg('circle', { cx, cy, r: width * .009,
         fill: color, stroke: inks.dark, 'stroke-width': width*.0012 }),
-      `${node.name} · ${fmt(voltage, 6)} V`));
+      `${node.name} · ${fmt(voltage, 6)} V · ${fmt(nominal, 3)} V nominal · ${fmt(1000*(voltage-nominal), 3)} mV deviation`));
     });
     return image;
   }
@@ -218,9 +224,15 @@ function pane(row, layouts, scenario, settings, box) {
     figure.append(el('p', `Limiting IP: ${row.limiting_voltage.ip} in ${row.limiting_voltage.scenario}. Peak utilization: ${fmt(row.peak_utilization*100,1)}% on ${row.limiting_current.net} ${row.limiting_current.layer}.`));
   }
   figure.append(plan(layout, observation, settings, box, row.label));
+  const hasNominals = layout.nodes.some(node=>node.nominal_v!=null);
   const details = el('details');
   details.append(el('summary', 'Inspect node and branch values'),
-    table('Node voltages', ['Node', 'Layer', 'Voltage (V)'], layout.nodes.map((node,i)=>[node.name,node.layer,fmt(observation.voltage[i],6)])),
+    table('Node voltages', ['Node', 'Layer', 'Voltage (V)', ...(hasNominals ? ['Nominal (V)', 'Deviation (mV)'] : [])],
+      layout.nodes.map((node,i)=> {
+        const voltage=observation.voltage[i];
+        const nominal=nominalVoltage(node,voltage);
+        return [node.name,node.layer,fmt(voltage,6),...(hasNominals ? [fmt(nominal,3),fmt((voltage-nominal)*1000,3)] : [])];
+      })),
     table('Oriented branch values', ['Branch', 'Signed current (mA)', 'Capacity (mA)', 'Utilization'], layout.edges.map((edge,i)=>{
       const a=layout.nodes[edge.a], b=layout.nodes[edge.b];
       const current=observation.current_ma[i];
@@ -300,10 +312,12 @@ async function setup(host) {
     const visible = new Set([...host.querySelectorAll('[data-layer]:checked')].map(box=>box.value));
     const settings = { mode:get('mode').value, visible, zoom:Number(get('zoom').value),
       focus:Number(get('pan').value)/100, vertical:Number(get('vertical').value)/100 };
-    const plotted = rows.filter(row=>row.layout).map(row=>row.observations[scenario.value]);
-    settings.maxCurrent = Math.max(.001,...plotted.flatMap(o=>o.current_ma.map(Math.abs)));
-    settings.maxVoltageDeviation = Math.max(.000001,...plotted.flatMap(o=>
-      o.voltage.map(v=>Math.abs(v-(v>=.5?1:0)))));
+    const plotted = rows.filter(row=>row.layout).map(row=>({
+      observation:row.observations[scenario.value], nodes:data.layouts[row.layout].nodes,
+    }));
+    settings.maxCurrent = Math.max(.001,...plotted.flatMap(({observation})=>observation.current_ma.map(Math.abs)));
+    settings.maxVoltageDeviation = Math.max(.000001,...plotted.flatMap(({observation,nodes})=>
+      observation.voltage.map((v,i)=>Math.abs(v-nominalVoltage(nodes[i],v)))));
     get('case-note').textContent = (current.split ? `${words(current.split)} fixture. ` : '') + current.explanation;
     const legend = get('legend');
     legend.replaceChildren(...indicators[settings.mode].map(([label,color]) => {
@@ -314,7 +328,7 @@ async function setup(host) {
     }));
     get('display-note').textContent = settings.mode === 'layout'
       ? 'Rectangles are shown at GDS scale. Dashed lines mark tile seams.'
-      : `${settings.mode === 'voltage' ? `Darkest markers represent ${fmt(1000*settings.maxVoltageDeviation,2)} mV deviation from the ideal rail.`
+      : `${settings.mode === 'voltage' ? `Darkest markers represent ${fmt(1000*settings.maxVoltageDeviation,2)} mV deviation from each node’s nominal rail.`
         : settings.mode === 'current' ? `Stroke width encodes current magnitude up to ${fmt(settings.maxCurrent,3)} mA.`
         : 'Percentages use the selected layout’s branch capacities.'} Both panels share the scale. M2 electrical markers are offset for legibility.`;
     const box = fullBox(rows.filter(row=>row.layout).map(row=>data.layouts[row.layout]));

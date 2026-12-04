@@ -364,6 +364,17 @@ try {
   assert.equal(await draw.count(), 2);
   assert.match(await viewer.locator('[data-metrics] table').innerText(), /5\.0363/);
   assert.ok(await draw.first().locator('title').filter({hasText:'filter · core'}).count());
+  await viewer.getByLabel('View', {exact:true}).selectOption('voltage');
+  const ioSource = draw.first().locator('circle').filter({
+    hasText:/io\.VDD\.source0 · 0\.800000 V · 0\.800 V nominal · 0\.000 mV deviation/
+  });
+  const coreSource = draw.first().locator('circle').filter({
+    hasText:/core\.VDD\.source0 · 1\.000000 V · 1\.000 V nominal · 0\.000 mV deviation/
+  });
+  assert.equal(await ioSource.count(), 1);
+  assert.equal(await ioSource.getAttribute('fill'), await coreSource.getAttribute('fill'));
+  const scaleNote = await viewer.locator('[data-display-note]').innerText();
+  assert.ok(Number(scaleNote.match(/represent ([\d.]+) mV/)[1]) < 200);
   await viewer.getByLabel('View', {exact:true}).selectOption('current');
   assert.ok(await draw.first().locator('path').count());
   await fixture.selectOption('offset-macros');

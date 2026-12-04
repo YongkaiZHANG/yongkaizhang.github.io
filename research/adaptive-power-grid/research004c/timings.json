@@ -4,97 +4,97 @@
   "methods": {
     "area-limited": {
       "adjoint": {
-        "preprocessing_s": 0.0016302920412272215,
-        "search_s": 0.0034100839402526617,
-        "total_s": 0.003437291830778122,
-        "traced_peak_bytes": 8690,
+        "preprocessing_s": 0.0016807920765131712,
+        "search_s": 0.0035058329813182354,
+        "total_s": 0.0035332078114151955,
+        "traced_peak_bytes": 8754,
         "verification_s": 0.0
       },
       "current": {
-        "preprocessing_s": 0.001738040940836072,
-        "search_s": 0.003567999927327037,
-        "total_s": 0.003596832975745201,
-        "traced_peak_bytes": 8698,
+        "preprocessing_s": 0.0016941670328378677,
+        "search_s": 0.0035224580205976963,
+        "total_s": 0.0035513329785317183,
+        "traced_peak_bytes": 8762,
         "verification_s": 0.0
       },
       "uniform": {
-        "preprocessing_s": 0.0016842079348862171,
-        "search_s": 0.004877833882346749,
-        "total_s": 0.004994584014639258,
-        "traced_peak_bytes": 10282,
+        "preprocessing_s": 0.0017500831745564938,
+        "search_s": 0.004963624989613891,
+        "total_s": 0.005074332933872938,
+        "traced_peak_bytes": 10218,
         "verification_s": 0.0
       }
     },
     "offset-macros": {
       "adjoint": {
-        "preprocessing_s": 0.002678666962310672,
-        "search_s": 0.6516647089738399,
-        "total_s": 0.7995239999145269,
-        "traced_peak_bytes": 1453067,
-        "verification_s": 0.1463250000961125
+        "preprocessing_s": 0.002803958021104336,
+        "search_s": 0.655996167100966,
+        "total_s": 0.8150932919234037,
+        "traced_peak_bytes": 1469340,
+        "verification_s": 0.15755233401432633
       },
       "current": {
-        "preprocessing_s": 0.0026668331120163202,
-        "search_s": 0.6640216249506921,
-        "total_s": 0.8381282079499215,
-        "traced_peak_bytes": 1615261,
-        "verification_s": 0.17245666589587927
+        "preprocessing_s": 0.0027902910951524973,
+        "search_s": 0.6653422079980373,
+        "total_s": 0.8601317908614874,
+        "traced_peak_bytes": 1653073,
+        "verification_s": 0.19301212509162724
       },
       "uniform": {
-        "preprocessing_s": 0.0027134998235851526,
-        "search_s": 0.10459804208949208,
-        "total_s": 0.235811416991055,
-        "traced_peak_bytes": 432228,
-        "verification_s": 0.1306178339291364
+        "preprocessing_s": 0.0030723330564796925,
+        "search_s": 0.11641787504777312,
+        "total_s": 0.2625167081132531,
+        "traced_peak_bytes": 454057,
+        "verification_s": 0.1454567911569029
       }
     },
     "shared-trunks": {
       "adjoint": {
         "eco": {
-          "cold_s": 0.0032632919028401375,
-          "warm_s": 0.000586874783039093
+          "cold_s": 0.0036736251786351204,
+          "warm_s": 0.0007085409015417099
         },
-        "preprocessing_s": 0.001710207900032401,
-        "search_s": 0.10506774997338653,
-        "total_s": 0.21902562491595745,
-        "traced_peak_bytes": 378069,
-        "verification_s": 0.11335558397695422
+        "preprocessing_s": 0.002183042000979185,
+        "search_s": 0.25435233279131353,
+        "total_s": 0.421062707901001,
+        "traced_peak_bytes": 391632,
+        "verification_s": 0.16589925019070506
       },
       "current": {
-        "preprocessing_s": 0.0017358751501888037,
-        "search_s": 0.21284004114568233,
-        "total_s": 0.3269376661628485,
-        "traced_peak_bytes": 662938,
-        "verification_s": 0.11328095896169543
+        "preprocessing_s": 0.0037156250327825546,
+        "search_s": 0.28347562486305833,
+        "total_s": 0.5398049999494106,
+        "traced_peak_bytes": 677782,
+        "verification_s": 0.25523000000976026
       },
       "uniform": {
-        "preprocessing_s": 0.0016993749886751175,
-        "search_s": 0.08012983296066523,
-        "total_s": 0.23841329105198383,
-        "traced_peak_bytes": 369224,
-        "verification_s": 0.1577191250398755
+        "preprocessing_s": 0.0017193329986184835,
+        "search_s": 0.07425187504850328,
+        "total_s": 0.2571783331222832,
+        "traced_peak_bytes": 396357,
+        "verification_s": 0.1820579580962658
       }
     },
     "via-limited": {
       "adjoint": {
-        "preprocessing_s": 0.00159549992531538,
-        "search_s": 0.003054250031709671,
-        "total_s": 0.0030807501170784235,
-        "traced_peak_bytes": 8666,
+        "preprocessing_s": 0.0016797909047454596,
+        "search_s": 0.00316883297637105,
+        "total_s": 0.0031960830092430115,
+        "traced_peak_bytes": 8730,
         "verification_s": 0.0
       },
       "current": {
-        "preprocessing_s": 0.001610875129699707,
-        "search_s": 0.0030698750633746386,
-        "total_s": 0.003096833126619458,
-        "traced_peak_bytes": 8674,
+        "preprocessing_s": 0.0016848749946802855,
+        "search_s": 0.0031862498726695776,
+        "total_s": 0.003214041003957391,
+        "traced_peak_bytes": 8738,
         "verification_s": 0.0
       },
       "uniform": {
-        "preprocessing_s": 0.0016504998784512281,
-        "search_s": 0.0031521660275757313,
-        "total_s": 0.003181499894708395,
-        "traced_peak_bytes": 10018,
+        "preprocessing_s": 0.0017019577790051699,
+        "search_s": 0.0032325000502169132,
+        "total_s": 0.003262666054069996,
+        "traced_peak_bytes": 9890,
         "verification_s": 0.0
       }
     }
@@ -102,6 +102,6 @@
   "ngspice": "ngspice-46 : Circuit level simulation program",
   "numpy": "2.3.5",
   "python": "3.12.3",
-  "rss_highwater_bytes": 136101888,
+  "rss_highwater_bytes": 126386176,
   "scipy": "1.16.3"
 }

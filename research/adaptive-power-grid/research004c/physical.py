@@ -1,5 +1,6 @@
 """On-demand directional strip geometry and independent GDS readback rules."""
 
+from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations, product
@@ -101,16 +102,48 @@ def split_at_seams(fixture, metals):
             yield Metal(metal.net,metal.layer,Box(lo,b.y0,hi,b.y1) if x else Box(b.x0,lo,b.x1,hi))
 
 
+def _box_values(box):
+    return box.x0, box.y0, box.x1, box.y1
+
+
+def _gds_values(box):
+    return box.left, box.bottom, box.right, box.top
+
+
 def save(path,fixture,physical):
-    return export_gds(path,PROFILE,fixture.boundary,tuple(split_at_seams(fixture,physical.metals)),
-                      physical.vias,fixture.obstacles)
+    # The existing exporter allocates nonconductive annotation datatypes for
+    # obstacle groups. Use that allocation for terminal markers as well and
+    # retain their distinct roles and names in the returned manifest.
+    markers = {f"@terminal:{pin.name}": pin for pin in fixture.pins}
+    if any(obstacle.net in markers for obstacle in fixture.obstacles):
+        raise ValueError("Blockage name collides with reserved terminal marker")
+    annotations = (*fixture.obstacles, *(Metal(key, pin.layer, Box(*_box_values(pin.box)))
+                                        for key, pin in markers.items()))
+    manifest = export_gds(path, PROFILE, fixture.boundary, tuple(split_at_seams(fixture,physical.metals)),
+                          physical.vias, annotations)
+    return [dict(entry, type="terminal", name=markers[entry["net"]].name, net=markers[entry["net"]].net)
+            if entry["type"]=="obstacle" and entry["net"] in markers else entry for entry in manifest]
 
 
 def independent_readback(path,fixture,manifest):
-    """Check actual GDS with KLayout polygon unions, spacing and enclosure."""
-    boundary, geometry = read_rectangles(path,manifest,PROFILE)
-    if (boundary.left,boundary.bottom,boundary.right,boundary.top)!=tuple(vars(fixture.boundary).values()):
+    """Check actual GDS, including the original fixture's die, blockages and pins."""
+    transport = [dict(entry, type="obstacle", net=f"@terminal:{entry['name']}")
+                 if entry["type"]=="terminal" else entry for entry in manifest]
+    boundary, geometry = read_rectangles(path,transport,PROFILE)
+    if _gds_values(boundary) != _box_values(fixture.boundary):
         raise ValueError("GDS die mismatch")
+    declarations = {tuple(entry["gds"]): entry for entry in manifest}
+    geometry = [(declarations[tuple(entry["gds"])], boxes) for entry, boxes in geometry]
+    actual_obstacles = Counter((entry["layer"],entry["net"],_gds_values(box))
+                               for entry, boxes in geometry if entry["type"]=="obstacle" for box in boxes)
+    expected_obstacles = Counter((m.layer,m.net,_box_values(m.box)) for m in fixture.obstacles)
+    if actual_obstacles != expected_obstacles:
+        raise ValueError("GDS blockages do not match the original fixture")
+    actual_terminals = Counter((entry["name"],entry["layer"],entry["net"],_gds_values(box))
+                               for entry, boxes in geometry if entry["type"]=="terminal" for box in boxes)
+    expected_terminals = Counter((pin.name,pin.layer,pin.net,_box_values(pin.box)) for pin in fixture.pins)
+    if actual_terminals != expected_terminals:
+        raise ValueError("GDS transformed terminals do not match the original fixture")
     regions = {layer:kdb.Region() for layer in ("M1","M2","V1")}
     metal = []
     cuts = []
@@ -141,7 +174,7 @@ def independent_readback(path,fixture,manifest):
                 raise ValueError("GDS subset requires individual physical cuts")
             cuts.append((entry["net"],boxes[0]))
             regions["V1"]+=kdb.Region(boxes)
-        else:
+        elif entry["type"]=="obstacle":
             obstacles.extend((layer,entry["net"],b) for b in boxes)
 
     def coordinates(layer,b):

@@ -6,11 +6,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import klayout.db as kdb
 import numpy as np
 
 from research003.solver import Backend, System
 from research004.catalog import Box, Metal
 
+from .benchmark import assess_reference, verified_layout
 from .fixture import PROFILE, fixtures
 from .network import adjoint, extract, independent_connectivity, model
 from .physical import independent_readback, layout, save
@@ -57,6 +59,80 @@ class MultiIPTests(unittest.TestCase):
             manifest=save(target,self.dev,bad)
             with self.assertRaisesRegex(ValueError,"spacing|width"):
                 independent_readback(target,self.dev,manifest)
+
+    def test_gds_bindings_require_original_blockages(self):
+        physical = layout(self.dev, self.start)
+        blockage, = self.dev.obstacles
+        b = blockage.box
+        moved = replace(blockage, box=Box(b.x0+24,b.y0,b.x1+24,b.y1))
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)/"candidate.gds"
+            for obstacles in ((), (moved,), (blockage,moved)):
+                with self.subTest(obstacles=obstacles):
+                    manifest = save(target, replace(self.dev, obstacles=obstacles), physical)
+                    with self.assertRaisesRegex(ValueError, "original fixture"):
+                        independent_readback(target, self.dev, manifest)
+
+    def test_gds_bindings_require_exact_transformed_pin_markers(self):
+        physical = layout(self.dev, self.start)
+        macro = self.dev.ips[1]
+        moved = replace(macro, transform=replace(macro.transform, dx=macro.transform.dx+24))
+        moved_fixture = replace(self.dev, ips=(self.dev.ips[0],moved,*self.dev.ips[2:]))
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)/"candidate.gds"
+            manifest = save(target, moved_fixture, physical)
+            with self.assertRaisesRegex(ValueError, "transformed terminals"):
+                independent_readback(target, self.dev, manifest)
+            manifest = save(target, self.dev, physical)
+            marker = next(e for e in manifest if e.get("name") == "filter.P")
+            marker["net"] = "core.VSS"
+            with self.assertRaisesRegex(ValueError, "transformed terminals"):
+                independent_readback(target, self.dev, manifest)
+            manifest = save(target, self.dev, physical)
+            marker = next(e for e in manifest if e.get("name") == "filter.P")
+            gds = kdb.Layout()
+            gds.read(str(target))
+            gds.top_cell().shapes(gds.find_layer(*marker["gds"])).clear()
+            gds.write(str(target))
+            manifest.remove(marker)
+            with self.assertRaisesRegex(ValueError, "transformed terminals"):
+                independent_readback(target, self.dev, manifest)
+
+    def test_reference_assessment_checks_every_workload_and_both_limits(self):
+        evaluation, _, _ = run_method(self.dev, "adjoint")
+        reading = evaluation.incumbent
+        graph,g,_ = model(self.dev,reading.network)
+        reference = Backend(System(graph),"superlu").propose(g)
+        labels = [tag for tag,_ in self.dev.scenarios_ua]
+        samples = list(zip(labels,reference.voltage.T,reference.current.T,strict=True))
+        self.assertTrue(assess_reference(self.dev,reading.network,samples).feasible)
+        for incomplete in (samples[:-1], [samples[0], samples[0], samples[-1]], samples[::-1]):
+            with self.assertRaisesRegex(ValueError, "every required workload"):
+                assess_reference(self.dev,reading.network,incomplete)
+        tag,voltage,current = samples[-1]
+        nodes = reading.network.nodes
+        ports = reading.network.ports
+        load = next(load for load in self.dev.loads if load.domain=="io")
+        lower = voltage.copy()
+        lower[nodes.index(ports[load.positive])] = voltage[nodes.index(ports[load.negative])] + float(load.minimum_v) - 1e-12
+        self.assertFalse(assess_reference(self.dev,reading.network,[*samples[:-1],(tag,lower,current)]).feasible)
+        over = current.copy()
+        via = next(i for i,e in enumerate(reading.network.edges) if e.layer=="V1")
+        over[via] = -float(reading.network.edges[via].capacity)-1e-12
+        self.assertFalse(assess_reference(self.dev,reading.network,[*samples[:-1],(tag,voltage,over)]).feasible)
+        over[via] = float("nan")
+        with self.assertRaisesRegex(ValueError, "Invalid reference"):
+            assess_reference(self.dev,reading.network,[*samples[:-1],(tag,voltage,over)])
+
+    def test_final_verification_rejects_an_optimizer_false_pass(self):
+        evaluation, status, _ = run_method(self.hold, "uniform")
+        self.assertEqual(status,"search-exhausted")
+        reading = evaluation.incumbent
+        fabricated = replace(reading,margin=np.full_like(reading.margin,.01))
+        self.assertTrue(fabricated.feasible)
+        with TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, "reference EM/IR feasibility"):
+                verified_layout(self.hold,fabricated,Path(tmp)/"candidate.gds")
 
     def test_placed_ip_and_pin_edit_force_new_extraction(self):
         old=extract(self.dev,layout(self.dev,self.start))

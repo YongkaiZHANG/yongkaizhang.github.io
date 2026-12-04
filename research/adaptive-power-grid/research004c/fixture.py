@@ -10,6 +10,8 @@ from research004.catalog import Box, Metal, TechnologyProfile
 
 PROFILE = TechnologyProfile.load("explicit-caps-v1")
 DIRECTIONS = {"M1": "horizontal", "M2": "vertical"}
+NOMINAL_RAILS = (("core.VDD", Fraction(1)), ("core.VSS", Fraction(0)),
+                 ("io.VDD", Fraction(".8")), ("io.VSS", Fraction(0)))
 VIA_OHMS = Fraction("0.8")
 VIA_AMP = Fraction("0.0012")
 DERATING = Fraction("0.95")
@@ -54,6 +56,7 @@ class Fixture:
     mandatory: tuple[Strip, ...]
     alternatives: tuple[tuple[Strip, ...], ...]
     obstacles: tuple[Metal, ...]
+    nominal_rails_v: tuple[tuple[str, Fraction], ...]
     area_cap: int | None = None
 
     @property
@@ -88,11 +91,9 @@ def make_fixture(name, split, dimensions, macros, loads, *, blockage=True):
              "io.VDD": track(size_y - 2600), "io.VSS": track(size_y - 1500)}
     strips = [Strip(net, net, "M1", y, 80, size_x-80) for net, y in rails.items()]
     sources = []
+    nominals = dict(NOMINAL_RAILS)
     for net, y in rails.items():
-        domain, kind = net.split(".")
-        voltage = Fraction("1") if domain == "core" else Fraction(".8")
-        if kind == "VSS":
-            voltage = Fraction(0)
+        voltage = nominals[net]
         # Asymmetric return has one feed. Core supply has two feed points.
         xs = (128, size_x-128) if net == "core.VDD" else ((size_x-128,) if net == "io.VSS" else (128,))
         for i, x in enumerate(xs):
@@ -129,7 +130,7 @@ def make_fixture(name, split, dimensions, macros, loads, *, blockage=True):
         y = track(size_y-3170)
         obstacles = (Metal("keepout","M1",Box(size_x//2-88,y-70,size_x//2+88,y+70)),)
     result = Fixture(name,split,grid,tuple(instances),tuple(sources),tuple(ports),
-                     tuple(loads),tuple(strips),alternatives,obstacles)
+                     tuple(loads),tuple(strips),alternatives,obstacles,NOMINAL_RAILS)
     validate(result)
     return result
 
@@ -139,6 +140,12 @@ def validate(fixture):
     by_name = {pin.name: pin for pin in pins}
     if len(by_name)!=len(pins):
         raise ValueError("Duplicate physical terminal")
+    nominals = dict(fixture.nominal_rails_v)
+    if (len(nominals) != len(fixture.nominal_rails_v)
+            or set(nominals) != {pin.net for pin in pins}
+            or set(nominals) != {pin.net for pin, _ in fixture.sources}
+            or any(voltage != nominals[pin.net] for pin, voltage in fixture.sources)):
+        raise ValueError("Nominal rails must cover every terminal and match ideal fixture sources")
     if len({s.name for s in fixture.strips}) != len(fixture.strips):
         raise ValueError("Duplicate routing resource")
     if (not fixture.scenarios_ua or len({name for name,_ in fixture.scenarios_ua}) != len(fixture.scenarios_ua)
