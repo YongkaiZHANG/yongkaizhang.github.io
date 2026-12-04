@@ -252,7 +252,13 @@ def main():
     args=parser.parse_args()
     run(args.out)
     if args.check:
-        if (args.out/"results.json").read_bytes()!=(ROOT/"results.json").read_bytes():
+        from difflib import unified_diff
+        from itertools import islice
+        actual = (args.out/"results.json").read_text()
+        expected = (ROOT/"results.json").read_text()
+        if actual != expected:
+            difference = unified_diff(expected.splitlines(), actual.splitlines(), fromfile="published", tofile="reproduced")
+            print("\n".join(islice(difference, 36)))
             raise SystemExit("Reproduced multi-IP results differ")
         with ZipFile(args.out/"layouts.zip") as a, ZipFile(ROOT/"layouts.zip") as b:
             if a.namelist()!=b.namelist() or any(a.read(n)!=b.read(n) for n in a.namelist()):
