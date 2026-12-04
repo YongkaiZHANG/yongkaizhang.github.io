@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from . import synthesize
 from .__main__ import export_result
-from .benchmark_integration import baseline
+from .benchmark_integration import baseline, compare_results
 from .integration import Cut, Wire, coordinates, improve, parse
 from research004.catalog import Box
 from .verify_integration import evaluate, gds_check, gds_readback, spice
@@ -153,6 +153,20 @@ class IntegrationTests(unittest.TestCase):
         self.assertLess(result["resources"]["metal_area_dbu2"],initial["resources"]["metal_area_dbu2"])
         self.assertLessEqual(result["resources"]["via_cuts"],initial["resources"]["via_cuts"])
         gds_check(model,new_wires,new_cuts,result)
+
+    def test_reproduction_tolerates_only_one_serialized_node_voltage_step(self):
+        saved={"observations":{"burst":{"voltage":[0.799336112],"delivered_v":0.799336112}},
+               "layout":"route-a"}
+        current=deepcopy(saved)
+        current["observations"]["burst"]["voltage"][0]=0.799336113
+        compare_results(saved,current)
+        current["observations"]["burst"]["voltage"][0]=0.799336114
+        with self.assertRaisesRegex(ValueError,"voltage"):
+            compare_results(saved,current)
+        current["observations"]["burst"]["voltage"][0]=0.799336112
+        current["observations"]["burst"]["delivered_v"]=0.799336113
+        with self.assertRaisesRegex(ValueError,"delivered_v"):
+            compare_results(saved,current)
 
     def test_gds_bindings_reject_moved_blockage(self):
         with TemporaryDirectory() as tmp:

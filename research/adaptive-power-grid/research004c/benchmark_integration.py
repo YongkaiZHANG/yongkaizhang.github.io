@@ -4,6 +4,7 @@ import argparse
 from copy import deepcopy
 from hashlib import sha256
 import json
+from math import isclose
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
@@ -131,6 +132,28 @@ def run(output,repeats):
     archive(output/"layouts.zip",files)
 
 
+def compare_results(expected,reproduced,path=()):
+    """Require exact evidence except for one displayed node-voltage step."""
+    if expected==reproduced:
+        return
+    if isinstance(expected,dict) and isinstance(reproduced,dict) and expected.keys()==reproduced.keys():
+        for key,value in expected.items():
+            compare_results(value,reproduced[key],(*path,key))
+        return
+    if isinstance(expected,list) and isinstance(reproduced,list) and len(expected)==len(reproduced):
+        for index,(left,right) in enumerate(zip(expected,reproduced,strict=True)):
+            compare_results(left,right,(*path,index))
+        return
+    # CHOLMOD can put an exact half-step on different sides of display
+    # rounding across architectures. Leave pass/fail and the solver checks exact.
+    if (path[-2:-1]==("voltage",) and "observations" in path
+            and type(expected) in (float,int) and type(reproduced) in (float,int)
+            and isclose(expected,reproduced,abs_tol=1.000001e-9,rel_tol=0)):
+        return
+    location="/".join(map(str,path))
+    raise ValueError(f"Generated integration evidence differs at {location}")
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
@@ -141,8 +164,9 @@ def main():
         parser.error("--repeats must be positive")
     run(args.out,args.repeats)
     if args.check:
-        if (args.out/"results.json").read_bytes()!=(HERE/"results.json").read_bytes():
-            raise SystemExit("Generated integration evidence differs")
+        reference=json.loads((HERE/"results.json").read_text())
+        generated=json.loads((args.out/"results.json").read_text())
+        compare_results(reference,generated)
         with ZipFile(args.out/"layouts.zip") as a,ZipFile(HERE/"layouts.zip") as b:
             if a.namelist()!=b.namelist() or any(a.read(n)!=b.read(n) for n in a.namelist()):
                 raise SystemExit("Generated integration GDS differs")
