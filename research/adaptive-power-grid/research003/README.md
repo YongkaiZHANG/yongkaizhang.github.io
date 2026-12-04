@@ -26,12 +26,12 @@ python -m research003.benchmark --output /tmp/research003-rerun.json
 python -m research003.plot
 ```
 
-Ubuntu 24.04 CI installs the distro `libsuitesparse-dev` and `ngspice` packages and records versions in the job and smoke artifact. The full benchmark timing is model and host specific. The plot command consumes the frozen `results.json` in this directory.
+Ubuntu 24.04 CI installs the distro `libsuitesparse-dev` and `ngspice` packages and records versions in the job and smoke artifact. The full benchmark timing is model and host specific. The plot command consumes the frozen `results.json` in this directory. Its hashes and the downloadable source archive refer to the measured revision `ac5180cb42e82f0938318985bbb0b0d7cc7cbe34`. Use the current checkout to reproduce the additional pre-merge safeguards. The archived timings exclude those additional checks.
 
 ## Models and versioned inputs
 
 - `fixtures.json` defines version 1 of the synthetic tile manifest. Geometry is integer DBU, with exact decimal DBU/pitch and an explicit manufacturing step. IP master boxes and pins stay in master coordinates and are transformed by an explicit orientation and integer offset. Allocation, hard box, halo and per-layer blockages remain distinct. Net names are explicit IDs. Global supply aliases are not inferred.
-- Templates in this milestone carry four side signatures. A cross-section is identified by its absolute transverse coordinate, layer, net and width. A seam is checked from both sides. Partial edge tile area is clipped to the die. The template is a catalog/preflight reference, with no foundry polygon extraction.
+- Templates in this milestone carry four side signatures. A cross-section is identified by its absolute transverse coordinate, layer, net and width. A seam is checked from both sides. Partial edge tile area is clipped to the die. The checker verifies declared interface compatibility. Full physical DRC and polygon extraction are outside its scope.
 - The affine graph consumes ordered endpoints, source traces and signed injection columns. The versioned Research 002 workload and R002 material catalog translate to the same graph for all backends. Rank modifications use stamps in the original order; the solver owns its permutation. No ports, loads, or sources are reinterpreted when switching solvers.
 - The result records inputs, allocation bounds and transformed pins, per-probe oracle deltas, fallback reasons, partition statistics, search outcomes and certificate performance. Times are in seconds, residuals are scaled by maximum component-wise absolute equation terms, and conductance, voltage and current use S, V and A. Raw traces contain candidate catalog indices. The voltage guardband is applied to the declared synthetic floor.
 

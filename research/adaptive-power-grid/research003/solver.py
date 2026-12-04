@@ -97,6 +97,8 @@ def same_pattern(A,B):
 
 
 class Backend:
+    REFRESH_AFTER = 32
+    STAMP_TOL = 1e-12
     METHODS = ('superlu','cholmod_fresh','cholmod_symbolic','cholmod_update')
 
     def __init__(self,system,method):
@@ -142,6 +144,20 @@ class Backend:
             t = perf_counter()
             F.cholesky_inplace(K)
             stage['numeric_s'] += perf_counter()-t
+        elif update and state.updates >= self.REFRESH_AFTER:
+            t = perf_counter()
+            rebuilt_K, rebuilt_rhs = sys.stamp(g)
+            delta = (K - rebuilt_K).tocoo()
+            reference = np.asarray(rebuilt_K[delta.row, delta.col]).ravel() if delta.nnz else np.empty(0)
+            matrix_ok = np.all(np.abs(delta.data) <= self.STAMP_TOL * (1 + np.abs(reference)))
+            rhs_ok = np.allclose(rhs, rebuilt_rhs, rtol=self.STAMP_TOL, atol=self.STAMP_TOL)
+            stage['stamp_check_s'] = perf_counter()-t
+            stage['stamp_check_matrix_max_S'] = float(np.max(np.abs(delta.data), initial=0.))
+            stage['stamp_check_rhs_max_A'] = float(np.max(np.abs(rhs - rebuilt_rhs), initial=0.))
+            fallback = 'periodic_refactor' if matrix_ok and rhs_ok else 'stamp_drift'
+            K,rhs = rebuilt_K,rebuilt_rhs
+            F = fresh_cholmod()
+            path = 'cholmod_fresh'
         elif update:
             t = perf_counter()
             ix = np.flatnonzero(g!=state.g)
@@ -149,10 +165,6 @@ class Backend:
             d = g[ix]-state.g[ix]
             B = sys.A[ix].T.tocsc()
             try:
-                # A floating component was rejected before this point. Rebuild to
-                # shed accumulated fill and rounding after 32 committed updates.
-                if state.updates>=32:
-                    raise ValueError('periodic_refactor')
                 F = state.factor.copy()
                 stage['copy_s'] += perf_counter()-t
                 positive = d>0

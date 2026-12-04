@@ -3,8 +3,13 @@ from dataclasses import replace
 
 import numpy as np
 
+from research002.certify import compress
+from research002.circuit import compile_ip
+from research002.mesh import Mesh, Workload, load_fixture
+
 from .benchmark import compare, seam_circuit, tile_fixture
 from .partition import Partition
+from .safety import SafetyVerifier
 from .solver import Backend, Graph, System
 from .tiles import Box, Instance, Transform, verify_templates
 
@@ -56,10 +61,64 @@ class GateATest(unittest.TestCase):
             compare(self.system,result,candidate,reference.propose(candidate))
             if i%4:
                 counts.append(result.diagnostics['fallback'])
+                if result.diagnostics['fallback'] == 'periodic_refactor':
+                    self.assertLessEqual(result.diagnostics['stamp_check_matrix_max_S'], 1e-12)
+                    self.assertLessEqual(result.diagnostics['stamp_check_rhs_max_A'], 1e-12)
+                    self.assertEqual(result.updates, 0)
                 backend.commit(result)
             else:
                 self.assertIs(backend.incumbent,before)
         self.assertIn('periodic_refactor',counts)
+
+    def test_periodic_stamp_check_rebuilds_corrupted_state(self):
+        for field in ('K', 'rhs'):
+            with self.subTest(field=field):
+                backend = Backend(self.system, 'cholmod_update')
+                original = backend.propose(self.g)
+                original.updates = backend.REFRESH_AFTER
+                if field == 'K':
+                    original.K[0, 0] += 1e-6
+                else:
+                    original.rhs[0, 1] += 1e-6  # Nonconstant workload column.
+                backend.commit(original)
+                g = self.g.copy()
+                g[1] += .2
+                candidate = backend.propose(g)
+                fresh = Backend(self.system, 'superlu').propose(g)
+                self.assertEqual(candidate.diagnostics['fallback'], 'stamp_drift')
+                self.assertGreater(candidate.diagnostics[
+                    'stamp_check_matrix_max_S' if field == 'K' else 'stamp_check_rhs_max_A'], 9e-7)
+                compare(self.system, candidate, g, fresh)
+                self.assertIs(backend.incumbent, original)
+                backend.commit(candidate)
+                self.assertEqual(backend.incumbent.updates, 0)
+
+    def test_safety_verifier_rejects_malformed_or_partial_workload(self):
+        spec = load_fixture()
+        workload = Workload(spec['workload'])
+        ip = Mesh(spec, spec['cases'][0]).bindings[0].ip
+        model = compile_ip(ip)
+        package = compress(ip, model, workload)
+        verifier = SafetyVerifier(ip, workload, package, model.fingerprint)
+        fallback = SafetyVerifier(ip, workload, package, 'stale')
+        ports = np.array([[1., 0., 0.], [1., 0., 0.], [0., 0., 0.], [0., 0., 0.]])
+        samples = verifier.samples(ports)
+        self.assertEqual(verifier.status, 'verified')
+        self.assertEqual(verifier.test(samples[::-1])[0], verifier.full(samples))
+        self.assertEqual(fallback.test(samples)[1], 'invalid_certificate')
+
+        duplicate = samples.copy()
+        duplicate[-1] = samples[0]
+        for bad in (samples[:0], samples[:, :-1], samples[0], samples[..., None],
+                    np.full_like(samples, np.nan), np.full_like(samples, np.inf),
+                    samples.astype(complex) + 1j, samples[1:], duplicate):
+            for check in (verifier.full, verifier.test, fallback.test):
+                with self.subTest(shape=bad.shape, method=check.__name__):
+                    with self.assertRaises(ValueError):
+                        check(bad)
+        for bad_ports in (ports[:, :-1], ports.T, np.full_like(ports, np.nan)):
+            with self.assertRaises(ValueError):
+                verifier.samples(bad_ports)
 
     def test_near_singularity_and_disconnect(self):
         graph=Graph(((0,1),),((0.,),(-1e-15,)),((0,(1.,)),))

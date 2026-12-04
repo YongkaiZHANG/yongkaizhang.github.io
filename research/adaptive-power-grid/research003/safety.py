@@ -12,8 +12,14 @@ from research002.circuit import compile_ip
 class SafetyVerifier:
     def __init__(self,ip,workload,package,expected_revision):
         self.model = compile_ip(ip)
-        self.workload = workload
+        self.port_count = ip.ports
         self.F,self.h,labels = safety_rows(ip,self.model)
+        vertices = np.asarray(workload.vertices, dtype=float)
+        if (vertices.ndim != 2 or not len(vertices) or vertices.shape[1] != self.F.shape[1] - ip.ports + 1 or
+            not np.isfinite(vertices).all() or not np.all(vertices[:, 0] == 1)):
+            raise ValueError('Expected finite required workload vertices with a constant column')
+        self.vertices = vertices.copy()
+        self.required_workloads = frozenset(map(tuple, vertices[:, 1:]))
         self.retained = None
         try:
             if self.model.fingerprint!=expected_revision or package['status']!='verified':
@@ -48,22 +54,42 @@ class SafetyVerifier:
         except (ValueError,TypeError,KeyError,IndexError):
             self.status='invalid_certificate'
 
-    def full(self,samples):
+    def _checked_samples(self, samples):
+        if np.iscomplexobj(samples):
+            raise ValueError('Expected real samples')
+        samples = np.asarray(samples, dtype=float)
+        if (samples.ndim != 2 or not len(samples) or samples.shape[1] != self.F.shape[1] or
+            not np.isfinite(samples).all()):
+            raise ValueError('Expected nonempty, finite port and workload samples of the required width')
+        if not self.required_workloads.issubset(map(tuple, samples[:, self.port_count:])):
+            raise ValueError('Samples omit a required workload vertex')
+        return samples
+
+    def _full(self, samples):
         return bool(np.all(samples@self.F.T<=self.h))
 
+    def full(self,samples):
+        return self._full(self._checked_samples(samples))
+
     def test(self,samples):
+        samples = self._checked_samples(samples)
         if self.retained is None:
-            return self.full(samples),'invalid_certificate'
+            return self._full(samples),'invalid_certificate'
         if (np.any(samples[:,:4]<self.box[:4,0]+2e-10) or np.any(samples[:,:4]>self.box[:4,1]-2e-10) or
             np.any(samples[:,4:]<self.box[4:,0]) or np.any(samples[:,4:]>self.box[4:,1]) or
             np.any(samples@self.C.T>self.d)):
-            return self.full(samples),'outside_domain'
+            return self._full(samples),'outside_domain'
         A,b=self.retained
         return bool(np.all(samples@A.T<=b)),'retained'
 
     def samples(self,affine_ports):
-        z=self.workload.vertices
-        return np.column_stack((z@affine_ports.T,z[:,1:]))
+        z=self.vertices
+        if np.iscomplexobj(affine_ports):
+            raise ValueError('Expected real affine port coefficients')
+        affine_ports = np.asarray(affine_ports, dtype=float)
+        if affine_ports.shape != (self.port_count, z.shape[1]) or not np.isfinite(affine_ports).all():
+            raise ValueError('Expected finite affine port coefficients of the required shape')
+        return self._checked_samples(np.column_stack((z@affine_ports.T,z[:,1:])))
 
 
 def comparison(ip,workload,port_columns):

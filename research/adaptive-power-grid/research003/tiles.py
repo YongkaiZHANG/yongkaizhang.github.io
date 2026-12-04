@@ -186,6 +186,10 @@ class Template:
 
 
 def verify_templates(grid,templates,allowed_layers,deny=()):
+    """Check declared seam compatibility and local blockage intersections.
+
+    This preflight does not extract layout polygons or perform full physical DRC.
+    """
     for (i,j),template in templates.items():
         tile = grid.legal_tile((i,j))
         raw = grid.region((i,j,i+1,j+1))
