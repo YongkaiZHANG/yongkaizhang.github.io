@@ -1,0 +1,284 @@
+{
+  "problem": {
+    "version": 1,
+    "die": [
+      0,
+      0,
+      4800,
+      3600
+    ],
+    "domains": {
+      "core": {
+        "supply": "CORE",
+        "return": "RET"
+      },
+      "io": {
+        "supply": "IO",
+        "return": "IORET"
+      }
+    },
+    "ips": {
+      "sensor": {
+        "box": [
+          900,
+          620,
+          1900,
+          1770
+        ],
+        "domain": "core"
+      },
+      "io_phy": {
+        "box": [
+          2600,
+          1810,
+          4000,
+          3000
+        ],
+        "domain": "io"
+      }
+    },
+    "ports": {
+      "core_feed": {
+        "box": [
+          230,
+          280,
+          270,
+          320
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "source_v": 1
+      },
+      "core_feed2": {
+        "box": [
+          4600,
+          280,
+          4640,
+          320
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "source_v": 1
+      },
+      "core_return": {
+        "box": [
+          230,
+          880,
+          270,
+          920
+        ],
+        "net": "RET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "io_feed": {
+        "box": [
+          4520,
+          3280,
+          4560,
+          3320
+        ],
+        "net": "IO",
+        "layer": "M9",
+        "source_v": 0.8
+      },
+      "io_return": {
+        "box": [
+          4520,
+          2680,
+          4560,
+          2720
+        ],
+        "net": "IORET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "sensor_a+": {
+        "box": [
+          1230,
+          1480,
+          1270,
+          1520
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "sensor"
+      },
+      "sensor_a-": {
+        "box": [
+          1230,
+          880,
+          1270,
+          920
+        ],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "sensor"
+      },
+      "sensor_b+": {
+        "box": [
+          1690,
+          1480,
+          1730,
+          1520
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "sensor"
+      },
+      "sensor_b-": {
+        "box": [
+          1690,
+          880,
+          1730,
+          920
+        ],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "sensor"
+      },
+      "io+": {
+        "box": [
+          3180,
+          2080,
+          3220,
+          2120
+        ],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_phy"
+      },
+      "io-": {
+        "box": [
+          3180,
+          2680,
+          3220,
+          2720
+        ],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_phy"
+      }
+    },
+    "transfers": {
+      "sensor_a": {
+        "supply": "sensor_a+",
+        "return": "sensor_a-",
+        "minimum_v": 0.94
+      },
+      "sensor_b": {
+        "supply": "sensor_b+",
+        "return": "sensor_b-",
+        "minimum_v": 0.941
+      },
+      "io_phy": {
+        "supply": "io+",
+        "return": "io-",
+        "minimum_v": 0.75
+      }
+    },
+    "scenarios": {
+      "capture": {
+        "sensor_a": 0.00092,
+        "sensor_b": 0.00048,
+        "io_phy": 0.00048
+      },
+      "stream": {
+        "sensor_a": 0.00053,
+        "sensor_b": 0.00076,
+        "io_phy": 0.00079
+      }
+    },
+    "blockages": [
+      {
+        "layer": "M9",
+        "box": [
+          560,
+          820,
+          590,
+          970
+        ]
+      },
+      {
+        "layer": "M10",
+        "box": [
+          2380,
+          1830,
+          2630,
+          2500
+        ]
+      }
+    ]
+  },
+  "constraints": {
+    "version": 1,
+    "dbu_um": 0.01,
+    "manufacturing_grid": 1,
+    "capacity_derating": 0.05,
+    "max_metal_area": 18000000,
+    "max_via_cuts": 120,
+    "attempts": 18,
+    "provenance": "Synthetic engineering exercise. Upper-metal names and public-style dimensions are illustrative; all capacity and geometry inputs are explicit assumptions.",
+    "layers": {
+      "M9": {
+        "pitch": 600,
+        "phase": 300,
+        "widths": [
+          120,
+          200,
+          320
+        ],
+        "spacing": 80,
+        "sheet_ohms": 0.03,
+        "amp_per_um": 0.00085,
+        "direction": "H",
+        "gds": 9
+      },
+      "M10": {
+        "pitch": 600,
+        "phase": 300,
+        "widths": [
+          120,
+          200,
+          320
+        ],
+        "spacing": 80,
+        "sheet_ohms": 0.03,
+        "amp_per_um": 0.00085,
+        "direction": "V",
+        "gds": 10
+      }
+    },
+    "vias": {
+      "V9": {
+        "layers": [
+          "M9",
+          "M10"
+        ],
+        "gds": 20,
+        "size": 80,
+        "spacing": 88,
+        "enclosure": [
+          20,
+          20
+        ],
+        "cut_ohms": 0.5,
+        "cut_capacity_a": 0.0014,
+        "arrays": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+name: OpenROAD chip-integration capability probe
+
+on:
+  pull_request:
+    paths:
+      - 'research/adaptive-power-grid/research004c/upstream/**'
+      - '.github/workflows/pdn-upstream.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  openroad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Run stock PDNGEN and PDNSim on public synthetic upper-metal LEF/DEF
+        run: |
+          mkdir -p "$RUNNER_TEMP/stock-pdn"
+          docker run --rm --entrypoint bash -v "$PWD:/src:ro" -v "$RUNNER_TEMP/stock-pdn:/out"             openroad/orfs@sha256:1293f4c35c3035974dbd9cc4ef9e78796e78ccc28eb513ab1e351f24573c7490             -c 'set -eo pipefail; openroad -version; export STOCK_PDN_OUT=/out; openroad -exit /src/research/adaptive-power-grid/research004c/upstream/stock.tcl | tee /out/openroad.log'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: openroad-upper-metal-probe
+          path: ${{ runner.temp }}/stock-pdn/
