@@ -59,3 +59,10 @@ jobs:
           path: test-artifacts/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Attach desktop and mobile research views
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: research-results-browser-screenshots
+          path: test-artifacts/research-results-*.png
+          if-no-files-found: error

@@ -1,0 +1,2394 @@
+{
+  "cases": [
+    {
+      "explanation": "One strap per rail is capped at 8 mA. At 12 mA, two legally spaced straps recover capacity.",
+      "guardband": [
+        {
+          "area": 0.12,
+          "derating": 0.0,
+          "feasible_count": 9,
+          "fixed_utilization": 1.0
+        },
+        {
+          "area": null,
+          "derating": 0.01,
+          "feasible_count": 0,
+          "fixed_utilization": 1.0101010101010102
+        },
+        {
+          "area": null,
+          "derating": 0.05,
+          "feasible_count": 0,
+          "fixed_utilization": 1.0526315789473684
+        },
+        {
+          "area": null,
+          "derating": 0.1,
+          "feasible_count": 0,
+          "fixed_utilization": 1.1111111111111112
+        }
+      ],
+      "id": "parallel-recovery",
+      "methods": [
+        {
+          "area": null,
+          "assignments": 49,
+          "id": "width_only",
+          "label": "Width only",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        },
+        {
+          "area": 0.12,
+          "assignments": 256,
+          "id": "topology",
+          "label": "Parallel topology",
+          "layout": "8d651410b23c2f5c-0",
+          "margin_mv": 28.0,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                3.3333333333333335,
+                6.666666666666667,
+                -3.3333333333333335,
+                -6.666666666666667
+              ],
+              "delivered_v": 0.9733333333333334,
+              "voltage": [
+                1,
+                0.9866666666666667,
+                1,
+                0.9866666666666667,
+                0,
+                0.013333333333333334,
+                0,
+                0.013333333333333334
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                4.0,
+                8.0,
+                -4.0,
+                -8.0
+              ],
+              "delivered_v": 0.968,
+              "voltage": [
+                1,
+                0.984,
+                1,
+                0.984,
+                0,
+                0.016,
+                0,
+                0.016
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        }
+      ],
+      "scenarios": {
+        "nominal": "10 mA",
+        "peak": "12 mA"
+      },
+      "shared_runtime_ms": 46.410541981458664
+    },
+    {
+      "explanation": "Demand is 18 mA. Even optimistically assigning both eligible maximum-width tracks gives at most 16 mA per rail.",
+      "guardband": [],
+      "id": "finite-catalog-infeasible",
+      "methods": [
+        {
+          "area": null,
+          "assignments": 49,
+          "id": "width_only",
+          "label": "Width only",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        },
+        {
+          "area": null,
+          "assignments": 256,
+          "id": "topology",
+          "label": "Parallel topology",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        }
+      ],
+      "scenarios": {
+        "nominal": "10 mA",
+        "peak": "18 mA"
+      },
+      "shared_runtime_ms": 46.27295793034136
+    },
+    {
+      "explanation": "The keepout reduces the available width on one supply track. Two narrower straps still meet the 11 mA workload.",
+      "guardband": [
+        {
+          "area": 0.12,
+          "derating": 0.0,
+          "feasible_count": 6,
+          "fixed_utilization": 0.9166666666666666
+        },
+        {
+          "area": 0.12,
+          "derating": 0.01,
+          "feasible_count": 6,
+          "fixed_utilization": 0.9259259259259259
+        },
+        {
+          "area": 0.12,
+          "derating": 0.05,
+          "feasible_count": 6,
+          "fixed_utilization": 0.9649122807017544
+        },
+        {
+          "area": null,
+          "derating": 0.1,
+          "feasible_count": 0,
+          "fixed_utilization": 1.0185185185185186
+        }
+      ],
+      "id": "narrow-corridor",
+      "methods": [
+        {
+          "area": null,
+          "assignments": 42,
+          "id": "width_only",
+          "label": "Width only",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        },
+        {
+          "area": 0.12,
+          "assignments": 192,
+          "id": "topology",
+          "label": "Parallel topology",
+          "layout": "136330a6a444444e-0",
+          "margin_mv": 30.666666666666664,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                4.0,
+                4.0,
+                -2.6666666666666665,
+                -5.333333333333333
+              ],
+              "delivered_v": 0.9786666666666667,
+              "voltage": [
+                1,
+                0.9893333333333333,
+                1,
+                0.9893333333333333,
+                0,
+                0.010666666666666666,
+                0,
+                0.010666666666666666
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                5.5,
+                5.5,
+                -3.6666666666666665,
+                -7.333333333333333
+              ],
+              "delivered_v": 0.9706666666666667,
+              "voltage": [
+                1,
+                0.9853333333333333,
+                1,
+                0.9853333333333333,
+                0,
+                0.014666666666666666,
+                0,
+                0.014666666666666666
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        },
+        {
+          "area": 0.12,
+          "id": "guard-0.01",
+          "label": "Reoptimized at 1%",
+          "layout": "136330a6a444444e-0.01",
+          "margin_mv": 30.66666667,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                4.0,
+                4.0,
+                -2.6666666666666665,
+                -5.333333333333333
+              ],
+              "delivered_v": 0.9786666666666667,
+              "voltage": [
+                1,
+                0.9893333333333333,
+                1,
+                0.9893333333333333,
+                0,
+                0.010666666666666666,
+                0,
+                0.010666666666666666
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                5.5,
+                5.5,
+                -3.6666666666666665,
+                -7.333333333333333
+              ],
+              "delivered_v": 0.9706666666666667,
+              "voltage": [
+                1,
+                0.9853333333333333,
+                1,
+                0.9853333333333333,
+                0,
+                0.014666666666666666,
+                0,
+                0.014666666666666666
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        },
+        {
+          "area": 0.12,
+          "id": "guard-0.05",
+          "label": "Reoptimized at 5%",
+          "layout": "136330a6a444444e-0.05",
+          "margin_mv": 30.66666667,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                4.0,
+                4.0,
+                -2.6666666666666665,
+                -5.333333333333333
+              ],
+              "delivered_v": 0.9786666666666667,
+              "voltage": [
+                1,
+                0.9893333333333333,
+                1,
+                0.9893333333333333,
+                0,
+                0.010666666666666666,
+                0,
+                0.010666666666666666
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                5.5,
+                5.5,
+                -3.6666666666666665,
+                -7.333333333333333
+              ],
+              "delivered_v": 0.9706666666666667,
+              "voltage": [
+                1,
+                0.9853333333333333,
+                1,
+                0.9853333333333333,
+                0,
+                0.014666666666666666,
+                0,
+                0.014666666666666666
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        }
+      ],
+      "scenarios": {
+        "nominal": "8 mA",
+        "peak": "11 mA"
+      },
+      "shared_runtime_ms": 40.74941715225577
+    },
+    {
+      "explanation": "Each domain needs two supply tracks at peak, while both domains share only three. Independent rail bounds cannot certify joint feasibility.",
+      "guardband": [],
+      "id": "competing-domains",
+      "methods": [
+        {
+          "area": null,
+          "assignments": 1600,
+          "id": "width_only",
+          "label": "Width only",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        },
+        {
+          "area": null,
+          "assignments": 12544,
+          "id": "topology",
+          "label": "Parallel topology",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        }
+      ],
+      "scenarios": {
+        "D0-peak": "12 / 6 mA",
+        "D1-peak": "6 / 12 mA",
+        "simultaneous": "12 / 12 mA"
+      },
+      "shared_runtime_ms": 2835.3898329660296
+    },
+    {
+      "explanation": "The layout satisfies the declared public geometry subset at 16 mA using a synthetic current proxy. A single legal strap cannot carry that workload.",
+      "guardband": [
+        {
+          "area": 0.48,
+          "derating": 0.0,
+          "feasible_count": 1088,
+          "fixed_utilization": 1.0
+        },
+        {
+          "area": 0.504,
+          "derating": 0.01,
+          "feasible_count": 961,
+          "fixed_utilization": 1.0101010101010102
+        },
+        {
+          "area": 0.522,
+          "derating": 0.05,
+          "feasible_count": 841,
+          "fixed_utilization": 1.0526315789473684
+        },
+        {
+          "area": 0.546,
+          "derating": 0.1,
+          "feasible_count": 625,
+          "fixed_utilization": 1.1111111111111112
+        }
+      ],
+      "id": "freepdk45-rectangles",
+      "methods": [
+        {
+          "area": null,
+          "assignments": 225,
+          "id": "width_only",
+          "label": "Width only",
+          "margin_mv": null,
+          "probes": null,
+          "runtime_ms": null,
+          "status": "infeasible"
+        },
+        {
+          "area": 0.48,
+          "assignments": 4096,
+          "id": "topology",
+          "label": "Parallel topology",
+          "layout": "77034e6597cf0a7f-0",
+          "margin_mv": 40.800000000000004,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                6.0,
+                6.0,
+                -4.2,
+                -7.8
+              ],
+              "delivered_v": 0.9856,
+              "voltage": [
+                1,
+                0.9928,
+                1,
+                0.9928,
+                0,
+                0.0072,
+                0,
+                0.0072
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                8.0,
+                8.0,
+                -5.6,
+                -10.4
+              ],
+              "delivered_v": 0.9808,
+              "voltage": [
+                1,
+                0.9904,
+                1,
+                0.9904,
+                0,
+                0.0096,
+                0,
+                0.0096
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        },
+        {
+          "area": 0.504,
+          "id": "guard-0.01",
+          "label": "Reoptimized at 1%",
+          "layout": "a84afe729f576cdc-0.01",
+          "margin_mv": 41.71428571,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                4.571428571428571,
+                7.428571428571429,
+                -4.571428571428571,
+                -7.428571428571429
+              ],
+              "delivered_v": 0.9862857142857143,
+              "voltage": [
+                1,
+                0.9931428571428571,
+                1,
+                0.9931428571428571,
+                0,
+                0.006857142857142857,
+                0,
+                0.006857142857142857
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                6.095238095238095,
+                9.904761904761905,
+                -6.095238095238095,
+                -9.904761904761905
+              ],
+              "delivered_v": 0.9817142857142858,
+              "voltage": [
+                1,
+                0.9908571428571429,
+                1,
+                0.9908571428571429,
+                0,
+                0.009142857142857144,
+                0,
+                0.009142857142857144
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        },
+        {
+          "area": 0.522,
+          "id": "guard-0.05",
+          "label": "Reoptimized at 5%",
+          "layout": "9d48436af6f4959e-0.05",
+          "margin_mv": 42.34249471,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                3.627906976744186,
+                8.372093023255815,
+                -3.8181818181818183,
+                -8.181818181818182
+              ],
+              "delivered_v": 0.9867568710359408,
+              "voltage": [
+                1,
+                0.9933023255813953,
+                1,
+                0.9933023255813953,
+                0,
+                0.006545454545454545,
+                0,
+                0.006545454545454545
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                4.837209302325581,
+                11.162790697674419,
+                -5.090909090909091,
+                -10.909090909090908
+              ],
+              "delivered_v": 0.9823424947145878,
+              "voltage": [
+                1,
+                0.9910697674418605,
+                1,
+                0.9910697674418605,
+                0,
+                0.008727272727272728,
+                0,
+                0.008727272727272728
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        },
+        {
+          "area": 0.546,
+          "id": "guard-0.1",
+          "label": "Reoptimized at 10%",
+          "layout": "1fd3d64a48331c6d-0.1",
+          "margin_mv": 43.11884058,
+          "observations": {
+            "nominal": {
+              "current_ma": [
+                3.466666666666667,
+                8.533333333333333,
+                -3.652173913043478,
+                -8.347826086956522
+              ],
+              "delivered_v": 0.9873391304347826,
+              "voltage": [
+                1,
+                0.9936,
+                1,
+                0.9936,
+                0,
+                0.006260869565217392,
+                0,
+                0.006260869565217392
+              ]
+            },
+            "peak": {
+              "current_ma": [
+                4.622222222222222,
+                11.377777777777778,
+                -4.869565217391305,
+                -11.130434782608695
+              ],
+              "delivered_v": 0.9831188405797101,
+              "voltage": [
+                1,
+                0.9914666666666667,
+                1,
+                0.9914666666666667,
+                0,
+                0.008347826086956521,
+                0,
+                0.008347826086956521
+              ]
+            }
+          },
+          "probes": null,
+          "runtime_ms": null,
+          "status": "feasible"
+        }
+      ],
+      "scenarios": {
+        "nominal": "12 mA",
+        "peak": "16 mA"
+      },
+      "shared_runtime_ms": 713.4153749793768
+    }
+  ],
+  "layouts": {
+    "136330a6a444444e-0": {
+      "boundary": [
+        0,
+        0,
+        400,
+        120
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 6.0,
+          "key": "D0.VDD/M1/12",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 6.0,
+          "key": "D0.VDD/M1/36",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 4.0,
+          "key": "D0.VSS/M1/84",
+          "layer": "M1"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 8.0,
+          "key": "D0.VSS/M1/108",
+          "layer": "M1"
+        }
+      ],
+      "gds": "136330a6a444444e.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            2
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            11,
+            3
+          ],
+          "layer": "M1",
+          "net": "keepout",
+          "type": "obstacle"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 108
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 108
+        }
+      ],
+      "profile": "explicit-caps-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            6,
+            200,
+            18
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            6,
+            400,
+            18
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            30,
+            200,
+            42
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            30,
+            400,
+            42
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            80,
+            200,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            80,
+            400,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            100,
+            200,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            100,
+            400,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            180,
+            51,
+            260,
+            57
+          ],
+          "layer": "M1",
+          "net": "keepout",
+          "role": "obstacle"
+        }
+      ],
+      "seams": [
+        200
+      ],
+      "sha256": "136330a6a444444e79bc6a64d91fb4ea3085abd3b35aac989f8ee52b33427c62"
+    },
+    "136330a6a444444e-0.01": {
+      "boundary": [
+        0,
+        0,
+        400,
+        120
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 5.94,
+          "key": "D0.VDD/M1/12",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 5.94,
+          "key": "D0.VDD/M1/36",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 3.96,
+          "key": "D0.VSS/M1/84",
+          "layer": "M1"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 7.92,
+          "key": "D0.VSS/M1/108",
+          "layer": "M1"
+        }
+      ],
+      "gds": "136330a6a444444e.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            2
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            11,
+            3
+          ],
+          "layer": "M1",
+          "net": "keepout",
+          "type": "obstacle"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 108
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 108
+        }
+      ],
+      "profile": "explicit-caps-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            6,
+            200,
+            18
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            6,
+            400,
+            18
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            30,
+            200,
+            42
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            30,
+            400,
+            42
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            80,
+            200,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            80,
+            400,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            100,
+            200,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            100,
+            400,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            180,
+            51,
+            260,
+            57
+          ],
+          "layer": "M1",
+          "net": "keepout",
+          "role": "obstacle"
+        }
+      ],
+      "seams": [
+        200
+      ],
+      "sha256": "136330a6a444444e79bc6a64d91fb4ea3085abd3b35aac989f8ee52b33427c62"
+    },
+    "136330a6a444444e-0.05": {
+      "boundary": [
+        0,
+        0,
+        400,
+        120
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 5.7,
+          "key": "D0.VDD/M1/12",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 5.7,
+          "key": "D0.VDD/M1/36",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 3.8,
+          "key": "D0.VSS/M1/84",
+          "layer": "M1"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 7.6,
+          "key": "D0.VSS/M1/108",
+          "layer": "M1"
+        }
+      ],
+      "gds": "136330a6a444444e.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            2
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            11,
+            3
+          ],
+          "layer": "M1",
+          "net": "keepout",
+          "type": "obstacle"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 108
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 108
+        }
+      ],
+      "profile": "explicit-caps-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            6,
+            200,
+            18
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            6,
+            400,
+            18
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            30,
+            200,
+            42
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            30,
+            400,
+            42
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            80,
+            200,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            80,
+            400,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            100,
+            200,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            100,
+            400,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            180,
+            51,
+            260,
+            57
+          ],
+          "layer": "M1",
+          "net": "keepout",
+          "role": "obstacle"
+        }
+      ],
+      "seams": [
+        200
+      ],
+      "sha256": "136330a6a444444e79bc6a64d91fb4ea3085abd3b35aac989f8ee52b33427c62"
+    },
+    "1fd3d64a48331c6d-0.1": {
+      "boundary": [
+        0,
+        0,
+        480,
+        384
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 4.68,
+          "key": "D0.VDD/M1/32",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 11.52,
+          "key": "D0.VDD/M1/160",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 5.04,
+          "key": "D0.VSS/M2/224",
+          "layer": "M2"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 11.52,
+          "key": "D0.VSS/M2/352",
+          "layer": "M2"
+        }
+      ],
+      "gds": "1fd3d64a48331c6d.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            2
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "type": "metal"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 160
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 160
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 352
+        }
+      ],
+      "profile": "freepdk45-r173-rectangles-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            19,
+            240,
+            45
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            19,
+            480,
+            45
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            128,
+            240,
+            192
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            128,
+            480,
+            192
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            210,
+            240,
+            238
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            210,
+            480,
+            238
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            320,
+            240,
+            384
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            320,
+            480,
+            384
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        }
+      ],
+      "seams": [
+        240
+      ],
+      "sha256": "1fd3d64a48331c6d8b4e89a22f9c2d2c0915345c0af78443ffc0353aec7a2abd"
+    },
+    "77034e6597cf0a7f-0": {
+      "boundary": [
+        0,
+        0,
+        480,
+        384
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 8.0,
+          "key": "D0.VDD/M1/32",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 8.0,
+          "key": "D0.VDD/M1/160",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 5.6,
+          "key": "D0.VSS/M2/224",
+          "layer": "M2"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 10.4,
+          "key": "D0.VSS/M2/352",
+          "layer": "M2"
+        }
+      ],
+      "gds": "77034e6597cf0a7f.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            2
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "type": "metal"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 160
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 160
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 352
+        }
+      ],
+      "profile": "freepdk45-r173-rectangles-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            12,
+            240,
+            52
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            12,
+            480,
+            52
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            140,
+            240,
+            180
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            140,
+            480,
+            180
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            210,
+            240,
+            238
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            210,
+            480,
+            238
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            326,
+            240,
+            378
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            326,
+            480,
+            378
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        }
+      ],
+      "seams": [
+        240
+      ],
+      "sha256": "77034e6597cf0a7ffa19452a2243a17a2f9cb9adb2c0bc9de485605858cd95b8"
+    },
+    "8d651410b23c2f5c-0": {
+      "boundary": [
+        0,
+        0,
+        400,
+        120
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 4.0,
+          "key": "D0.VDD/M1/12",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 8.0,
+          "key": "D0.VDD/M1/36",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 4.0,
+          "key": "D0.VSS/M1/84",
+          "layer": "M1"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 8.0,
+          "key": "D0.VSS/M1/108",
+          "layer": "M1"
+        }
+      ],
+      "gds": "8d651410b23c2f5c.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            2
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "type": "metal"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 12
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 400,
+          "y": 36
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 84
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 108
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VSS load",
+          "x": 400,
+          "y": 108
+        }
+      ],
+      "profile": "explicit-caps-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            8,
+            200,
+            16
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            8,
+            400,
+            16
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            28,
+            200,
+            44
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            28,
+            400,
+            44
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            80,
+            200,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            80,
+            400,
+            88
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            100,
+            200,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            200,
+            100,
+            400,
+            116
+          ],
+          "layer": "M1",
+          "net": "D0.VSS",
+          "role": "metal"
+        }
+      ],
+      "seams": [
+        200
+      ],
+      "sha256": "8d651410b23c2f5c0df27024d39cf88e7c31002966d758163084819fd4a75b53"
+    },
+    "9d48436af6f4959e-0.05": {
+      "boundary": [
+        0,
+        0,
+        480,
+        384
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 4.94,
+          "key": "D0.VDD/M1/32",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 11.4,
+          "key": "D0.VDD/M1/160",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 5.32,
+          "key": "D0.VSS/M2/224",
+          "layer": "M2"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 11.4,
+          "key": "D0.VSS/M2/352",
+          "layer": "M2"
+        }
+      ],
+      "gds": "9d48436af6f4959e.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            2
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "type": "metal"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 160
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 160
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 352
+        }
+      ],
+      "profile": "freepdk45-r173-rectangles-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            19,
+            240,
+            45
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            19,
+            480,
+            45
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            130,
+            240,
+            190
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            130,
+            480,
+            190
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            210,
+            240,
+            238
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            210,
+            480,
+            238
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            322,
+            240,
+            382
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            322,
+            480,
+            382
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        }
+      ],
+      "seams": [
+        240
+      ],
+      "sha256": "9d48436af6f4959e572502d4b5c0af6cd83532dfb63f081dad6fbdf1440d27df"
+    },
+    "a84afe729f576cdc-0.01": {
+      "boundary": [
+        0,
+        0,
+        480,
+        384
+      ],
+      "dbu_nm": 2.5,
+      "edges": [
+        {
+          "a": 0,
+          "b": 1,
+          "capacity_ma": 6.336,
+          "key": "D0.VDD/M1/32",
+          "layer": "M1"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "capacity_ma": 10.296,
+          "key": "D0.VDD/M1/160",
+          "layer": "M1"
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "capacity_ma": 6.336,
+          "key": "D0.VSS/M2/224",
+          "layer": "M2"
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "capacity_ma": 10.296,
+          "key": "D0.VSS/M2/352",
+          "layer": "M2"
+        }
+      ],
+      "gds": "a84afe729f576cdc.gds",
+      "manifest": [
+        {
+          "gds": [
+            100,
+            0
+          ],
+          "type": "boundary"
+        },
+        {
+          "array": [],
+          "gds": [
+            1,
+            1
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "type": "metal"
+        },
+        {
+          "array": [],
+          "gds": [
+            2,
+            2
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "type": "metal"
+        }
+      ],
+      "nodes": [
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 32
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD source",
+          "x": 0,
+          "y": 160
+        },
+        {
+          "layer": "M1",
+          "name": "D0.VDD load",
+          "x": 480,
+          "y": 160
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 224
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS source",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "layer": "M2",
+          "name": "D0.VSS load",
+          "x": 480,
+          "y": 352
+        }
+      ],
+      "profile": "freepdk45-r173-rectangles-v1",
+      "rectangles": [
+        {
+          "box": [
+            0,
+            16,
+            240,
+            48
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            16,
+            480,
+            48
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            134,
+            240,
+            186
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            134,
+            480,
+            186
+          ],
+          "layer": "M1",
+          "net": "D0.VDD",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            208,
+            240,
+            240
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            208,
+            480,
+            240
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            0,
+            326,
+            240,
+            378
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        },
+        {
+          "box": [
+            240,
+            326,
+            480,
+            378
+          ],
+          "layer": "M2",
+          "net": "D0.VSS",
+          "role": "metal"
+        }
+      ],
+      "seams": [
+        240
+      ],
+      "sha256": "a84afe729f576cdc68890e97654ae4fc6d49c805538090929973478ce48501f1"
+    }
+  },
+  "note": "The 004A voltage markers show ideal source and load terminals. Currents use the exact strap model. No electrically active vias were modeled.",
+  "schema": 1,
+  "study": "004A",
+  "time_note": "Median of five shared catalog and enumeration runs. This experiment did not record per-method time or solver probes."
+}

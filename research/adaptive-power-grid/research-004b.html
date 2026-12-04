@@ -25,6 +25,8 @@
   <link rel="icon" href="../../icon.png">
   <link rel="stylesheet" href="../../style.css?v=de0f2ea92bf5d242">
   <script src="../../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
+  <script type="module" src="result-viewer.js?v=876226e63eee167a"></script>
   <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
   <link rel="stylesheet" href="../../portfolio-editorial.css?v=956f3b4b2c258c3b">
 </head>
@@ -67,7 +69,46 @@
         <nav class="research-section-nav actions" aria-label="Research 004B sections">
           <a class="secondary" href="#extraction">Extraction</a><a class="secondary" href="#comparison">Optimizer results</a>
           <a class="secondary" href="#reproduce">Reproduce</a>
+          <a class="secondary" href="#inspect-results">Inspect results</a>
         </nav>
+        <section class="result-viewer" id="inspect-results" data-result-viewer>
+          <h2>Inspect the results</h2>
+          <p data-scope></p>
+          <p data-status role="status">Loading verified evidence…</p>
+          <div data-canvas hidden>
+            <div class="result-controls">
+              <div><label for="view-fixture">Benchmark fixture</label><select id="view-fixture" data-fixture></select></div>
+              <div><label for="view-scenario">Load scenario</label><select id="view-scenario" data-scenario></select></div>
+              <div><label for="view-first">First algorithm</label><select id="view-first" data-first></select></div>
+              <div><label for="view-second">Second algorithm</label><select id="view-second" data-second></select></div>
+              <div><label for="view-mode">View</label><select id="view-mode" data-mode>
+                <option value="layout">GDS layout</option>
+                <option value="voltage">Node voltages</option>
+                <option value="current">Signed current and direction</option>
+                <option value="utilization">Metal and via utilization</option>
+              </select></div>
+              <label>Zoom <input data-zoom type="range" min="1" max="12" value="1" step="0.5"></label>
+              <label>Horizontal position <input data-pan type="range" min="0" max="100" value="50"></label>
+              <label>Vertical position <input data-vertical type="range" min="0" max="100" value="50"></label>
+            </div>
+            <fieldset class="result-layers">
+              <legend>Visible layers</legend>
+              <label><input type="checkbox" value="M1" data-layer checked> M1</label>
+              <label><input type="checkbox" value="M2" data-layer checked> M2</label>
+              <label><input type="checkbox" value="V1" data-layer checked> V1</label>
+            </fieldset>
+            <p data-case-note></p>
+            <p data-display-note></p>
+            <div class="result-svg-legend" data-legend></div>
+            <div class="result-plans" data-plans></div>
+            <div data-metrics></div>
+            <p data-time-note></p>
+            <div data-guard></div>
+          </div>
+          <p class="result-source">Reproduction files include the <a data-evidence href="result-data/results-004b.json" download>display evidence</a> and <a href="result-data/presentation-gds.zip" download>GDS files used for the previews</a>.</p>
+          <noscript><p>Interactive inspection requires JavaScript. The published results and reproduction files are available below.</p></noscript>
+        </section>
+
 
         <section id="extraction">
           <h2>Geometry, connectivity, and branch laws</h2>

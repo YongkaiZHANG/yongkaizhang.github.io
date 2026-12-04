@@ -4,11 +4,17 @@ on:
   pull_request:
     paths:
       - 'research/adaptive-power-grid/research004b/**'
+      - 'research/adaptive-power-grid/research_results.py'
+      - 'research/adaptive-power-grid/test_result_evidence.py'
+      - 'research/adaptive-power-grid/result-data/**'
       - '.github/workflows/research-extraction.yml'
   push:
     branches: [main]
     paths:
       - 'research/adaptive-power-grid/research004b/**'
+      - 'research/adaptive-power-grid/research_results.py'
+      - 'research/adaptive-power-grid/test_result_evidence.py'
+      - 'research/adaptive-power-grid/result-data/**'
       - '.github/workflows/research-extraction.yml'
 
 permissions:
@@ -38,3 +44,5 @@ jobs:
           python -m research004b.benchmark --output "$RUNNER_TEMP/research004b" --check
           python -m research004b.figure "$RUNNER_TEMP/research004b/results.json" "$RUNNER_TEMP/research004b/extracted-rails.svg"
           cmp research004b/extracted-rails.svg "$RUNNER_TEMP/research004b/extracted-rails.svg"
+          python -m unittest test_result_evidence
+          python -m research_results --output "$RUNNER_TEMP/research-results" --check

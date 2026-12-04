@@ -1,3 +1,4 @@
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,8 +6,8 @@ import unittest
 
 from research004.klayout_check import export_gds, inspect
 
-from .extract import cut_capacity, extract, solve
-from .fixture import ALLOCATION, DIE, GRID, PROFILE, Option, geometry, materialize
+from .extract import cut_capacity, extract, pass_limits, solve
+from .fixture import ALLOCATION, DIE, GRID, PROFILE, Option, PINS, geometry, materialize
 from .reference import rail_oracle, spice_reference
 
 
@@ -16,6 +17,28 @@ class ExtractedModelTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.gds = Path(self.tmp.name) / "route.gds"
         self.design = (Option(16, 28), Option(12, 12))
+
+    def test_invalid_load_and_acceptance_vectors(self):
+        manifest, _ = materialize(self.gds, self.design)
+        circuit = extract(self.gds, manifest)
+        for loads in ([], [-1], [float("nan")], [float("inf")], [[1]]):
+            with self.subTest(loads=loads), self.assertRaises(ValueError):
+                solve(circuit, loads)
+        for values in (([], []), ([1], [0, 0]), ([1, float("nan")], [0, 0]), ([1], [-1])):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                pass_limits(*values)
+        self.assertTrue(pass_limits([.94], [1]))
+        self.assertFalse(pass_limits([.94 - 1e-12], [1]))
+        self.assertFalse(pass_limits([.94], [1 + 1e-12]))
+
+    def test_manifest_and_pins_must_match_physical_rails(self):
+        manifest, _ = materialize(self.gds, self.design)
+        with self.assertRaisesRegex(ValueError, "correctly named terminal"):
+            extract(self.gds, manifest, pins=(replace(PINS[0], net="VSS"), *PINS[1:]))
+        relabel = {"VDD": "VSS", "VSS": "VDD"}
+        changed = [dict(entry, net=relabel[entry["net"]]) if "net" in entry else entry for entry in manifest]
+        with self.assertRaisesRegex(ValueError, "physical terminal connectivity"):
+            extract(self.gds, changed)
 
     def test_tile_pitch_and_actual_pins(self):
         self.assertEqual(GRID.pitch, 3552)
