@@ -1,0 +1,41 @@
+{
+  "host": "macOS-26.7.1-arm64-arm-64bit",
+  "method_search": {
+    "capacity-infeasible": {
+      "dcfo_continuation": 2.1415995433926582e-05,
+      "dcfo_direct": 2.6667024940252304e-05,
+      "exhaustive_reference": 0.05225275014527142,
+      "highs_option_milp": 0.0009319169912487268,
+      "projected_adjoint": 0.012610625009983778,
+      "uniform": 0.005822042003273964
+    },
+    "parallel-recovery": {
+      "dcfo_continuation": 0.013997416011989117,
+      "dcfo_direct": 0.010157125070691109,
+      "exhaustive_reference": 0.05288541689515114,
+      "highs_option_milp": 0.002752667060121894,
+      "projected_adjoint": 0.01619070814922452,
+      "uniform": 0.005287000210955739
+    },
+    "voltage-infeasible": {
+      "dcfo_continuation": 0.02183212502859533,
+      "dcfo_direct": 0.012110500130802393,
+      "exhaustive_reference": 0.052485625026747584,
+      "highs_option_milp": 0.000981499906629324,
+      "projected_adjoint": 0.012668833136558533,
+      "uniform": 0.005874249851331115
+    },
+    "width-and-topology": {
+      "dcfo_continuation": 0.006847875192761421,
+      "dcfo_direct": 0.0047800419852137566,
+      "exhaustive_reference": 0.05389212490990758,
+      "highs_option_milp": 0.009420542046427727,
+      "projected_adjoint": 0.005958166904747486,
+      "uniform": 0.0028742081485688686
+    }
+  },
+  "python": "3.12.3",
+  "scope": "one cold setup and one search run per case; reproduction checks excluded from method timings",
+  "shared_catalog_setup": 9.16243812488392,
+  "units": "seconds"
+}

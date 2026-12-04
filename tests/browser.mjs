@@ -292,14 +292,24 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
 
+  await page.goto(base + researchSeries);
+  await page.getByRole('link', { name: /Research 004B/ }).click();
+  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-004b.html');
+  assert.equal(await page.locator('.research-figure img').evaluate(image => image.complete && image.naturalWidth > 0), true);
+  const extractedDownload = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Extracted benchmark results' }).click();
+  const extracted = JSON.parse(await readFile(await (await extractedDownload).path(), 'utf8'));
+  assert.equal(extracted.catalogue_designs, 81);
+  assert.equal(extracted.pilot['parallel-recovery'].highs_option_milp.area_um2, 2.8761);
+
   if (process.env.AXE_SCRIPT) {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
-        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html'] },
+        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html'] },
       { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
         '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
         '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle,
-        researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html'] }
+        researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html'] }
     ];
     for (const { width, paths } of accessibilityPages) {
       await page.setViewportSize({ width, height: 900 });
@@ -362,7 +372,7 @@ try {
   }
   assert.deepEqual(faults, []);
   console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research figures and data, native math, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on twelve desktop and eleven mobile pages in both themes.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on thirteen desktop and twelve mobile pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([
