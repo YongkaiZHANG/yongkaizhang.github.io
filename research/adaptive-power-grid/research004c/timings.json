@@ -1,0 +1,107 @@
+{
+  "host": "macOS-26.7.1-arm64-arm-64bit",
+  "klayout": "0.30.14",
+  "methods": {
+    "area-limited": {
+      "adjoint": {
+        "preprocessing_s": 0.0016662501730024815,
+        "search_s": 0.0034275411162525415,
+        "total_s": 0.0034539580810815096,
+        "traced_peak_bytes": 8754,
+        "verification_s": 0.0
+      },
+      "current": {
+        "preprocessing_s": 0.001642917050048709,
+        "search_s": 0.003417958039790392,
+        "total_s": 0.003445875132456422,
+        "traced_peak_bytes": 8762,
+        "verification_s": 0.0
+      },
+      "uniform": {
+        "preprocessing_s": 0.0017142919823527336,
+        "search_s": 0.004790290957316756,
+        "total_s": 0.004892457975074649,
+        "traced_peak_bytes": 10218,
+        "verification_s": 0.0
+      }
+    },
+    "offset-macros": {
+      "adjoint": {
+        "preprocessing_s": 0.002722207922488451,
+        "search_s": 0.6444619579706341,
+        "total_s": 0.8056672918610275,
+        "traced_peak_bytes": 1468973,
+        "verification_s": 0.15958933299407363
+      },
+      "current": {
+        "preprocessing_s": 0.0027393328491598368,
+        "search_s": 0.6628505829721689,
+        "total_s": 0.8538106249179691,
+        "traced_peak_bytes": 1661103,
+        "verification_s": 0.18917779112234712
+      },
+      "uniform": {
+        "preprocessing_s": 0.002712750108912587,
+        "search_s": 0.10576320812106133,
+        "total_s": 0.25112495804205537,
+        "traced_peak_bytes": 454219,
+        "verification_s": 0.14471441693603992
+      }
+    },
+    "shared-trunks": {
+      "adjoint": {
+        "eco": {
+          "cold_s": 0.0032949168235063553,
+          "warm_s": 0.0005710839759558439
+        },
+        "preprocessing_s": 0.0017712500412017107,
+        "search_s": 0.10598720796406269,
+        "total_s": 0.22950466582551599,
+        "traced_peak_bytes": 391407,
+        "verification_s": 0.12286241701804101
+      },
+      "current": {
+        "preprocessing_s": 0.0017804591916501522,
+        "search_s": 0.2150087500922382,
+        "total_s": 0.34467349993065,
+        "traced_peak_bytes": 677703,
+        "verification_s": 0.1287932910490781
+      },
+      "uniform": {
+        "preprocessing_s": 0.0017109168693423271,
+        "search_s": 0.07506624981760979,
+        "total_s": 0.20500241685658693,
+        "traced_peak_bytes": 396023,
+        "verification_s": 0.12930975016206503
+      }
+    },
+    "via-limited": {
+      "adjoint": {
+        "preprocessing_s": 0.0016215830110013485,
+        "search_s": 0.003061541821807623,
+        "total_s": 0.0030879578553140163,
+        "traced_peak_bytes": 8730,
+        "verification_s": 0.0
+      },
+      "current": {
+        "preprocessing_s": 0.0016274170484393835,
+        "search_s": 0.003086957847699523,
+        "total_s": 0.0031135419849306345,
+        "traced_peak_bytes": 8738,
+        "verification_s": 0.0
+      },
+      "uniform": {
+        "preprocessing_s": 0.0016515420284122229,
+        "search_s": 0.003150791162624955,
+        "total_s": 0.003180291038006544,
+        "traced_peak_bytes": 9890,
+        "verification_s": 0.0
+      }
+    }
+  },
+  "ngspice": "ngspice-46 : Circuit level simulation program",
+  "numpy": "2.3.5",
+  "python": "3.12.3",
+  "rss_highwater_bytes": 136364032,
+  "scipy": "1.16.3"
+}

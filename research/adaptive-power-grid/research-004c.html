@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Technology-aware multi-IP power-grid synthesis with physical GDS, held-out fixtures, and on-demand adjoint-guided edits.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Multi-IP Power Grid Synthesis — Research 004C — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/research/adaptive-power-grid/research-004c.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Multi-IP Power Grid Synthesis — Research 004C">
+  <meta property="og:description" content="On-demand synthesis for tiled multi-IP circuits, verified layouts, and end-to-end search measurements.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://yongkaizhang.github.io/research/adaptive-power-grid/research-004c.html">
+  <link rel="icon" href="../../icon.png">
+  <link rel="stylesheet" href="../../style.css?v=de0f2ea92bf5d242">
+  <script src="../../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
+  <script type="module" src="result-viewer.js?v=75c29edef3966b5f"></script>
+  <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
+  <link rel="stylesheet" href="../../portfolio-editorial.css?v=956f3b4b2c258c3b">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../../">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../../#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../../research.html" aria-current="page" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" class="research-page" tabindex="-1">
+      <header class="hero page-hero editorial-hero research-title">
+        <p class="eyebrow"><a href="./">Adaptive Power Grid Synthesis</a> · Research 004C</p>
+        <h1>Multi-IP Power Grid Synthesis</h1>
+        <p class="hero-intro">On-demand physical edits for heterogeneous tiled IPs and independent power domains.</p>
+        <p>Yongkai Zhang · <time datetime="2026-12-04">4 December 2026</time></p>
+      </header>
+      <article class="glass-panel reading technical-article">
+        <section>
+          <h2>One floorplan, many electrical constraints</h2>
+          <p>Two independent two-dimensional placements allocate four and seven IPs on 8.88 µm tiles. Each IP keeps its actual pin geometry, operating currents and voltage floor. A two-layer route family uses horizontal trunks, vertical spurs and optional closed rings, with separate supply and return nets for the CORE and I/O voltage domains.</p>
+          <p class="finding">On the development fixture, current-driven and adjoint-guided sizing both used 5.0363 µm², compared with 6.7347 µm² for the uniform baseline. The smaller layouts had a thinner voltage margin. None of the three methods found a feasible design on the held-out placement within its search budget.</p>
+        </section>
+        <nav class="research-section-nav actions" aria-label="Research 004C sections">
+          <a class="secondary" href="#inspect-results">Inspect results</a><a class="secondary" href="#method">Physical model</a>
+          <a class="secondary" href="#findings">Findings</a><a class="secondary" href="#reproduce">Reproduce</a>
+        </nav>
+        <section class="result-viewer" id="inspect-results" data-result-viewer>
+          <h2>Inspect the results</h2>
+          <p data-scope></p>
+          <p data-status role="status">Loading verified evidence…</p>
+          <div data-canvas hidden>
+            <div class="result-controls">
+              <div><label for="view-fixture">Benchmark fixture</label><select id="view-fixture" data-fixture></select></div>
+              <div><label for="view-scenario">Load scenario</label><select id="view-scenario" data-scenario></select></div>
+              <div><label for="view-first">First algorithm</label><select id="view-first" data-first></select></div>
+              <div><label for="view-second">Second algorithm</label><select id="view-second" data-second></select></div>
+              <div><label for="view-mode">View</label><select id="view-mode" data-mode>
+                <option value="layout">GDS layout</option>
+                <option value="voltage">Node voltages</option>
+                <option value="current">Signed current and direction</option>
+                <option value="utilization">Metal and via utilization</option>
+              </select></div>
+              <label>Zoom <input data-zoom type="range" min="1" max="12" value="1" step="0.5"></label>
+              <label>Horizontal position <input data-pan type="range" min="0" max="100" value="50"></label>
+              <label>Vertical position <input data-vertical type="range" min="0" max="100" value="50"></label>
+            </div>
+            <fieldset class="result-layers">
+              <legend>Visible layers</legend>
+              <label><input type="checkbox" value="M1" data-layer checked> M1</label>
+              <label><input type="checkbox" value="M2" data-layer checked> M2</label>
+              <label><input type="checkbox" value="V1" data-layer checked> V1</label>
+            </fieldset>
+            <p data-case-note></p>
+            <p data-display-note></p>
+            <div class="result-svg-legend" data-legend></div>
+            <div class="result-plans" data-plans></div>
+            <div data-metrics></div>
+            <p data-time-note></p>
+            <div data-guard></div>
+            <div data-tradeoff></div>
+          </div>
+          <p class="result-source">Reproduction files include the <a data-evidence href="research004c/results.json" download>display evidence</a> and <a href="research004c/layouts.zip" download>GDS files used for the previews</a> and <a data-timing href="research004c/timings.json" download>timing and memory data</a>.</p>
+          <noscript><p>Interactive inspection requires JavaScript. The published results and reproduction files are available below.</p></noscript>
+        </section>
+        <section id="method">
+          <h2>Generate the next edit from the current solution</h2>
+          <p>The prototype legalizes and solves individual candidates on demand. It ranks width changes from actual branch current or the active IP voltage derivative. It proposes ring insertions as discrete alternatives. Full candidate solves apply the same voltage and current checks to every required scenario. Fixed-topology edits can reuse the guarded sparse factor, and a changed topology starts a new analysis.</p>
+          <pre tabindex="0" role="region" aria-label="Grounded solve and active IP adjoint"><code>Kff Vf = Jf − Kfs Vs
+Kffᵀ λ = cfree
+∂(VDDip − VSSip)/∂ge = −(Bfree λ)e · (B V)e</code></pre>
+          <p>The final checks re-read actual GDS with KLayout, verify geometry and physical continuity, recover the circuit, and compare the sparse solution with SuperLU and ngspice. The synthetic profile retains explicit per-layer width caps, spacing and density rules, and via enclosure. The fixed-direction routing overlay and modeled electrical capacities carry synthetic provenance. <a href="research004c/PROTOCOL.md">Derivation, rule scope, and prior art</a></p>
+        </section>
+        <section id="findings">
+          <h2>Results and failure diagnostics</h2>
+          <p>The 4-IP layout has dual CORE supply feeds and an asymmetric return. At least one branch reverses direction across workloads. Current-driven sizing took 15 forward solves. Adjoint-guided sizing took seven forward solves and six adjoints. Both reached a 1.451 mV worst voltage margin, compared with 11.288 mV for the uniform baseline. Probe counts and the recorded pilot timings are separate measurements.</p>
+          <p>Each method verified full demand on one of the four fixtures, including both independent stress cases in the denominator. The larger 7-IP layout is a separate held-out placement. Its unfinished results show the limiting IP, scenario and physical layout. Two additional stress fixtures have independent bounds. One violates the minimum area of the mandatory trunks and branches. The other requires 1.30 mA through a spur with only one legal access cut, capped at 1.14 mA by the derated proxy.</p>
+          <p>The Research 002 16×16 replay again found zero feasible uniform candidates out of nine. Its best uniform design hit an external current constraint, while the archived topology search hit an internal differential constraint. The case remains unresolved. The protocol records the different witnesses and the limits of this pilot.</p>
+        </section>
+        <section id="reproduce">
+          <h2>Reproduction</h2>
+          <p>The viewer includes the whole candidate trace, verification cost, resource counts and end-to-end timing. The load-only ECO comparison reuses the sparse factor and checks a cold reconstruction. See the protocol for executable commands and the next validation steps. <a href="research004c/PROTOCOL.md">Experimental protocol</a></p>
+        </section>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

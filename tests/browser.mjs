@@ -359,14 +359,49 @@ try {
   }
   await page.setViewportSize({width:1440,height:1000});
 
+  await page.goto(base + researchSeries + 'research-004c.html');
+  await viewer.locator('[data-tradeoff] svg').waitFor();
+  assert.equal(await draw.count(), 2);
+  assert.match(await viewer.locator('[data-metrics] table').innerText(), /5\.0363/);
+  assert.ok(await draw.first().locator('title').filter({hasText:'filter · core'}).count());
+  await viewer.getByLabel('View', {exact:true}).selectOption('voltage');
+  const ioSource = draw.first().locator('circle').filter({
+    hasText:/io\.VDD\.source0 · 0\.800000 V · 0\.800 V nominal · 0\.000 mV deviation/
+  });
+  const coreSource = draw.first().locator('circle').filter({
+    hasText:/core\.VDD\.source0 · 1\.000000 V · 1\.000 V nominal · 0\.000 mV deviation/
+  });
+  assert.equal(await ioSource.count(), 1);
+  assert.equal(await ioSource.getAttribute('fill'), await coreSource.getAttribute('fill'));
+  const scaleNote = await viewer.locator('[data-display-note]').innerText();
+  assert.ok(Number(scaleNote.match(/represent ([\d.]+) mV/)[1]) < 200);
+  await viewer.getByLabel('View', {exact:true}).selectOption('current');
+  assert.ok(await draw.first().locator('path').count());
+  await fixture.selectOption('offset-macros');
+  assert.match(await viewer.locator('[data-case-note]').innerText(), /Held Out/);
+  assert.match(await viewer.locator('.result-plan').first().innerText(), /Search exhausted/);
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),
+      `004C viewer overflows at ${width}px`);
+  }
+  await fixture.selectOption('via-limited');
+  assert.equal(await draw.count(), 0);
+  assert.match(await viewer.locator('[data-case-note]').innerText(), /1\.14 mA/);
+  if (artifactDirectory) {
+    await fixture.selectOption('shared-trunks');
+    await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-multi-ip.png')});
+  }
+  await page.setViewportSize({width:1440,height:1000});
+
   if (process.env.AXE_SCRIPT) {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
-        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html'] },
+        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html', researchSeries + 'research-004c.html'] },
       { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
         '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
         '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle,
-        researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html'] }
+        researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html', researchSeries + 'research-004c.html'] }
     ];
     for (const { width, paths } of accessibilityPages) {
       await page.setViewportSize({ width, height: 900 });
@@ -429,7 +464,7 @@ try {
   }
   assert.deepEqual(faults, []);
   console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research figures and data, native math, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on thirteen desktop and twelve mobile pages in both themes.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on fourteen desktop and thirteen mobile pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([
