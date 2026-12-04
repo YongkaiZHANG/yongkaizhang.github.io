@@ -63,7 +63,7 @@ function table(caption, headings, rows) {
 }
 
 function fullBox(layouts) {
-  const boxes = layouts.flatMap(layout => layout.rectangles.map(r => r.box));
+  const boxes = layouts.flatMap(layout => [...layout.rectangles.map(r => r.box), ...(layout.show_die ? [layout.boundary] : [])]);
   if (!boxes.length) return [0, 0, 1, 1];
   return [Math.min(...boxes.map(b => b[0])), Math.min(...boxes.map(b => b[1])),
     Math.max(...boxes.map(b => b[2])), Math.max(...boxes.map(b => b[3]))];
@@ -92,6 +92,22 @@ function plan(layout, observation, settings, box, name) {
   for (const x of layout.seams) {
     image.append(svg('line', { x1: x, x2: x, y1: top, y2: top + height, stroke: inks.seam,
       'stroke-dasharray': `${width*.007} ${width*.009}`, 'stroke-width': width*.0011 }));
+  }
+  for (const y of layout.y_seams ?? []) {
+    image.append(svg('line',{x1:left,x2:left+width,y1:-y,y2:-y,stroke:inks.seam,
+      'stroke-dasharray':`${width*.007} ${width*.009}`,'stroke-width':width*.0011}));
+  }
+  if (layout.show_die) {
+    const [xa,ya,xb,yb]=layout.boundary;
+    image.append(svg('rect',{x:xa,y:-yb,width:xb-xa,height:yb-ya,fill:'none',
+      stroke:inks.dark,'stroke-width':width*.002}));
+  }
+  for (const ip of layout.ip_boxes ?? []) {
+    const [xa,ya,xb,yb]=ip.box;
+    const color=ip.domain==='core'?'#9b4f37':'#276878';
+    image.append(title(svg('rect',{x:xa,y:-yb,width:xb-xa,height:yb-ya,fill:color,
+      'fill-opacity':.11,stroke:color,'stroke-width':width*.0015}),`${ip.name} · ${ip.domain}`));
+    image.append(svg('text',{x:xa+width*.005,y:-yb+width*.022,fill:inks.dark,'font-size':width*.021},ip.name));
   }
   for (const rect of layout.rectangles) {
     if (!visible.has(rect.layer)) continue;
@@ -197,7 +213,10 @@ function pane(row, layouts, scenario, settings, box) {
   }
   const layout = layouts[row.layout];
   const observation = row.observations[scenario];
-  figure.append(el('p', `${labels[row.status]} at full workload · ${fmt(observation.delivered_v,5)} V delivered in this scenario`));
+  figure.append(el('p', `${labels[row.status]} · ${fmt(observation.delivered_v,5)} V minimum delivered in this scenario`));
+  if (row.limiting_voltage) {
+    figure.append(el('p', `Limiting IP: ${row.limiting_voltage.ip} in ${row.limiting_voltage.scenario}. Peak utilization: ${fmt(row.peak_utilization*100,1)}% on ${row.limiting_current.net} ${row.limiting_current.layer}.`));
+  }
   figure.append(plan(layout, observation, settings, box, row.label));
   const details = el('details');
   details.append(el('summary', 'Inspect node and branch values'),
@@ -207,10 +226,51 @@ function pane(row, layouts, scenario, settings, box) {
       const current=observation.current_ma[i];
       return [`${edge.layer}: ${a.name} → ${b.name}`,fmt(current,5),fmt(edge.capacity_ma,5),`${fmt(Math.abs(current)/edge.capacity_ma*100,2)}%`];
     })));
+  if (observation.loads) {
+    details.append(table('IP differential voltages',['IP','Delivered (V)','Required (V)','Margin (mV)'],
+      observation.loads.map(r=>[r.ip,fmt(r.voltage,6),fmt(r.floor,6),fmt(r.margin_mv)])));
+  }
   const provenance = el('p', `KLayout readback · ${layout.dbu_nm} nm/DBU · GDS ${layout.gds}`);
   provenance.className = 'result-source';
   figure.append(details,provenance);
   return figure;
+}
+
+function tradeoff(host, rows, dbuNm) {
+  host.replaceChildren();
+  const colors=['#145a79','#a13a25'];
+  const points=rows.flatMap((row,method)=>(row.history ?? []).filter(x=>x.area_dbu2!=null)
+    .map(x=>({...x,method,label:row.label,area:x.area_dbu2*(dbuNm/1000)**2,margin:x.minimum_margin_v*1000})));
+  if (!points.length) return;
+  host.append(el('h3','Metal area versus voltage margin'));
+  const minA=Math.min(...points.map(p=>p.area)), maxA=Math.max(...points.map(p=>p.area));
+  const minV=Math.min(0,...points.map(p=>p.margin)), maxV=Math.max(0,...points.map(p=>p.margin));
+  const x=v=>66+465*(v-minA)/Math.max(.001,maxA-minA);
+  const y=v=>195-146*(v-minV)/Math.max(.001,maxV-minV);
+  const plot=svg('svg',{viewBox:'0 0 570 247',role:'img','aria-label':'Measured candidate metal area versus worst IP margin'});
+  plot.append(svg('path',{d:'M66 49 V195 H531',stroke:inks.dark,fill:'none'}));
+  plot.append(svg('line',{x1:66,x2:531,y1:y(0),y2:y(0),stroke:'#7d542d','stroke-dasharray':'5 5'}));
+  for (const tick of [...new Set([minV,0,maxV])]) {
+    plot.append(svg('text',{x:60,y:y(tick)+4,'text-anchor':'end',fill:inks.dark,'font-size':13},fmt(tick,1)));
+  }
+  for (const tick of [...new Set([minA,maxA])]) {
+    plot.append(svg('text',{x:x(tick),y:214,'text-anchor':'middle',fill:inks.dark,'font-size':13},fmt(tick,2)));
+  }
+  plot.append(svg('text',{x:66,y:26,fill:inks.dark,'font-size':15},'Worst IP margin (mV)'),
+    svg('text',{x:295,y:241,'text-anchor':'middle',fill:inks.dark,'font-size':15},'Metal area (µm²)'));
+  points.forEach(p=>plot.append(title(svg('circle',{cx:x(p.area),cy:y(p.margin),r:p.accepted?5:3,
+    fill:p.feasible?colors[p.method]:'#f7f5ec',stroke:colors[p.method],'stroke-width':1.6}),
+    `${p.label}: ${p.edit} · ${fmt(p.area,3)} µm² · ${fmt(p.margin,2)} mV`)));
+  const figure=el('figure');
+  figure.className='result-plot';
+  figure.append(plot,el('figcaption',`Blue: ${rows[0].label}. Rust: ${rows[1].label}. Filled markers passed every electrical limit.`));
+  host.append(figure);
+  const details=el('details');
+  details.append(el('summary','Inspect measured candidate history'),
+    table('Generated candidate history',['Method and edit','Area (µm²)','Worst margin (mV)','Decision'],
+      rows.flatMap(row=>row.history.map(p=>[`${row.label} · ${p.edit}`,fmt(p.area_dbu2==null?null:p.area_dbu2*(dbuNm/1000)**2,4),
+      fmt(p.minimum_margin_v==null?null:p.minimum_margin_v*1000),p.rejection ?? (p.accepted?'Accepted':'Retained incumbent')]))));
+  host.append(details);
 }
 
 async function setup(host) {
@@ -219,11 +279,17 @@ async function setup(host) {
     return response.json();
   });
   if (data.schema !== 1) throw new Error('Unsupported evidence schema');
+  const timingLink=host.querySelector('[data-timing]');
+  const timings=timingLink ? await fetch(timingLink.href,{cache:'no-cache'}).then(response => {
+    if (!response.ok) throw new Error('Timing evidence fetch failed');
+    return response.json();
+  }) : null;
   host.querySelector('[data-canvas]').hidden = false;
   const get = key => host.querySelector(`[data-${key}]`);
   const fixture = get('fixture'), scenario = get('scenario'), first = get('first'), second = get('second');
   const indicators = {
-    layout: [['M1',layers.M1],['M2',layers.M2],['V1 cut',layers.V1],['Tile seam',inks.seam]],
+    layout: [['M1',layers.M1],['M2',layers.M2],['V1 cut',layers.V1],['Tile seam',inks.seam],
+      ...(data.study==='004C' ? [['CORE IP','#9b4f37'],['I/O IP','#276878']] : [])],
     voltage: [['Supply voltage drop',inks.warm],['Return voltage rise',inks.cool]],
     current: [['Positive along listed branch',inks.warm],['Negative along listed branch',inks.cool]],
     utilization: [['Below 80%','#21654c'],['80–100%','#9a5615'],['Above 100%','#a52226']],
@@ -238,7 +304,7 @@ async function setup(host) {
     settings.maxCurrent = Math.max(.001,...plotted.flatMap(o=>o.current_ma.map(Math.abs)));
     settings.maxVoltageDeviation = Math.max(.000001,...plotted.flatMap(o=>
       o.voltage.map(v=>Math.abs(v-(v>=.5?1:0)))));
-    get('case-note').textContent = current.explanation;
+    get('case-note').textContent = (current.split ? `${words(current.split)} fixture. ` : '') + current.explanation;
     const legend = get('legend');
     legend.replaceChildren(...indicators[settings.mode].map(([label,color]) => {
       const swatch=el('i'), item=el('span',label);
@@ -263,12 +329,28 @@ async function setup(host) {
     get('plans').replaceChildren(...rows.map(row=>pane(row,data.layouts,scenario.value,settings,box)));
     const columns = ['Method','Status','Metal area (µm²)','Worst margin (mV)','Runtime (ms)','Electrical probes'];
     if (data.study==='004A') columns.push('Assignments');
+    if (timings) columns.push('Preprocess (ms)','Verification (ms)','Via cuts','Peak utilization','Peak Python (KiB)','Generated');
+    const measurements=timings?.methods[current.id];
     get('metrics').replaceChildren(table('Full-workload benchmark comparison',columns,current.methods.map(row=>[
-      row.label,labels[row.status],fmt(row.area,4),fmt(row.margin_mv,3),fmt(row.runtime_ms,3),row.probes ?? '—',
+      row.label,labels[row.status],fmt(row.area,4),fmt(row.margin_mv,3),fmt(measurements ? measurements[row.id].total_s*1000 : row.runtime_ms,3),row.probes ?? '—',
       ...(data.study==='004A' ? [row.assignments ?? '—'] : []),
+      ...(measurements ? [fmt(measurements[row.id].preprocessing_s*1000),fmt(measurements[row.id].verification_s*1000),
+        row.vias ?? '—',row.peak_utilization==null?'—':`${fmt(row.peak_utilization*100,1)}%`,
+        fmt(measurements[row.id].traced_peak_bytes/1024,1),row.generated] : []),
     ])));
     get('time-note').textContent = (current.shared_runtime_ms == null ? '' :
       `Shared run median: ${fmt(current.shared_runtime_ms,2)} ms. `) + data.time_note;
+    if (get('tradeoff')) {
+      tradeoff(get('tradeoff'),rows,data.dbu_nm);
+      const eco=Object.entries(measurements).filter(([,measure])=>measure.eco);
+      if (eco.length) {
+        get('tradeoff').append(table('Measured load-only ECO',['Method','Edit','Warm (ms)','Cold (ms)','Worst margin (mV)'],
+          eco.map(([id,m])=>{
+            const row=current.methods.find(c=>c.id===id);
+            return [row.label,row.eco.edit,fmt(m.eco.warm_s*1000),fmt(m.eco.cold_s*1000),fmt(row.eco.margin_mv)];
+          })));
+      }
+    }
     guardPlot(data.study==='004A' ? [{label:'Nominal topology',rows:current.guardband}] :
       [...new Map(rows.map(row=>[row.id,{label:row.label,rows:row.guardband ?? []}])).values()],get('guard'));
     get('status').textContent = `${words(current.id)} · ${scenario.options[scenario.selectedIndex].textContent}`;
@@ -278,13 +360,13 @@ async function setup(host) {
     const methods = current.methods.map(row=>[row.id,row.label]);
     setOptions(scenario,Object.entries(current.scenarios).map(([id,value])=>[id,`${words(id)} · ${value}`]),
       Object.keys(current.scenarios).find(id=>id.toLowerCase()==='peak'));
-    setOptions(first,methods,data.study==='004B' ? 'uniform' : 'topology');
-    setOptions(second,methods,data.study==='004B' ? 'exhaustive_reference' :
+    setOptions(first,methods,data.study==='004A' ? 'topology' : 'uniform');
+    setOptions(second,methods,data.study==='004C' ? 'adjoint' : data.study==='004B' ? 'exhaustive_reference' :
       (current.methods.find(row=>row.id.startsWith('guard-'))?.id ?? 'width_only'));
     render();
   }
   get('scope').textContent = data.note;
-  setOptions(fixture,data.cases.map(item=>[item.id,words(item.id)]),data.study==='004B'?'parallel-recovery':'freepdk45-rectangles');
+  setOptions(fixture,data.cases.map(item=>[item.id,words(item.id)]),data.study==='004C'?'shared-trunks':data.study==='004B'?'parallel-recovery':'freepdk45-rectangles');
   fixture.addEventListener('change',changeCase);
   for (const control of host.querySelectorAll('select:not([data-fixture]), input')) {
     control.addEventListener(control.type==='range'?'input':'change',()=>{
