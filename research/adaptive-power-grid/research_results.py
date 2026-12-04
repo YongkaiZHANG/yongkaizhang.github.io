@@ -141,6 +141,39 @@ def build_a(path, layouts, evidence):
             "time_note": "Median of five shared catalog and enumeration runs. This experiment did not record per-method time or solver probes."}
 
 
+def exact_network(circuit, load):
+    """Solve the small extracted circuit in rational arithmetic for stable display values."""
+    fixed = {circuit.ports["source.VDD"]: Fraction(1), circuit.ports["source.VSS"]: Fraction(0)}
+    free = [node for node in circuit.nodes if node not in fixed]
+    index = {node: i for i, node in enumerate(free)}
+    size = len(free)
+    augmented = [[Fraction(0) for _ in range(size + 1)] for _ in free]
+    augmented[index[circuit.ports["load.VDD"]]][-1] = -load
+    augmented[index[circuit.ports["load.VSS"]]][-1] = load
+    for branch in circuit.branches:
+        conductance = 1 / branch.ohms
+        for a, b in ((branch.a, branch.b), (branch.b, branch.a)):
+            if a in fixed:
+                continue
+            row = augmented[index[a]]
+            row[index[a]] += conductance
+            if b in fixed:
+                row[-1] += conductance * fixed[b]
+            else:
+                row[index[b]] -= conductance
+    for i, row in enumerate(augmented):
+        pivot = row[i]
+        if pivot <= 0:
+            raise ValueError("Exact grounded system must have positive elimination pivots")
+        row[:] = [v / pivot for v in row]
+        for j, other in enumerate(augmented):
+            if j != i and (factor := other[i]):
+                other[:] = [x - factor * y for x, y in zip(other, row, strict=True)]
+    volts = {**fixed, **{node: augmented[i][-1] for node, i in index.items()}}
+    current = [(volts[branch.a] - volts[branch.b]) / branch.ohms for branch in circuit.branches]
+    return [volts[node] for node in circuit.nodes], current
+
+
 def b_method(path, design, loads, transfer, layouts, evidence):
     manifest, _ = materialize(path, design, transfer=transfer)
     layout = scene(path, manifest, PROFILE, evidence)
@@ -153,22 +186,30 @@ def b_method(path, design, loads, transfer, layouts, evidence):
                               capacity_ma=b.capacity_a * CAPACITY_SCALE * 1000) for b in circuit.branches], seams=[3552])
     key = layout["gds"].removesuffix(".gds")
     layouts[key] = layout
-    state, delivered, usage = solve(circuit, loads.values())
+    state, _, _ = solve(circuit, loads.values())
     fresh, voltage, utilization = solve(circuit, loads.values(), "superlu")
     if (np.max(np.abs(fresh.voltage - state.voltage)) > 1e-11
             or np.max(np.abs(fresh.current - state.current)) > 1e-11):
         raise RuntimeError("Display field differs between independent sparse backends")
     observations = {}
+    exact_voltage, exact_utilization = [], []
     for index, (tag, load) in enumerate(loads.items()):
+        node_v, branch_i = exact_network(circuit, load)
+        load_v = node_v[indexes[circuit.ports["load.VDD"]]] - node_v[indexes[circuit.ports["load.VSS"]]]
+        ratio = max(abs(i) / (b.capacity_a * CAPACITY_SCALE) for i, b in zip(branch_i, circuit.branches, strict=True))
         sides = [rail_oracle(option, load, transfer) for option in design]
-        expected = 1 - sum(r[0] for r in sides)
-        if abs(delivered[index] - float(expected)) > 1e-11 or abs(usage[index] - max(float(r[1]) for r in sides)) > 1e-11:
+        if (load_v != 1 - sum(r[0] for r in sides) or ratio != max(r[1] for r in sides)
+                or abs(voltage[index] - float(load_v)) > 1e-11
+                or abs(utilization[index] - float(ratio)) > 1e-11
+                or np.max(np.abs(state.voltage[:, index] - np.asarray(node_v, dtype=float))) > 1e-11
+                or np.max(np.abs(state.current[:, index] - np.asarray(branch_i, dtype=float))) > 1e-11):
             raise RuntimeError("Browser evidence differs from exact circuit reference")
-        observations[tag] = {"voltage": [round(float(v), 12) for v in state.voltage[:, index]],
-                             "current_ma": [round(float(i * 1000), 12) for i in state.current[:, index]],
-                             "delivered_v": round(float(voltage[index]), 12)}
-    max_nominal_utilization = max(usage) * float(CAPACITY_SCALE)
-    return key, observations, delivered, utilization, max_nominal_utilization
+        exact_voltage.append(load_v)
+        exact_utilization.append(ratio)
+        observations[tag] = {"voltage": [round(v, 12) for v in node_v],
+                             "current_ma": [round(i * 1000, 12) for i in branch_i],
+                             "delivered_v": round(load_v, 12)}
+    return key, observations, exact_voltage, exact_utilization, max(exact_utilization) * CAPACITY_SCALE
 
 
 def build_b(path, layouts, evidence):
@@ -195,10 +236,10 @@ def build_b(path, layouts, evidence):
                                                                                  layouts, evidence)
                 if pass_limits(voltage, utilization) != (entry["status"] == "feasible"):
                     raise RuntimeError("Published status and robust electrical check disagree")
-                row.update(layout=key, observations=events, margin_mv=round(1000 * (min(voltage) - float(LIMIT_V)), 8))
+                row.update(layout=key, observations=events, margin_mv=round(1000 * (min(voltage) - LIMIT_V), 8))
                 if transfer:
                     row["area"] = report["physical_evidence"][name]["geometry"]["union_area_dbu2"] * (float(PROFILE.dbu_nm)/1000)**2
-                row["guardband"] = [{"derating": x, "fixed_utilization": round(float(nominal_utilization / (1-x)), 11)}
+                row["guardband"] = [{"derating": x, "fixed_utilization": round(nominal_utilization / (1-Fraction(str(x))), 11)}
                                     for x in (0, .01, .05, .10, .20)]
             methods.append(row)
         cases.append({"id": name, "explanation": B_EXPLANATIONS[name],
