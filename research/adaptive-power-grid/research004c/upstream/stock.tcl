@@ -62,6 +62,7 @@ if {$macro} {
   define_pdn_grid -macro -name ip_access -cells {IP} -grid_over_boundary -halo {0 0 0 0} -starts_with POWER
   add_pdn_stripe -grid ip_access -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 1 -starts_with POWER
   add_pdn_connect -grid ip_access -layers {M9 M10} -fixed_vias {P9}
+  add_pdn_connect -grid ip_access -layers {M10 M11} -fixed_vias {P10}
   add_pdn_connect -grid top -layers {M10 M11} -fixed_vias {P10}
 } else {
   define_pdn_grid -name top -pins {M9 M10} {*}$polarity
