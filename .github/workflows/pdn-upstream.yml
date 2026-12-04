@@ -27,6 +27,18 @@ jobs:
                   export STOCK_PDN_RECIPE="$recipe" STOCK_PDN_OUT="/out/$recipe"
                   mkdir -p "$STOCK_PDN_OUT"
                   openroad -exit /src/research/adaptive-power-grid/research004c/upstream/stock.tcl | tee "$STOCK_PDN_OUT/openroad.log"
+                done
+                for net in VDD VSS; do
+                  dir=/out/macro-grid
+                  grep -Fxq "PSM_CONNECTIVITY_EXECUTED $net" "$dir/openroad.log"
+                  grep -Fxq "PSM_ANALYSIS_EXECUTED $net" "$dir/openroad.log"
+                  test -s "$dir/$net-current.csv"
+                  test -s "$dir/$net.spice"
+                  pin=VP
+                  if test "$net" = VSS; then pin=VG; fi
+                  for instance in afe filter; do
+                    grep -q "^$instance,$pin,M9," "$dir/$net-voltage.csv"
+                  done
                 done'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
