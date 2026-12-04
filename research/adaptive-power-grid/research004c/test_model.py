@@ -85,10 +85,15 @@ class MultiIPTests(unittest.TestCase):
         edges=[next(i for i,e in enumerate(net.edges) if condition(e)) for condition in (
             lambda e:e.a.net=="core.VDD" and any(n.x==128 for n in (e.a,e.b)),
             lambda e:e.a.net=="core.VSS" and e.layer=="M1",
-            lambda e:e.a.net=="core.VDD" and e.layer=="V1",
+            lambda e:e.a.net=="core.VDD" and e.layer=="V1" and e.a.x==net.ports["filter.P"].x,
         )]
+        # An unrelated fixed-current spur changes its own pin voltage without
+        # changing the filter contrast. Check that zero independently as well.
+        sensor=next(i for i,e in enumerate(net.edges)
+                    if e.layer=="V1" and e.a.net=="core.VDD" and e.a.x==net.ports["sensor.P"].x)
+        self.assertAlmostEqual(gradient[sensor],0.,places=12)
         for edge in edges:
-            self.assertNotEqual(gradient[edge],0.)
+            self.assertGreater(abs(gradient[edge]),1e-10)
             step=g[edge]*1e-4
             delta=np.eye(1,len(g),edge).ravel()*step
             pos,neg=ports[ip]
