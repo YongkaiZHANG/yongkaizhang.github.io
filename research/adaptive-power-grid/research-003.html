@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Research 003 compares guarded CHOLMOD transactions and exact electrical partitions on unchanged power-grid fixtures and verifies 8.88 µm tile allocation.">
+  <meta name="theme-color" content="#fff3e7">
+  <title>Incremental DC Solves and Integer-Tile Power-Grid Preflight — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/research/adaptive-power-grid/research-003.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Incremental DC Solves and Integer-Tile Power-Grid Preflight">
+  <meta property="og:description" content="Research 003 compares guarded CHOLMOD transactions and exact electrical partitions on unchanged power-grid fixtures and verifies 8.88 µm tile allocation.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://yongkaizhang.github.io/research/adaptive-power-grid/research-003.html">
+  <link rel="icon" href="../../icon.png">
+  <link rel="stylesheet" href="../../style.css?v=de0f2ea92bf5d242">
+  <script src="../../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
+  <link rel="stylesheet" href="../../portfolio-editorial.css?v=956f3b4b2c258c3b">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../../">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../../#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../../research.html" aria-current="page" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../../notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" class="research-page" tabindex="-1">
+      <header class="hero page-hero editorial-hero research-title">
+        <p class="eyebrow"><a href="./">Adaptive Power Grid Synthesis</a> · Research 003</p>
+        <h1>Incremental DC Solves and Integer-Tile Power-Grid Preflight</h1>
+        <p class="hero-intro">Yongkai Zhang · <time datetime="2026-12-04">4 December 2026</time> · Solver and preflight milestone</p>
+      </header>
+      <article class="glass-panel reading technical-article">
+        <section id="abstract">
+          <h2>Abstract</h2>
+          <p>Can a local power-grid edit reuse its numerical factor and still support a defensible decision about remote voltage and current limits? We tested guarded CHOLMOD updates and exact spatial elimination on unchanged Research 002 meshes. A separate 8.88 µm allocation fixture preserves off-grid and rotated IP geometry, power-pin identity, and seam compatibility.</p>
+          <p class="finding">Symbolic refactorization was faster than guarded rank updates on the 300-unknown meshes in our tests. On the 4,300-unknown mesh the guarded path had the lowest total. All methods charged factor preparation and complete recovery. This result measures a synthetic candidate loop under one native build.</p>
+        </section>
+        <nav class="research-section-nav actions" aria-label="Research 003 sections">
+          <a class="secondary" href="#tiles">Tiles</a><a class="secondary" href="#solver">Solver</a>
+          <a class="secondary" href="#results">Results</a><a class="secondary" href="#reproduce">Reproduce</a>
+        </nav>
+
+        <section id="tiles">
+          <h2>Integer ownership and actual geometry</h2>
+          <p>One database unit is 0.001 µm. A global 8.88 µm pitch is exactly 8,880 DBU and aligns with the synthetic manufacturing step of 5 DBU. We reserve the half-open outward-snapped tile interval around the transformed footprint and mandatory halo. A fixed IP retains its original transform and pin rectangles. For a newly approved tile origin, placement uses a rigid offset after orientation and halo expansion. Neither operation changes master size.</p>
+          <figure class="research-figure"><img src="research003/figures/tile-allocation.svg" width="655" height="400" alt="Three synthetic IP footprints lie inside dashed tile reservations. Rotated and narrow instances retain their own geometry, and a distinct M2 blockage is hatched."><figcaption>Recorded ownership and actual shapes. Solid fills mark footprints, pin dots mark actual transformed positions, dashed outlines are reservations, and the hatched rectangle blocks M2. A reservation is an allocation constraint and does not by itself determine routable metal.</figcaption></figure>
+          <p>The aligned 38 × 27 µm AFE reserves 20 tiles or 1,577.088 µm² for its 1,026 µm² footprint. The difference is reserved area. The results include narrower and larger experimental allocations, a rotated IP, a mirrored sliver, and a partial die-edge tile test. Overlapping allocations are rejected even when the master footprints do not touch.</p>
+          <p>Each tile template carries seam terminals with position, width, net and layer. A mismatch or blocked crossing fails preflight. The two-tile circuit retains four distinct supply/return seams and twelve electrical nodes. Equal nominal ground voltages do not connect separate nets. This verifies interface compatibility. Full physical DRC, polygon extraction, and via verification belong to the next physical milestone.</p>
+        </section>
+
+        <section id="solver">
+          <h2>Grounded nodal solve and safe modifications</h2>
+          <p>For branch incidence split into free part <var>a</var><sub>f</sub> and fixed-source part <var>a</var><sub>s</sub>, the grounded matrix is the weighted sum of free incidence outer products. In the fixed-source form, the free-node injection is reduced by the fixed boundary contribution. Every passive component must reach a fixed voltage before factorization.</p>
+          <pre tabindex="0" role="region" aria-label="Grounded solve and rank update identities"><code>Kff Vf = Jf − Kfs Vs
+Kff′ = Kff + Δg af afᵀ
+RHS′ = RHS − Δg af (asᵀ Vs)
+i′ = g′ · (aᵀ V′)</code></pre>
+          <p>Columns hold the affine load basis. Only the constant RHS column changes for constant fixed DC sources. A branch between two fixed sources changes its observed current and has no free stamp. After positive updates, a downdate acting through columns <var>U</var> is safe in exact arithmetic when <var>I</var> − <var>U</var><sup>T</sup><var>K</var><sup>−1</sup><var>U</var> is positive definite. The implementation uses a strict numerical margin and checks the scaled backward error. Rejected proposals discard a copied factor. A low margin or failed residual triggers a fresh CHOLMOD build of the exact grounded matrix, and a floating island is rejected. After 32 committed updates, the next proposal compares its accumulated matrix and every RHS column with a fresh stamp. The solver records discrepancies beyond 10⁻¹² absolute plus 10⁻¹² relative tolerance, then uses the rebuilt system in either case.</p>
+          <p>Same-pattern symbolic refactorization also copies the incumbent. A pattern change gets new symbolic analysis. The trace measures SuperLU, fresh AMD CHOLMOD, fixed-pattern refactorization, and rank updates separately. A load-only edit with unchanged sources and conductances reuses its numeric factor. No artificial shunt or diagonal regularization is used. <a href="research003/PROTOCOL.md">Protocol and reference sources</a></p>
+        </section>
+
+        <section id="results">
+          <h2>What carries over to the whole candidate loop</h2>
+          <p>The largest comparison errors across the recorded proposals were 6.4e-14 V and 1.1e-13 A per affine column. Matrix and RHS discrepancies peaked at 3.6e-15 S and 0 A. Independently assembled ngspice circuits checked 4 operating points on the 8×8 and 16×16 fixtures, with maximum discrepancies of 3.5e-14 V and 8e-14 A.</p>
+          <div class="results-table-region" role="region" aria-label="Median sequential stream including initial factor, ms" tabindex="0"><table class="results-table"><caption>Median sequential stream including initial factor, ms</caption><thead><tr><th scope="col">Fixture</th><th scope="col">Unknowns</th><th scope="col">SuperLU</th><th scope="col">Fresh CHOLMOD</th><th scope="col">Symbolic reuse</th><th scope="col">Guarded rank update</th></tr></thead><tbody>
+<tr><th scope="row">mesh8-seed7</th><td>300</td><td>12.96</td><td>9.85</td><td>8.77</td><td>13.95</td></tr>
+<tr><th scope="row">mesh8-seed19</th><td>300</td><td>13.83</td><td>9.82</td><td>8.84</td><td>14.48</td></tr>
+<tr><th scope="row">mesh16-seed31</th><td>1130</td><td>38.21</td><td>22.38</td><td>17.73</td><td>19.09</td></tr>
+<tr><th scope="row">mesh32-seed53</th><td>4300</td><td>157.31</td><td>80.38</td><td>61.93</td><td>37.68</td></tr>
+</tbody></table></div>
+          <figure class="research-figure"><img src="research003/figures/solver-traces.svg" width="710" height="355" alt="Two log-scale plots compare solver totals on four fixtures. Symbolic reuse is lowest on the small meshes and guarded rank updates are lowest at 32 by 32."><figcaption>Three paired repeats per stream on the recorded host. Rejected candidates charge copy, update, solve, and recovery. Each stream has 16 matched candidates and includes preparation. External-oracle validation runs outside this clock.</figcaption></figure>
+          <p>Grouping retains fixed sources, IP terminals, and all cross-group endpoints. Only strictly interior nodes are eliminated. This preserves coordinates and every signed branch observation. The boundary can remain large at fine grouping or gain fill at coarser grouping. We compute exact Schur complements with both SuperLU and CHOLMOD and rebuild the interior blocks for each map.</p>
+          <div class="results-table-region" role="region" aria-label="Exact regrouping on the same 32×32 mesh" tabindex="0"><table class="results-table"><caption>Exact regrouping on the same 32×32 mesh</caption><thead><tr><th scope="col">Group side (µm)</th><th scope="col">Eliminated</th><th scope="col">Retained</th><th scope="col">Boundary nnz</th><th scope="col">CHOLMOD solve incl. recovery (ms)</th></tr></thead><tbody>
+<tr><th scope="row">8.88</th><td>181</td><td>4119</td><td>16209</td><td>11.43</td></tr>
+<tr><th scope="row">17.76</th><td>383</td><td>3917</td><td>15589</td><td>42.55</td></tr>
+<tr><th scope="row">35.52</th><td>1724</td><td>2576</td><td>14368</td><td>74.86</td></tr>
+<tr><th scope="row">71.04</th><td>2974</td><td>1326</td><td>18262</td><td>46.03</td></tr>
+</tbody></table></div>
+          <p>The separate verifier experiment removed 22 of 34 rows for one IP and checked every omitted bound against its model revision. On the small sample stream, full rows took 0.05 ms and retained evaluation including domain checks took 0.24 ms, before the 47.12 ms preparation. The tested invalid and out-of-domain certificates request the full evaluator.</p>
+          <div class="results-table-region" role="region" aria-label="Controlled ECO search on development fixture" tabindex="0"><table class="results-table"><caption>Controlled ECO search on development fixture</caption><thead><tr><th scope="col">Solver</th><th scope="col">Fixed 16 probes cost (equiv. µm²)</th><th scope="col">Wall-budget probes</th><th scope="col">Wall-budget cost (equiv. µm²)</th></tr></thead><tbody>
+<tr><th scope="row">SuperLU</th><td>9,642.96</td><td>13</td><td>9,676.54</td></tr>
+<tr><th scope="row">Fresh CHOLMOD</th><td>9,642.96</td><td>13</td><td>9,676.54</td></tr>
+<tr><th scope="row">Symbolic reuse</th><td>9,642.96</td><td>13</td><td>9,676.54</td></tr>
+<tr><th scope="row">Guarded rank update</th><td>9,642.96</td><td>13</td><td>9,676.54</td></tr>
+</tbody></table></div>
+          <p>The controlled ECO comparison uses identical candidates at equal probe budget. The wall-budget outcomes record how much of that sequence ran on this host. The 16×16 ECO search remained unresolved and has no ranked feasible cost. Replaying the historical seed 19 accepted design gives only 6.21 µV of effective-voltage margin. A 10 µV guardband already changes its classification.</p>
+        </section>
+
+        <section id="claims">
+          <h2>Evidence and remaining work</h2>
+          <dl class="reported-checks">
+            <dt>Integer allocation and same-net seams</dt><dd>Verified for the signed DBU rectangle and catalog fixtures, including mismatch and overlap failures.</dd>
+            <dt>Transaction correctness</dt><dd>Supported by direct affine stamps, signed-current comparisons, repeated rollback tests and selected ngspice points.</dd>
+            <dt>Universal incremental speedup</dt><dd>Unsupported. Copying, ordering, guard and recovery costs matter at different matrix sizes.</dd>
+            <dt>Shorter qualified EM/IR closure</dt><dd>Unmeasured. The study covers offline preflight and a synthetic ECO loop. No licensed Totem comparison or foundry qualification was run.</dd>
+          </dl>
+          <p>The next work adds exact small-catalog MILP references, legal continuous sizing, and DCFO continuation with full-demand electrical rechecks. Layer extraction, real GDS/OASIS readback, process-rule checks, and authorized engineering time measurements are separate milestones.</p>
+        </section>
+
+        <section id="reproduce">
+          <h2>Reproduction files</h2>
+          <p>The archived run and source archive document revision ac5180c, before the final safeguard additions. The data include all proposal timings, factor nonzeros, oracle errors, realized search budgets, and input hashes. The Python environment is isolated from the website.</p>
+          <div class="actions source-actions"><a class="secondary" href="research003/results.json" download>Benchmark results</a>
+            <a class="secondary" href="research003/fixtures.json" download>Tile fixture</a>
+            <a class="secondary" href="research003/research003-source.zip" download>Source and figures</a>
+            <a class="secondary" href="research003/README.md">Reproduction instructions</a></div>
+        </section>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

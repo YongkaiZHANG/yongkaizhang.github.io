@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "fixture_id": "tile-preflight-v1",
+  "units": {"length": "integer DBU", "voltage": "V", "current": "A", "conductance": "S"},
+  "technology_revision": "synthetic-seam-v1",
+  "dbu_um": "0.001",
+  "manufacturing_step": 5,
+  "pitch_um": "8.88",
+  "origin": [0,0],
+  "die": [-500,-500,101000,61000],
+  "net_ids": {"AVDD":"analog","AVSS":"analog","DVDD":"digital","DVSS":"digital"},
+  "source_contract": "ideal-voltage-boundaries",
+  "layers": ["M1","M2"],
+  "blockages": [{"layer":"M2","box":[35000,43000,46000,49000]}],
+  "instances": [
+    {"name":"AFE","footprint":[0,0,38000,27000],"orientation":"R0","offset":[0,0],"halo":0,
+     "pins":[{"name":"p","net":"AVDD","layer":"M1","box":[500,500,700,700]},
+             {"name":"m","net":"AVSS","layer":"M1","box":[37000,500,37200,700]}]},
+    {"name":"Bias","footprint":[0,0,8250,14400],"orientation":"R90","offset":[69000,14000],"halo":250,
+     "pins":[{"name":"p","net":"AVDD","layer":"M2","box":[550,700,750,900]},
+             {"name":"d","net":"DVDD","layer":"M2","box":[1200,1200,1500,1500]},
+             {"name":"m","net":"AVSS","layer":"M2","box":[2200,2200,2500,2500]}]},
+    {"name":"Sense","footprint":[0,0,500,9150],"orientation":"MY","offset":[94500,36000],"halo":0,
+     "pins":[{"name":"p","net":"DVDD","layer":"M1","box":[100,100,300,300]}]}
+  ],
+  "seam_example": {
+    "west_tile":[0,4], "east_tile":[1,4],
+    "ports":[{"coordinate":37100,"layer":"M1","net":"AVDD","width":800},
+             {"coordinate":39100,"layer":"M1","net":"AVSS","width":800},
+             {"coordinate":41100,"layer":"M1","net":"DVDD","width":800},
+             {"coordinate":43100,"layer":"M1","net":"DVSS","width":800}]
+  },
+  "experiment": {"repeats":3, "probes":16, "stream_seed":3007, "partition_groups_in_tiles":[1,2,4,8],
+                 "guardbands_V":[0.0,0.00001,0.001], "search_wall_budget_s":0.18}
+}
