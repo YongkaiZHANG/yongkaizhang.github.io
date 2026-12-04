@@ -3,16 +3,38 @@ set here [file dirname [info script]]
 set out "/tmp/openroad-pdn"
 if {[info exists ::env(STOCK_PDN_OUT)]} { set out $::env(STOCK_PDN_OUT) }
 file mkdir $out
-read_lef [file join $here chip.lef]
+set recipe stock
+if {[info exists ::env(STOCK_PDN_RECIPE)]} { set recipe $::env(STOCK_PDN_RECIPE) }
+set aligned [expr {$recipe ne "stock"}]
+set macro [expr {$recipe eq "macro-grid"}]
+# The macro fixture widens each IP and pin along M9 to allow two
+# physically spaced M10 straps across each IP.
+if {$macro} {
+  set input [open [file join $here chip.lef] r]
+  set lef [string map {"SIZE 2 BY 12" "SIZE 5 BY 12" "2 3.6" "5 3.6" "2 9.6" "5 9.6"} [read $input]]
+  close $input
+  set generated [open [file join $out macro.lef] w]
+  puts -nonewline $generated $lef
+  close $generated
+  read_lef [file join $out macro.lef]
+} else {
+  read_lef [file join $here chip.lef]
+}
 read_def [file join $here chip.def]
 read_liberty [file join $here chip.lib]
 set_voltage_domain -power VDD -ground VSS
-set aligned [expr {[info exists ::env(STOCK_PDN_RECIPE)] && $::env(STOCK_PDN_RECIPE) eq "pin-aligned"}]
 set polarity {}
 if {$aligned} { set polarity {-starts_with POWER} }
 define_pdn_grid -name top -pins {M9 M10} {*}$polarity
 add_pdn_stripe -grid top -layer M9 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
-add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
+if {$macro} {
+  add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 7 -starts_with POWER
+  define_pdn_grid -macro -name ip_access -cells {IP} -grid_over_boundary -halo {0 0 0 0} -starts_with POWER
+  add_pdn_stripe -grid ip_access -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 1 -starts_with POWER
+  add_pdn_connect -grid ip_access -layers {M9 M10} -fixed_vias {P9}
+} else {
+  add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
+}
 add_pdn_connect -grid top -layers {M9 M10} -fixed_vias {P9}
 pdngen
 write_def [file join $out layout.def]
@@ -36,6 +58,13 @@ set_pdnsim_inst_power -inst filter -power 0.00090
 foreach net {VDD VSS} {
   set source {-source_type FULL}
   if {$aligned} { set source [list -vsrc [file join $here ${net}.loc]] }
+  if {$macro} {
+    set loc [file join $out ${net}.loc]
+    set file [open $loc w]
+    puts $file [expr {$net eq "VDD" ? "8,3,0.4,1.0" : "10,9,0.4,0.0"}]
+    close $file
+    set source [list -vsrc $loc]
+  }
   if {[catch {analyze_power_grid -net $net {*}$source -enable_em -voltage_file [file join $out ${net}-voltage.csv] -em_outfile [file join $out ${net}-current.csv]} why]} {
     puts "PSM_ANALYSIS_REJECTED $net $why"
   } else {

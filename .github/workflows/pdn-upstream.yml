@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Run stock PDNGEN and PDNSim on public synthetic upper-metal LEF/DEF
+      - name: Run global and macro-specific PDNGEN and PDNSim on public synthetic upper-metal LEF/DEF
         run: |
           mkdir -p "$RUNNER_TEMP/stock-pdn"
           docker run --rm --entrypoint bash -v "$PWD:/src:ro" -v "$RUNNER_TEMP/stock-pdn:/out" \
@@ -23,7 +23,7 @@ jobs:
             -c 'set -eo pipefail
                 export PATH=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin:$PATH
                 openroad -version
-                for recipe in stock pin-aligned; do
+                for recipe in stock pin-aligned macro-grid; do
                   export STOCK_PDN_RECIPE="$recipe" STOCK_PDN_OUT="/out/$recipe"
                   mkdir -p "$STOCK_PDN_OUT"
                   openroad -exit /src/research/adaptive-power-grid/research004c/upstream/stock.tcl | tee "$STOCK_PDN_OUT/openroad.log"
