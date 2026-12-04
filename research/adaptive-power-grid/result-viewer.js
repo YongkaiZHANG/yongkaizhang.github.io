@@ -69,11 +69,6 @@ function fullBox(layouts) {
     Math.max(...boxes.map(b => b[2])), Math.max(...boxes.map(b => b[3]))];
 }
 
-function nominalVoltage(node, voltage) {
-  // 004A and 004B have archived single-supply display records.
-  return node.nominal_v ?? (voltage >= .5 ? 1 : 0);
-}
-
 function voltageColor(voltage, nominal, scale) {
   const high = nominal > 0;
   const fraction = Math.min(1, Math.abs(voltage - nominal) / scale);
@@ -135,7 +130,7 @@ function plan(layout, observation, settings, box, name) {
       if (!visible.has(node.layer)) return;
       const [cx, cy] = point(node);
       const voltage = observation.voltage[i];
-      const nominal = nominalVoltage(node, voltage);
+      const nominal = node.nominal_v;
       const color = voltageColor(voltage, nominal, settings.maxVoltageDeviation);
       image.append(title(svg('circle', { cx, cy, r: width * .009,
         fill: color, stroke: inks.dark, 'stroke-width': width*.0012 }),
@@ -164,48 +159,6 @@ function plan(layout, observation, settings, box, name) {
     }
   });
   return image;
-}
-
-function guardPlot(series, host) {
-  host.replaceChildren();
-  if (!series.length) return;
-  const active = series.filter(s => s.rows.length);
-  if (!active.length) return;
-  host.append(el('h3', 'Current-capacity guardband sensitivity'));
-  const all = active.flatMap(s => s.rows);
-  const maxX = Math.max(...all.map(x => x.derating)) * 100;
-  const maxY = Math.max(110, Math.ceil(Math.max(...all.map(x => x.fixed_utilization))*5)*20);
-  const y = n => 180 - 143*n/maxY;
-  const x = n => 62 + 454*n/maxX;
-  const image = svg('svg', { viewBox: '0 0 570 239', role: 'img', 'aria-label': 'Maximum fixed-layout utilization versus capacity derating' });
-  image.append(svg('path', {d:'M 62 37 V 180 H 516', stroke:inks.dark, fill:'none'}));
-  for (const tick of [0, 50, 100, maxY].filter((v, i, a) => a.indexOf(v) === i)) {
-    image.append(svg('text',{x:55,y:y(tick)+4,'text-anchor':'end',fill:inks.dark,'font-size':13},`${tick}%`));
-  }
-  image.append(svg('line',{x1:62,x2:516,y1:y(100),y2:y(100),stroke:'#8a4c30','stroke-dasharray':'5 5'}));
-  for (const tick of [...new Set(all.map(r => r.derating*100))]) {
-    const label = svg('text',{x:x(tick),y:193,'text-anchor':'end',fill:inks.dark,'font-size':13,
-      transform:`rotate(-45 ${x(tick)} 193)`},`${tick}%`);
-    image.append(label);
-  }
-  image.append(svg('text',{x:286,y:230,'text-anchor':'middle',fill:inks.dark,'font-size':15},'Capacity derating'));
-  image.append(svg('text',{x:62,y:24,fill:inks.dark,'font-size':15},'Peak fixed-layout utilization'));
-  active.forEach(({label, rows}, index) => {
-    const color = index ? inks.warm : inks.cool;
-    const positions = rows.map(r => [x(r.derating*100), y(r.fixed_utilization*100)]);
-    image.append(svg('polyline',{points:positions.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,
-      'stroke-width':2,'stroke-dasharray':index ? '5 3' : ''}));
-    rows.forEach((row,i) => {
-      image.append(title(svg('circle',{cx:positions[i][0],cy:positions[i][1],r:3.6,fill:color}),
-        `${label}: ${fmt(row.fixed_utilization*100,1)}% at ${fmt(row.derating*100,0)}% derating`));
-    });
-  });
-  const figure = el('figure');
-  figure.className = 'result-plot';
-  figure.append(image);
-  host.append(figure, table('Guardband values', ['Layout', 'Derating', 'Peak utilization', 'Feasible layouts', 'Reoptimized area (µm²)'],
-    active.flatMap(({label,rows}) => rows.map(row => [label,`${fmt(row.derating*100,0)}%`,`${fmt(row.fixed_utilization*100,2)}%`,
-      row.feasible_count ?? '—',fmt(row.area,4)]))));
 }
 
 function pane(row, layouts, scenario, settings, box) {
@@ -301,7 +254,7 @@ async function setup(host) {
   const fixture = get('fixture'), scenario = get('scenario'), first = get('first'), second = get('second');
   const indicators = {
     layout: [['M1',layers.M1],['M2',layers.M2],['V1 cut',layers.V1],['Tile seam',inks.seam],
-      ...(data.study==='004C' ? [['CORE IP','#9b4f37'],['I/O IP','#276878']] : [])],
+      ['CORE IP','#9b4f37'],['I/O IP','#276878']],
     voltage: [['Supply voltage drop',inks.warm],['Return voltage rise',inks.cool]],
     current: [['Positive along listed branch',inks.warm],['Negative along listed branch',inks.cool]],
     utilization: [['Below 80%','#21654c'],['80–100%','#9a5615'],['Above 100%','#a52226']],
@@ -317,7 +270,7 @@ async function setup(host) {
     }));
     settings.maxCurrent = Math.max(.001,...plotted.flatMap(({observation})=>observation.current_ma.map(Math.abs)));
     settings.maxVoltageDeviation = Math.max(.000001,...plotted.flatMap(({observation,nodes})=>
-      observation.voltage.map((v,i)=>Math.abs(v-nominalVoltage(nodes[i],v)))));
+      observation.voltage.map((v,i)=>Math.abs(v-nodes[i].nominal_v))));
     get('case-note').textContent = (current.split ? `${words(current.split)} fixture. ` : '') + current.explanation;
     const legend = get('legend');
     legend.replaceChildren(...indicators[settings.mode].map(([label,color]) => {
@@ -342,12 +295,10 @@ async function setup(host) {
     }
     get('plans').replaceChildren(...rows.map(row=>pane(row,data.layouts,scenario.value,settings,box)));
     const columns = ['Method','Status','Metal area (µm²)','Worst margin (mV)','Runtime (ms)','Electrical probes'];
-    if (data.study==='004A') columns.push('Assignments');
     if (timings) columns.push('Preprocess (ms)','Verification (ms)','Via cuts','Peak utilization','Peak Python (KiB)','Generated');
     const measurements=timings?.methods[current.id];
     get('metrics').replaceChildren(table('Full-workload benchmark comparison',columns,current.methods.map(row=>[
       row.label,labels[row.status],fmt(row.area,4),fmt(row.margin_mv,3),fmt(measurements ? measurements[row.id].total_s*1000 : row.runtime_ms,3),row.probes ?? '—',
-      ...(data.study==='004A' ? [row.assignments ?? '—'] : []),
       ...(measurements ? [fmt(measurements[row.id].preprocessing_s*1000),fmt(measurements[row.id].verification_s*1000),
         row.vias ?? '—',row.peak_utilization==null?'—':`${fmt(row.peak_utilization*100,1)}%`,
         fmt(measurements[row.id].traced_peak_bytes/1024,1),row.generated] : []),
@@ -365,8 +316,6 @@ async function setup(host) {
           })));
       }
     }
-    guardPlot(data.study==='004A' ? [{label:'Nominal topology',rows:current.guardband}] :
-      [...new Map(rows.map(row=>[row.id,{label:row.label,rows:row.guardband ?? []}])).values()],get('guard'));
     get('status').textContent = `${words(current.id)} · ${scenario.options[scenario.selectedIndex].textContent}`;
   }
   function changeCase() {
@@ -374,13 +323,12 @@ async function setup(host) {
     const methods = current.methods.map(row=>[row.id,row.label]);
     setOptions(scenario,Object.entries(current.scenarios).map(([id,value])=>[id,`${words(id)} · ${value}`]),
       Object.keys(current.scenarios).find(id=>id.toLowerCase()==='peak'));
-    setOptions(first,methods,data.study==='004A' ? 'topology' : 'uniform');
-    setOptions(second,methods,data.study==='004C' ? 'adjoint' : data.study==='004B' ? 'exhaustive_reference' :
-      (current.methods.find(row=>row.id.startsWith('guard-'))?.id ?? 'width_only'));
+    setOptions(first,methods,'uniform');
+    setOptions(second,methods,'adjoint');
     render();
   }
   get('scope').textContent = data.note;
-  setOptions(fixture,data.cases.map(item=>[item.id,words(item.id)]),data.study==='004C'?'shared-trunks':data.study==='004B'?'parallel-recovery':'freepdk45-rectangles');
+  setOptions(fixture,data.cases.map(item=>[item.id,words(item.id)]),'shared-trunks');
   fixture.addEventListener('change',changeCase);
   for (const control of host.querySelectorAll('select:not([data-fixture]), input')) {
     control.addEventListener(control.type==='range'?'input':'change',()=>{
