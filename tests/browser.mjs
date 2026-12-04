@@ -180,186 +180,20 @@ try {
       }
       await page.reload();
       await page.locator('#' + noteIds.at(-1) + '[open] .note-body').waitFor();
-      await page.goto(base + '/research/adaptive-power-grid/research-001.html#reduction');
-      await page.waitForFunction(headingIsVisible, '#reduction h2');
     }
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   const researchSeries = '/research/adaptive-power-grid/';
-  const researchArticle = researchSeries + 'research-001.html';
+  const researchArticle = researchSeries + 'research-004c.html';
   await page.goto(base + '/research.html');
   await page.getByRole('link', { name: 'Explore Adaptive Power Grid Synthesis' }).click();
   assert.equal(new URL(page.url()).pathname, researchSeries);
-  await page.locator('main a[href="research-001.html"]').click();
+  await page.locator('main a[href="research-004c.html"]').click();
   assert.equal(new URL(page.url()).pathname, researchArticle);
-  assert.match(await page.locator('h1').innerText(), /Hierarchical Electrical Modeling/);
-  const figures = await page.locator('.research-figure img').evaluateAll(images =>
-    images.map(image => image.complete && image.naturalWidth > 0 && image.alt.length > 0));
-  assert.deepEqual(figures, Array(5).fill(true));
-  const math = await page.locator('.math-scroll math').evaluateAll(nodes =>
-    nodes.map(node => node.namespaceURI === 'http://www.w3.org/1998/Math/MathML' &&
-      node.getBoundingClientRect().width > 0));
-  assert.deepEqual(math, [true, true, true]);
-  await page.getByRole('link', { name: 'Port reduction', exact: true }).click();
-  assert.equal(new URL(page.url()).hash, '#reduction');
-  await page.locator('#reduction .math-scroll').focus();
-  assert.equal(await page.locator('#reduction .math-scroll').evaluate(el => el === document.activeElement), true);
-  assert.equal(await page.locator('#results details').getAttribute('open'), null);
-  for (const [label, filename] of [
-    ['Python experiment', 'pdn_research_001.py'],
-    ['Raw JSON results', 'pdn_research_001_results.json'],
-    ['Plot source', 'make_figures.py']
-  ]) {
-    const event = page.waitForEvent('download');
-    await page.getByRole('link', { name: label, exact: true }).click();
-    const download = await event;
-    assert.equal(download.suggestedFilename(), filename);
-    const contents = await readFile(await download.path(), 'utf8');
-    if (filename.endsWith('.py')) {
-      assert.match(contents, /import (numpy|matplotlib)/);
-      continue;
-    }
-    const data = JSON.parse(contents);
-    assert.equal(data.network_checks, 3200);
-    for (const [key, design] of Object.entries(data.designs)) {
-      const row = page.locator(`[data-design="${key}"]`);
-      const metrics = ['A', 'B'].map(model => {
-        const { internal_drop_mV: drop, EM_utilization: em } = design.scenarios[model];
-        return `${drop.toFixed(5)} / ${(Math.max(...em) * 100).toFixed(3)}%`;
-      });
-      assert.deepEqual(await row.locator('td').allTextContents(), [
-        design.width_um.join(' / '), design.area_um2.toLocaleString('en-US'), ...metrics,
-        Object.values(design.scenarios).every(model => model.pass) ? 'Yes' : 'No'
-      ]);
-    }
-  }
-
-  await page.goto(base + researchSeries);
-  await page.getByRole('link', { name: /Research 002/ }).click();
-  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-002.html');
-  assert.match(await page.locator('h1').innerText(), /Reusable IP Contracts/);
-  const studyFigures = await page.locator('.research-figure img').evaluateAll(nodes =>
-    nodes.map(image => image.complete && image.naturalWidth > 0 && image.alt.length > 0));
-  assert.deepEqual(studyFigures, Array(6).fill(true));
-  for (const [label,filename] of [['Numerical results','results.json'],
-      ['Fixture specification','fixtures.json'], ['Source and figures','research002-source.zip']]) {
-    const event = page.waitForEvent('download');
-    await page.getByRole('link', { name: label, exact: true }).click();
-    const download = await event;
-    assert.equal(download.suggestedFilename(),filename);
-    const contents = await readFile(await download.path());
-    if (filename.endsWith('.zip')) assert.equal(contents.subarray(0,2).toString(),'PK');
-    else assert.equal(JSON.parse(contents).schema_version,1);
-  }
-
-  await page.goto(base + researchSeries);
-  await page.getByRole('link', { name: /Research 003/ }).click();
-  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-003.html');
-  assert.match(await page.locator('h1').innerText(), /Incremental DC Solves/);
-  const incrementalFigures = await page.locator('.research-figure img').evaluateAll(nodes =>
-    nodes.map(image => image.complete && image.naturalWidth > 0 && image.alt.length > 0));
-  assert.deepEqual(incrementalFigures, [true, true]);
-  const benchmarkDownload = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Benchmark results', exact: true }).click();
-  const benchmarkFile = await benchmarkDownload;
-  assert.equal(benchmarkFile.suggestedFilename(), 'results.json');
-  const incrementalResult = JSON.parse(await readFile(await benchmarkFile.path(), 'utf8'));
-  assert.equal(incrementalResult.schema_version, 1);
-  assert.equal(incrementalResult.tiles['8.88'].pitch_dbu, 8880);
-  assert.equal(incrementalResult.cases.length, 4);
-
-  await page.goto(base + researchSeries);
-  await page.getByRole('link', { name: /Research 004A/ }).click();
-  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-004.html');
-  await page.getByRole('heading', { name: 'Process-Aware Power-Grid Catalogs' }).waitFor();
-  assert.equal(await page.locator('.research-figure img').evaluate(image => image.complete && image.naturalWidth > 0), true);
-  for (const [label, expected] of [['Benchmark results', 'results.json'],
-      ['GDS layouts and net manifest', 'research004-layouts.zip'],
-      ['Source and reproduction package', 'research004-source.zip']]) {
-    const event = page.waitForEvent('download');
-    await page.getByRole('link', { name: label, exact: true }).click();
-    const download = await event;
-    assert.equal(download.suggestedFilename(), expected);
-    const contents = await readFile(await download.path());
-    if (expected.endsWith('.zip')) assert.equal(contents.subarray(0, 2).toString(), 'PK');
-    else assert.equal(JSON.parse(contents).cases['parallel-recovery'].topology.counts.robust_feasible, 9);
-  }
-  for (const width of [1440, 768, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-      `Research 004 overflows at ${width}px`);
-  }
-  await page.setViewportSize({ width: 1440, height: 1000 });
-
-  await page.goto(base + researchSeries);
-  await page.getByRole('link', { name: /Research 004B/ }).click();
-  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-004b.html');
-  assert.equal(await page.locator('.research-figure img').evaluate(image => image.complete && image.naturalWidth > 0), true);
-  const extractedDownload = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Extracted benchmark results' }).click();
-  const extracted = JSON.parse(await readFile(await (await extractedDownload).path(), 'utf8'));
-  assert.equal(extracted.catalogue_designs, 81);
-  assert.equal(extracted.pilot['parallel-recovery'].highs_option_milp.area_um2, 2.8761);
-
   const viewer = page.locator('[data-result-viewer]');
   const draw = viewer.locator('[data-plans] svg');
-  await draw.first().waitFor();
-  assert.equal(await draw.count(), 2);
-  assert.match(await viewer.locator('[data-metrics] table').innerText(), /2\.8761/);
   const fixture = viewer.getByLabel('Benchmark fixture');
-  await viewer.getByLabel('Load scenario').selectOption('Low');
-  assert.match(await viewer.locator('[role="status"]').innerText(), /0\.55 mA/);
-  await viewer.getByLabel('View', {exact:true}).selectOption('current');
-  assert.ok(await draw.first().locator('path').count() > 0);
-  await viewer.getByLabel('M2', {exact:true}).uncheck();
-  assert.equal(await draw.first().locator('title').filter({hasText:/^M2 /}).count(), 0);
-  await viewer.getByLabel('M2', {exact:true}).check();
-  const originalBox = await draw.first().getAttribute('viewBox');
-  await viewer.getByLabel('Zoom', {exact:true}).fill('2');
-  assert.notEqual(await draw.first().getAttribute('viewBox'), originalBox);
-  await viewer.getByLabel('Zoom', {exact:true}).fill('1');
-  await viewer.getByLabel('First algorithm').selectOption('dcfo_direct');
-  assert.match(await viewer.locator('.result-plan').first().innerText(), /DCFO direct/);
-  await viewer.getByLabel('Load scenario').selectOption('Peak');
-  await viewer.getByLabel('View', {exact:true}).selectOption('utilization');
-  assert.ok(await draw.first().locator('title').filter({hasText:/^V1 ·/}).count() > 0);
-  assert.ok(await viewer.locator('[data-guard] svg').count());
-  await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
-  assert.ok(await viewer.getByRole('table', {name:'Oriented branch values'}).first().isVisible());
-  if (artifactDirectory) {
-    await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
-    await viewer.getByLabel('First algorithm').selectOption('uniform');
-    await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-desktop.png')});
-  }
-  await fixture.selectOption('capacity-infeasible');
-  assert.equal(await draw.count(), 0);
-  assert.match(await viewer.locator('[data-case-note]').innerText(), /7\.6 mA/);
-  await fixture.selectOption('mandatory-transfer');
-  assert.equal(await draw.count(), 2);
-  assert.match(await viewer.locator('.result-plan').first().innerText(), /Infeasible/);
-  await page.goto(base + researchSeries + 'research-004.html');
-  await viewer.locator('[data-guard] svg').waitFor();
-  await viewer.getByLabel('View', {exact:true}).selectOption('voltage');
-  assert.ok(await draw.first().locator('circle').count());
-  await viewer.getByLabel('Second algorithm').selectOption('width_only');
-  assert.equal(await draw.count(), 1);
-  assert.match(await viewer.locator('.result-plan').nth(1).innerText(), /No feasible layout/);
-  await viewer.getByLabel('Second algorithm').selectOption('guard-0.01');
-  assert.equal(await draw.count(), 2);
-  for (const width of [320,390,768,1440]) {
-    await page.setViewportSize({width,height:900});
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),
-      `Results viewer overflows at ${width}px`);
-  }
-  if (artifactDirectory) {
-    await page.setViewportSize({width:390,height:900});
-    await viewer.locator('.result-plot').evaluate(node => node.scrollIntoView({block:'center',behavior:'instant'}));
-    await page.screenshot({path:join(artifactDirectory,'research-results-mobile.png')});
-  }
-  await page.setViewportSize({width:1440,height:1000});
-
-  await page.goto(base + researchSeries + 'research-004c.html');
   await viewer.locator('[data-tradeoff] svg').waitFor();
   assert.equal(await draw.count(), 2);
   assert.match(await viewer.locator('[data-metrics] table').innerText(), /5\.0363/);
@@ -377,6 +211,25 @@ try {
   assert.ok(Number(scaleNote.match(/represent ([\d.]+) mV/)[1]) < 200);
   await viewer.getByLabel('View', {exact:true}).selectOption('current');
   assert.ok(await draw.first().locator('path').count());
+  await viewer.getByLabel('Load scenario').selectOption('near-hot');
+  assert.match(await viewer.locator('[role="status"]').innerText(), /sensor 0\.7/);
+  const originalBox = await draw.first().getAttribute('viewBox');
+  await viewer.getByLabel('Zoom', {exact:true}).fill('2');
+  assert.notEqual(await draw.first().getAttribute('viewBox'), originalBox);
+  await viewer.getByLabel('Zoom', {exact:true}).fill('1');
+  await viewer.getByLabel('View', {exact:true}).selectOption('layout');
+  assert.ok(await draw.first().locator('title').filter({hasText:/^M2 /}).count());
+  await viewer.getByLabel('M2', {exact:true}).uncheck();
+  assert.equal(await draw.first().locator('title').filter({hasText:/^M2 /}).count(), 0);
+  await viewer.getByLabel('M2', {exact:true}).check();
+  await viewer.getByLabel('First algorithm').selectOption('current');
+  assert.match(await viewer.locator('.result-plan').first().innerText(), /Current-driven/);
+  await viewer.getByLabel('First algorithm').selectOption('uniform');
+  await viewer.getByLabel('View', {exact:true}).selectOption('utilization');
+  assert.ok(await draw.first().locator('title').filter({hasText:/^V1 ·/}).count() > 0);
+  await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
+  assert.ok(await viewer.getByRole('table', {name:'Oriented branch values'}).first().isVisible());
+  await viewer.locator('.result-plan').first().getByText('Inspect node and branch values').click();
   await fixture.selectOption('offset-macros');
   assert.match(await viewer.locator('[data-case-note]').innerText(), /Held Out/);
   assert.match(await viewer.locator('.result-plan').first().innerText(), /Search exhausted/);
@@ -390,18 +243,20 @@ try {
   assert.match(await viewer.locator('[data-case-note]').innerText(), /1\.14 mA/);
   if (artifactDirectory) {
     await fixture.selectOption('shared-trunks');
-    await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-multi-ip.png')});
+    await page.setViewportSize({width:1440,height:1000});
+    await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-desktop.png')});
+    await page.setViewportSize({width:390,height:900});
+    await viewer.locator('[data-plans]').screenshot({path:join(artifactDirectory,'research-results-mobile.png')});
   }
   await page.setViewportSize({width:1440,height:1000});
 
   if (process.env.AXE_SCRIPT) {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
-        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html', researchSeries + 'research-004c.html'] },
+        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle] },
       { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
         '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
-        '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle,
-        researchSeries + 'research-002.html', researchSeries + 'research-003.html', researchSeries + 'research-004.html', researchSeries + 'research-004b.html', researchSeries + 'research-004c.html'] }
+        '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle] }
     ];
     for (const { width, paths } of accessibilityPages) {
       await page.setViewportSize({ width, height: 900 });
@@ -463,8 +318,8 @@ try {
     assert.equal((await page.request.get(base + path)).status(), 200, path);
   }
   assert.deepEqual(faults, []);
-  console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research figures and data, native math, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on fourteen desktop and thirteen mobile pages in both themes.');
+  console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research data and layout viewer, worker recovery, and browser error checks.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on nine desktop and eight mobile pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([

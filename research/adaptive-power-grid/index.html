@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Independent research on hierarchical IP electrical models, current redistribution, and adaptive on-chip power delivery.">
+  <meta name="description" content="Constraint-driven automatic power-network synthesis for placed IPs at chip integration.">
   <meta name="theme-color" content="#fff3e7">
   <title>Adaptive Power Grid Synthesis — Yongkai Zhang</title>
   <script>
@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://yongkaizhang.github.io/research/adaptive-power-grid/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Adaptive Power Grid Synthesis">
-  <meta property="og:description" content="Independent research on hierarchical IP electrical models, current redistribution, and adaptive on-chip power delivery.">
+  <meta property="og:description" content="Constraint-driven automatic power-network synthesis for placed IPs at chip integration.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
   <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
@@ -55,27 +55,14 @@
       <header class="hero page-hero editorial-hero">
         <p class="eyebrow">Independent research</p>
         <h1>Adaptive Power Grid Synthesis</h1>
-        <p class="hero-intro">How should a top-level power grid allocate metal when an IP’s internal paths redistribute current?</p>
+        <p class="hero-intro">Generate a verified top-level power network from placed IPs, power pins, current demands, and physical and electrical constraints.</p>
       </header>
-      <section class="glass-panel editorial-feature editorial-split">
-        <div><p class="eyebrow">Research 001 · Research in progress</p>
-          <h2>Current Redistribution and Hierarchical Electrical Modeling</h2>
-          <p>A two-branch DC study connects current sharing, discrete width sizing, and what an exact port model can tell us about hidden constraints.</p>
-          <div class="actions"><a class="primary" href="research-001.html">Read Research 001</a><a class="secondary" href="research-001.html#results">See figures and results</a></div>
-          <p><a href="pdn_research_001_results.json" download>Raw JSON</a> · <a href="pdn_research_001.py" download>Python experiment</a></p>
-        </div>
-        <figure class="editorial-figure"><img src="figures/two-branch-network.svg" alt="Two width-dependent external resistors feed a shared 60 mA load through separate internal paths." width="640" height="348"><figcaption>Both models draw 60 mA and differ in how resistance is distributed inside the IP.</figcaption></figure>
-      </section>
-      <section class="glass-panel editorial-index" aria-labelledby="roadmap-title">
-        <h2 id="roadmap-title">Research roadmap</h2>
-        <ul class="entry-list">
-          <li><strong>Research 001 · Published study</strong><span>Two-branch circuit, exact reduction, and an exhaustive two-scenario sizing comparison.</span></li>
-          <li><strong><a href="research-002.html">Research 002 · Reusable IP contracts and robust sizing</a></strong><span>Paired-rail synthesis, independent circuit checks, and measured limits on solver reuse and topology optimization.</span></li>
-          <li><strong><a href="research-003.html">Research 003 · Incremental solvers and integer-tile preflight</a></strong><span>Exact allocation, guarded CHOLMOD transactions, and matched sparse-solver experiments.</span></li>
-          <li><strong><a href="research-004.html">Research 004A · Process-aware power-grid catalogs</a></strong><span>Width limits, physical routing context, and an exact parallel-strap comparison with KLayout readback.</span></li>
-          <li><strong><a href="research-004b.html">Research 004B · Extracted tile power grids</a></strong><span>Real via connectivity, sparse DC verification, and a matched finite-catalog optimizer study.</span></li>
-          <li><strong><a href="research-004c.html">Research 004C · Multi-IP power grid synthesis</a></strong><span>On-demand physical edits, two-domain extraction, and measured multi-IP benchmark results.</span></li>
-        </ul>
+      <section class="glass-panel editorial-index" aria-labelledby="current-title">
+        <h2 id="current-title">Current work: automatic PDN generation</h2>
+        <p>Reuse OpenROAD PDNGEN, OpeNPDN and established numerical and geometry libraries wherever they satisfy the integration problem. Develop only missing constraint-driven optimization capabilities.</p>
+        <p><strong>Current prototype:</strong> Research 004C demonstrates on-demand edits and independent verification on synthetic M1/M2 fixtures. These are historical validation models, not the intended upper-metal engineering architecture. A reusable input-driven synthesis interface remains the implementation goal.</p>
+        <div class="actions"><a class="primary" href="research-004c.html">Inspect the current multi-IP prototype</a><a class="secondary" href="research004c/PROTOCOL.md">Reproduction and limitations</a></div>
+        <p>Earlier studies, figures and original evidence: <a href="https://github.com/YongkaiZHANG/yongkaizhang.github.io/tree/90a7408d072d7ce58ddb766b52751d1f2a182c98/research/adaptive-power-grid">archived Git snapshot (90a7408)</a>.</p>
       </section>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>

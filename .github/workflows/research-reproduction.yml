@@ -4,13 +4,11 @@ on:
   pull_request:
     paths:
       - 'research/adaptive-power-grid/**'
-      - 'tests/test_research_001.py'
       - '.github/workflows/research-reproduction.yml'
   push:
     branches: [main]
     paths:
       - 'research/adaptive-power-grid/**'
-      - 'tests/test_research_001.py'
       - '.github/workflows/research-reproduction.yml'
 
 permissions:
@@ -32,10 +30,6 @@ jobs:
           python -m pip install -r research/adaptive-power-grid/research002/requirements.txt
           sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 update
           sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y --no-install-recommends ngspice
-      - name: Rerun Research 001 and verify with exact rational references
-        run: |
-          python research/adaptive-power-grid/pdn_research_001.py > "$RUNNER_TEMP/research001.json"
-          RESEARCH_001_RESULTS="$RUNNER_TEMP/research001.json" python -m unittest discover -s tests -p test_research_001.py
       - name: Verify contracts, geometry, adjoints, and research smoke run
         working-directory: research/adaptive-power-grid
         run: |
@@ -46,6 +40,5 @@ jobs:
         with:
           name: research-reproduction
           path: |
-            ${{ runner.temp }}/research001.json
             ${{ runner.temp }}/research002.json
           retention-days: 7
