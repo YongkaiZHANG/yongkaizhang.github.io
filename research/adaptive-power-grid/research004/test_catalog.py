@@ -3,6 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import klayout.db as kdb
+
 from .catalog import Box, Metal, TechnologyProfile, ViaArray, verify
 from .klayout_check import export_gds, inspect
 from .synthesis import fixtures, fragments, legal_options, synthesize
@@ -25,6 +27,63 @@ class GeometryTests(unittest.TestCase):
             if not expected or expected == ("density",):
                 self.assertEqual(reference, computed)
         return computed
+
+    def altered_gds(self, alter, message):
+        metals = [Metal("A", "M1", Box(0, 20, 200, 36))]
+        with TemporaryDirectory() as tmp:
+            gds = Path(tmp) / "hostile.gds"
+            manifest = export_gds(gds, self.synthetic, self.bound, metals)
+            layout = kdb.Layout()
+            layout.read(str(gds))
+            alter(layout, layout.top_cell(), manifest)
+            layout.write(str(gds))
+            with self.assertRaisesRegex(ValueError, message):
+                inspect(gds, manifest, self.synthetic)
+
+    def test_unmapped_and_duplicate_mappings(self):
+        def extra(layout, top, manifest):
+            top.shapes(layout.layer(1, 200)).insert(kdb.Box(20, 70, 50, 80))
+
+        def same_pair(layout, top, manifest):
+            manifest.append(dict(manifest[-1]))
+
+        def same_group(layout, top, manifest):
+            top.shapes(layout.layer(1, 200)).insert(kdb.Box(20, 70, 50, 80))
+            manifest.append(dict(manifest[-1], gds=[1, 200]))
+
+        for alter, message in ((extra, "Unmapped populated"), (same_pair, "Duplicate manifest GDS"),
+                               (same_group, "Duplicate manifest geometry")):
+            with self.subTest(alter=alter.__name__):
+                self.altered_gds(alter, message)
+
+    def test_boundary_must_be_one_positive_rectangle(self):
+        def second_box(layout, top, manifest):
+            top.shapes(layout.layer(100, 0)).insert(kdb.Box(490, 10, 510, 50))
+
+        def boundary_polygon(layout, top, manifest):
+            layer = top.shapes(layout.layer(100, 0))
+            layer.clear()
+            layer.insert(kdb.Polygon([kdb.Point(0, 0), kdb.Point(500, 0), kdb.Point(500, 300),
+                                      kdb.Point(200, 300), kdb.Point(200, 100), kdb.Point(0, 100)]))
+
+        self.altered_gds(second_box, "exactly one GDS boundary")
+        self.altered_gds(boundary_polygon, "Unsupported GDS shape")
+
+    def test_path_text_and_hierarchy_are_rejected(self):
+        def inject_path(layout, top, manifest):
+            top.shapes(layout.layer(1, 1)).insert(kdb.Path([kdb.Point(0, 70), kdb.Point(200, 70)], 12))
+
+        def inject_text(layout, top, manifest):
+            top.shapes(layout.layer(1, 1)).insert(kdb.Text("AMBIGUOUS", kdb.Trans(40, 70)))
+
+        def inject_cell(layout, top, manifest):
+            child = layout.create_cell("HIDDEN")
+            child.shapes(layout.layer(1, 200)).insert(kdb.Box(20, 70, 50, 80))
+            top.insert(kdb.CellInstArray(child.cell_index(), kdb.Trans()))
+
+        self.altered_gds(inject_path, "Unsupported GDS shape")
+        self.altered_gds(inject_text, "Unsupported GDS shape")
+        self.altered_gds(inject_cell, "one flat GDS top cell")
 
     def test_per_layer_caps_unslotted_and_minimum(self):
         for layer, minimum, limit, violation in (("M1", 8, 16, "unslotted_max_dbu"),
@@ -127,6 +186,23 @@ class SynthesisTests(unittest.TestCase):
         self.assertEqual(impossible["rail_cut_upper_ma"], {"D0.VDD": 16, "D0.VSS": 16})
         self.assertGreater(self.cases[1][0].workloads_ma["peak"][0], 16)
         self.assertIsNone(impossible["topology"]["winner"])
+
+    def test_current_guardband_reranks_saturated_layout(self):
+        case, baseline = self.cases[0]
+        result, _ = synthesize(case, (Fraction(0), Fraction(1, 100), Fraction(1, 10)))
+        zero, small, ten_percent = result["current_guardband"]
+        self.assertEqual(zero["topology_feasible"], baseline["topology"]["counts"]["robust_feasible"])
+        self.assertEqual(zero["reoptimized_assignment"], baseline["topology"]["winner"]["assignment"])
+        self.assertFalse(small["nominal_layout_passes"])
+        self.assertEqual(small["nominal_derated_utilization"], Fraction(100, 99))
+        self.assertEqual(small["topology_feasible"], 0)
+        self.assertIsNone(small["reoptimized_area_um2"])
+        self.assertEqual(ten_percent["topology_feasible"], 0)
+        public, _ = synthesize(self.cases[4][0], (Fraction(1, 100),))
+        guarded = public["current_guardband"][0]
+        self.assertFalse(guarded["nominal_layout_passes"])
+        self.assertEqual(guarded["reoptimized_area_um2"], Fraction("0.504"))
+        self.assertLessEqual(guarded["reoptimized_derated_utilization"], 1)
 
     def test_shared_track_conflict_and_public_catalog(self):
         _, shared = self.cases[3]

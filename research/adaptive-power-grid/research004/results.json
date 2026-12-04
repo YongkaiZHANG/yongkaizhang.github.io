@@ -1181,6 +1181,482 @@
       }
     }
   },
+  "current_guardband": {
+    "freepdk45-rectangles": [
+      {
+        "capacity_derating": 0.0,
+        "nominal_derated_utilization": 1.0,
+        "nominal_layout_passes": true,
+        "reoptimized_area_um2": 0.48,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 32
+            },
+            "width": 40
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 160
+            },
+            "width": 40
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 224
+            },
+            "width": 28
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 352
+            },
+            "width": 52
+          }
+        ],
+        "reoptimized_derated_utilization": 1.0,
+        "topology_feasible": 1088
+      },
+      {
+        "capacity_derating": 0.01,
+        "nominal_derated_utilization": 1.0101010101010102,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": 0.504,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 32
+            },
+            "width": 32
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 160
+            },
+            "width": 52
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 224
+            },
+            "width": 32
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 352
+            },
+            "width": 52
+          }
+        ],
+        "reoptimized_derated_utilization": 0.962000962000962,
+        "topology_feasible": 961
+      },
+      {
+        "capacity_derating": 0.05,
+        "nominal_derated_utilization": 1.0526315789473684,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": 0.522,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 32
+            },
+            "width": 26
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 160
+            },
+            "width": 60
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 224
+            },
+            "width": 28
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 352
+            },
+            "width": 60
+          }
+        ],
+        "reoptimized_derated_utilization": 0.9791921664626683,
+        "topology_feasible": 841
+      },
+      {
+        "capacity_derating": 0.1,
+        "nominal_derated_utilization": 1.1111111111111112,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": 0.546,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 32
+            },
+            "width": 26
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 160
+            },
+            "width": 64
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 224
+            },
+            "width": 28
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M2",
+              "y": 352
+            },
+            "width": 64
+          }
+        ],
+        "reoptimized_derated_utilization": 0.9876543209876543,
+        "topology_feasible": 625
+      }
+    ],
+    "narrow-corridor": [
+      {
+        "capacity_derating": 0.0,
+        "nominal_derated_utilization": 0.9166666666666666,
+        "nominal_layout_passes": true,
+        "reoptimized_area_um2": 0.12,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 12
+            },
+            "width": 12
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 36
+            },
+            "width": 12
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 84
+            },
+            "width": 8
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 108
+            },
+            "width": 16
+          }
+        ],
+        "reoptimized_derated_utilization": 0.9166666666666666,
+        "topology_feasible": 6
+      },
+      {
+        "capacity_derating": 0.01,
+        "nominal_derated_utilization": 0.9259259259259259,
+        "nominal_layout_passes": true,
+        "reoptimized_area_um2": 0.12,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 12
+            },
+            "width": 12
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 36
+            },
+            "width": 12
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 84
+            },
+            "width": 8
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 108
+            },
+            "width": 16
+          }
+        ],
+        "reoptimized_derated_utilization": 0.9259259259259259,
+        "topology_feasible": 6
+      },
+      {
+        "capacity_derating": 0.05,
+        "nominal_derated_utilization": 0.9649122807017544,
+        "nominal_layout_passes": true,
+        "reoptimized_area_um2": 0.12,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 12
+            },
+            "width": 12
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 36
+            },
+            "width": 12
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 84
+            },
+            "width": 8
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 108
+            },
+            "width": 16
+          }
+        ],
+        "reoptimized_derated_utilization": 0.9649122807017544,
+        "topology_feasible": 6
+      },
+      {
+        "capacity_derating": 0.1,
+        "nominal_derated_utilization": 1.0185185185185186,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": null,
+        "reoptimized_assignment": null,
+        "reoptimized_derated_utilization": null,
+        "topology_feasible": 0
+      }
+    ],
+    "parallel-recovery": [
+      {
+        "capacity_derating": 0.0,
+        "nominal_derated_utilization": 1.0,
+        "nominal_layout_passes": true,
+        "reoptimized_area_um2": 0.12,
+        "reoptimized_assignment": [
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 12
+            },
+            "width": 8
+          },
+          {
+            "net": "D0.VDD",
+            "track": {
+              "eligible_nets": [
+                "D0.VDD"
+              ],
+              "layer": "M1",
+              "y": 36
+            },
+            "width": 16
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 84
+            },
+            "width": 8
+          },
+          {
+            "net": "D0.VSS",
+            "track": {
+              "eligible_nets": [
+                "D0.VSS"
+              ],
+              "layer": "M1",
+              "y": 108
+            },
+            "width": 16
+          }
+        ],
+        "reoptimized_derated_utilization": 1.0,
+        "topology_feasible": 9
+      },
+      {
+        "capacity_derating": 0.01,
+        "nominal_derated_utilization": 1.0101010101010102,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": null,
+        "reoptimized_assignment": null,
+        "reoptimized_derated_utilization": null,
+        "topology_feasible": 0
+      },
+      {
+        "capacity_derating": 0.05,
+        "nominal_derated_utilization": 1.0526315789473684,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": null,
+        "reoptimized_assignment": null,
+        "reoptimized_derated_utilization": null,
+        "topology_feasible": 0
+      },
+      {
+        "capacity_derating": 0.1,
+        "nominal_derated_utilization": 1.1111111111111112,
+        "nominal_layout_passes": false,
+        "reoptimized_area_um2": null,
+        "reoptimized_assignment": null,
+        "reoptimized_derated_utilization": null,
+        "topology_feasible": 0
+      }
+    ]
+  },
   "gds_checks": {
     "explicit-caps-v1-via": {
       "gds_sha256": "a9874c3309ba4abb8b4df7aedb02fcc112b56c5751463e67ee33d7b987eb15ad",

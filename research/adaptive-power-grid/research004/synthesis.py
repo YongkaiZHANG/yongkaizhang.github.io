@@ -159,7 +159,7 @@ def selection(profile, fixture, options, candidate):
     }
 
 
-def synthesize(fixture):
+def synthesize(fixture, guardbands=()):
     profile = TechnologyProfile.load(fixture.profile_id)
     if len({(t.layer, t.y) for t in fixture.tracks}) != len(fixture.tracks):
         raise ValueError("Each physical track must appear once")
@@ -168,6 +168,7 @@ def synthesize(fixture):
     start = perf_counter()
     options = [legal_options(profile, fixture, t) for t in fixture.tracks]
     best = [None, None]
+    sensitivity = {g: {"count": 0, "best": None} for g in guardbands}
     counters = dict.fromkeys(("enumerated", "geometry_legal", "connected", "robust_feasible"), 0)
     counts, width_counts = counters.copy(), counters.copy()
     for assignment in product(*([None, *group] for group in options)):
@@ -196,16 +197,37 @@ def synthesize(fixture):
         counts["robust_feasible"] += 1
         width_counts["robust_feasible"] += width_only
         area = geometry["union_area_dbu2"]
+        for guardband, row in sensitivity.items():
+            if operating["peak_current_utilization"] <= 1 - guardband:
+                row["count"] += 1
+                if row["best"] is None or area < row["best"][0]:
+                    row["best"] = (area, straps, geometry, operating)
         for i in ([0, 1] if width_only else [1]):
             if best[i] is None or area < best[i][0]:
                 best[i] = (area, straps, geometry, operating)
     winners = [selection(profile, fixture, options, item) if item else None for item in best]
     for row in (counts, width_counts):
         row["robust_feasible_fraction_of_connected"] = Fraction(row["robust_feasible"], row["connected"]) if row["connected"] else None
-    return {
+    result = {
         "profile": profile.data["id"], "profile_sha256": profile.digest,
         "local_catalog": [[(s.net, s.width) for s in group] for group in options],
         "rail_cut_upper_ma": capacity_bound(profile, fixture, options),
         "width_only": {"counts": dict(width_counts), "winner": winners[0]},
         "topology": {"counts": dict(counts), "winner": winners[1]},
-    }, perf_counter() - start
+    }
+    if sensitivity:
+        nominal = winners[1]
+        rows = []
+        for g, row in sensitivity.items():
+            selected = selection(profile, fixture, options, row["best"]) if row["best"] else None
+            rows.append({
+                "capacity_derating": g,
+                "nominal_layout_passes": nominal["peak_current_utilization"] <= 1 - g if nominal else None,
+                "nominal_derated_utilization": nominal["peak_current_utilization"] / (1 - g) if nominal else None,
+                "topology_feasible": row["count"],
+                "reoptimized_area_um2": selected["union_area_um2"] if selected else None,
+                "reoptimized_derated_utilization": selected["peak_current_utilization"] / (1 - g) if selected else None,
+                "reoptimized_assignment": selected["assignment"] if selected else None,
+            })
+        result["current_guardband"] = rows
+    return result, perf_counter() - start

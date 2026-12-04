@@ -47,36 +47,100 @@ def _close(a, b, distance):
     return not kdb.Region(a).sized(distance - 1).interacting(kdb.Region(b)).is_empty()
 
 
-def inspect(path, manifest, profile):
+def read_rectangles(path, manifest, profile):
+    """Read the flat GDS contract without silently converting or dropping shapes."""
     layout = kdb.Layout()
     layout.read(str(path))
     if abs(layout.dbu - float(profile.dbu_nm / 1000)) > 1e-12:
         raise ValueError("Unexpected GDS database unit")
-    top = layout.top_cell()
+    roots = list(layout.top_cells())
+    if len(roots) != 1 or any(roots[0].each_inst()):
+        raise ValueError("Expected one flat GDS top cell")
+    top = roots[0]
+    mapped = {}
+    groups = set()
+    for entry in manifest:
+        number = entry.get("gds")
+        if (not isinstance(number, (list, tuple)) or len(number) != 2
+                or any(type(value) is not int or not 0 <= value <= 65535 for value in number)):
+            raise ValueError("Invalid manifest GDS layer/datatype")
+        number = tuple(number)
+        if number in mapped:
+            raise ValueError("Duplicate manifest GDS layer/datatype")
+
+        role, layer, net = entry.get("type"), entry.get("layer"), entry.get("net")
+        if role == "boundary":
+            group = ("boundary",)
+            expected_layer = 100
+            if number[1] != 0:
+                raise ValueError("Invalid GDS boundary mapping")
+        elif role in {"metal", "obstacle", "via"} and isinstance(net, str) and net:
+            if role == "via" and layer in profile.data["vias"]:
+                array = entry.get("array")
+                if (not isinstance(array, (list, tuple)) or len(array) != 3
+                        or any(type(value) is not int or value < 0 for value in array)):
+                    raise ValueError("Invalid manifest via array")
+                group = (role, array[0])
+                expected_layer = profile.via(layer, "cut_gds")[0]
+            elif role in {"metal", "obstacle"} and layer in profile.data["layers"]:
+                group = (role, layer, net)
+                expected_layer = profile.rule(layer, "gds")[0] + (10 if role == "obstacle" else 0)
+            else:
+                raise ValueError("Unknown manifest technology layer")
+        else:
+            raise ValueError("Unknown or incomplete manifest geometry role")
+        if number[0] != expected_layer:
+            raise ValueError("Manifest conflicts with technology layer mapping")
+        if group in groups:
+            raise ValueError("Duplicate manifest geometry group")
+        groups.add(group)
+        mapped[number] = entry
+
+    geometry = {}
+    for index in layout.layer_indexes():
+        shapes = top.shapes(index)
+        if shapes.is_empty():
+            continue
+        info = layout.get_info(index)
+        number = (info.layer, info.datatype)
+        if number not in mapped:
+            raise ValueError(f"Unmapped populated GDS layer/datatype {number}")
+        boxes = []
+        for shape in shapes.each():
+            if shape.is_box():
+                box = shape.box
+            elif shape.is_polygon() and shape.polygon.is_box():
+                box = shape.polygon.bbox()
+            else:
+                raise ValueError(f"Unsupported GDS shape on {number}")
+            if box.area() <= 0:
+                raise ValueError(f"Non-positive GDS rectangle on {number}")
+            boxes.append(box)
+        geometry[number] = boxes
+    if missing := mapped.keys() - geometry.keys():
+        raise ValueError(f"Manifest GDS layer absent or empty {sorted(missing)}")
+    if len(geometry.get((100, 0), ())) != 1:
+        raise ValueError("Expected exactly one GDS boundary rectangle")
+    boundary = geometry.pop((100, 0))[0]
+    if any(v % profile.grid for v in (boundary.left, boundary.bottom, boundary.right, boundary.top)):
+        raise ValueError("GDS boundary is off the manufacturing grid")
+    return boundary, [(mapped[number], boxes) for number, boxes in geometry.items()]
+
+
+def inspect(path, manifest, profile):
+    boundary, geometry = read_rectangles(path, manifest, profile)
     region_by_net = {}
     blocks = []
     cuts = []
-    boundary = None
     errors = set()
-    for entry in manifest:
-        index = layout.find_layer(*entry["gds"])
-        if index is None:
-            raise ValueError(f"GDS layer absent {entry['gds']}")
-        region = kdb.Region(top.begin_shapes_rec(index))
+    for entry, boxes in geometry:
         role = entry["type"]
-        if role == "boundary":
-            boundary = region.bbox()
-            continue
         if role == "metal":
-            region_by_net[entry["layer"], entry["net"]] = region
-        if role == "obstacle":
-            blocks.extend((entry["layer"], polygon.bbox()) for polygon in region.each())
-        if role == "via":
-            if any(not polygon.is_box() for polygon in region.each()):
-                errors.add("via_cut")
-            cuts.append((entry, [polygon.bbox() for polygon in region.each()]))
-    if boundary is None:
-        raise ValueError("GDS boundary layer missing")
+            region_by_net[entry["layer"], entry["net"]] = kdb.Region(boxes)
+        elif role == "obstacle":
+            blocks.extend((entry["layer"], box) for box in boxes)
+        else:
+            cuts.append((entry, boxes))
 
     area = 0
     metal = []
@@ -161,6 +225,8 @@ def inspect(path, manifest, profile):
             if rule is None:
                 continue
             width, height = rule["window_dbu"]
+            if width > boundary.width() or height > boundary.height():
+                raise ValueError("Density window does not fit the GDS boundary")
             region = kdb.Region()
             for (name, _), source in region_by_net.items():
                 if name == layer:

@@ -50,6 +50,7 @@ def run(destination, repeats):
     cases = {}
     geometry_checks = {}
     timings = {}
+    sensitivity = {}
     for fixture in fixtures():
         result, first = synthesize(fixture)
         sample = [first]
@@ -61,6 +62,8 @@ def run(destination, repeats):
         timings[fixture.name] = {"samples_s": sample, "median_s": median(sample)}
         cases[fixture.name] = {"fixture": fixture, **result}
         if winner := result["topology"]["winner"]:
+            guarded, _ = synthesize(fixture, tuple(Fraction(x) for x in ("0", "0.01", "0.05", "0.10")))
+            sensitivity[fixture.name] = guarded["current_guardband"]
             profile = TechnologyProfile.load(fixture.profile_id)
             metal = tuple(fragments(winner["assignment"], fixture))
             readback = check_gds(geometry_dir, fixture.name, profile, fixture.boundary, metal,
@@ -81,6 +84,7 @@ def run(destination, repeats):
             geometry_dir, profile.data["id"] + "-via", profile, fixture.boundary, tuple(metals), [via])
     report = {"schema_version": 1, "model_version": "rectangular-paired-rail-v1", "klayout": VERSION,
               "minimum_delivered_v": MIN_VOLTAGE, "cases": cases, "gds_checks": geometry_checks,
+              "current_guardband": sensitivity,
               "numeric_encoding": "constraints and enumeration use exact rationals; JSON reports decimal floats"}
     (destination / "results.json").write_text(json_text(report))
     (destination / "timings.json").write_text(json_text(
