@@ -12,7 +12,7 @@ import numpy as np
 from research003.solver import Backend, System
 from research004.catalog import Box, Metal
 
-from .benchmark import assess_reference, verified_layout
+from .benchmark import ReferenceAssessment, assess_reference, limiting_positions, verified_layout
 from .fixture import PROFILE, fixtures
 from .network import adjoint, extract, independent_connectivity, model
 from .physical import independent_readback, layout, save
@@ -123,6 +123,14 @@ class MultiIPTests(unittest.TestCase):
         over[via] = float("nan")
         with self.assertRaisesRegex(ValueError, "Invalid reference"):
             assess_reference(self.dev,reading.network,[*samples[:-1],(tag,voltage,over)])
+
+    def test_limiting_witness_ties_do_not_relax_acceptance(self):
+        tiny = 1e-12
+        for sign in (-1, 1):
+            result = ReferenceAssessment(np.ones((2,1)), np.array([[.02],[.02+sign*tiny]]),
+                                         np.array([[1.],[1.+sign*tiny]]))
+            self.assertEqual(limiting_positions(result), ((0,0),(0,0)))
+            self.assertEqual(result.feasible, sign < 0)
 
     def test_final_verification_rejects_an_optimizer_false_pass(self):
         evaluation, status, _ = run_method(self.hold, "uniform")

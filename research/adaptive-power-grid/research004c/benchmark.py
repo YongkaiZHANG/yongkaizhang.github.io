@@ -50,6 +50,14 @@ class ReferenceAssessment:
         return bool(np.all(self.margin >= 0) and np.all(self.utilization <= 1))
 
 
+def limiting_positions(assessment):
+    """Tie-break display witnesses at the reported precision in fixture order."""
+    margin = np.round(assessment.margin, 10)
+    utilization = np.round(assessment.utilization, 8)
+    return (np.unravel_index(np.argmin(margin), margin.shape),
+            np.unravel_index(np.argmax(utilization), utilization.shape))
+
+
 def assess_reference(fixture, network, results):
     """Apply the original fixture limits to independently solved workload columns."""
     results = tuple(results)
@@ -201,8 +209,7 @@ def run(destination):
                     key=scene["gds"].removesuffix(".gds")
                     layouts[key]=scene
                     files.update(gds)
-                    ip,scenario=np.unravel_index(np.argmin(assessed.margin),assessed.margin.shape)
-                    ei,es=np.unravel_index(np.argmax(assessed.utilization),assessed.utilization.shape)
+                    (ip,scenario),(ei,es)=limiting_positions(assessed)
                     edge=reading.network.edges[ei]
                     row.update(layout=key,observations=observations,area=reading.physical.area*UM**2,
                                margin_mv=round(1000*float(assessed.margin.min()),7),

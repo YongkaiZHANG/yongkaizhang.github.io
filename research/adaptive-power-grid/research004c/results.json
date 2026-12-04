@@ -2746,7 +2746,7 @@
           "layout": "d1fc837537b16b94",
           "limiting_current": {
             "layer": "V1",
-            "net": "core.VSS",
+            "net": "core.VDD",
             "scenario": "remote-load"
           },
           "limiting_voltage": {
