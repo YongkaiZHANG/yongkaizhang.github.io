@@ -1,65 +1,75 @@
-# Research 004C. Multi-IP technology-aware power-grid synthesis
+# Chip-integration PDN generator
 
-This is the first executable multi-IP milestone based on [9a99e0b](https://github.com/YongkaiZHANG/yongkaizhang.github.io/commit/9a99e0b412cd2df466d09dcbc501a478cd17b90e) and [Issue #7](https://github.com/YongkaiZHANG/yongkaizhang.github.io/issues/7). All source records and geometries are synthetic. Research 001–004B evidence remains frozen.
+This package implements the algorithm-first scope of [Issue #7](https://github.com/YongkaiZHANG/yongkaizhang.github.io/issues/7). The input is an existing IP placement and its power contract. Output is a verified route or a failure diagnostic. The original 8.88 µm tile experiment, source and results are archived at [90a7408](https://github.com/YongkaiZHANG/yongkaizhang.github.io/tree/90a7408d072d7ce58ddb766b52751d1f2a182c98/research/adaptive-power-grid/research004c).
 
-## Reproduce
+## Run
 
-From `research/adaptive-power-grid`, install the pinned Research 003 and 004 Python requirements into an isolated Python 3.12 environment. Install SuiteSparse development headers and ngspice. Run:
+From `research/adaptive-power-grid`:
 
 ```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+# Install SuiteSparse development headers and ngspice through the OS package manager.
 python -m pip install -r research003/requirements.txt -r research004/requirements.txt
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest research004c.test_model
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m research004c.benchmark --out /tmp/research004c --check
+OPENBLAS_NUM_THREADS=1 python -m research004c research004c/examples/dual-domain.json --out result.json --gds result.gds
 ```
 
-The check compares results and uncompressed GDS archive members. The timing file captures one cold run per method/fixture under Python allocation tracing and remains a separate host observation. It records preprocessing, search, final GDS/solver/ngspice verification, total wall time, process RSS high-water mark, and per-method peak traced Python allocations. Native allocation per method is outside the traced measure. Shared historical replay and result serialization are separate from optimization timing. Compare distributions and matched budgets in a later scale study.
+Callable Python interface:
 
-## Physical contract
+```python
+import json
+from pathlib import Path
+from research004c import synthesize
 
-- `fixture.py` retains actual IP shapes, halo and transformed terminal rectangles under the Research 003 exact 8.88 µm allocation grid. Four distinct rails represent a 1.0 V CORE and a 0.8 V I/O domain with independent returns. CORE uses two supply feeds and one return feed. The fixtures publish explicit signed IP port transfers as nonnegative current magnitudes from supply to return, complete correlated scenario columns, and individual differential voltage floors.
-- The inherited synthetic technology profile is identified by its hash in the result. The 004C directional overlay uses M1 horizontally and M2 vertically, retaining the profile's width catalogs/caps, manufacturing grid and rule values. The overlay and two modeled per-cut electrical numbers are explicitly synthetic. FreePDK45's unknown foundry values remain unknown and its older horizontal rule subset is untouched.
-- Mandatory trunks and orthogonal branches provide fixed port access. An optional parallel arm plus two legs can close a ring through actual individual cuts. Each proposal checks finite track/width choices, spacing and area, the die and routing masks, obstruction clearance, sliding M1 density across tile seams, arrangement-specific via enclosure, same-layer isolation, and a shared metal budget. Same-layer jogs, general polygons, multi-cut sharing, arbitrary routes and qualified rule decks are outside this first geometric family.
-- GDS contains actual rectangles and physical via cuts, split ownership across tile seams, and a manifest for physical layer/rail names. Transformed load pins and source terminals are exported as nonconductive marker datatypes. Readback requires exact agreement with the original fixture for die bounds, all blockage rectangles, and every marker’s name, layer, net, and coordinate rectangle. Markers stay outside metal area and connectivity. Independent readback merges seam fragments in KLayout and measures width, area, spacing, blockage, enclosure and density on the emitted geometry. KLayout's netlist engine probes physical continuity across all electrical nodes without connecting distinct labels by fiat. A direct geometry extractor recovers strip/cut resistances from the readback and must match the candidate circuit before publication. Fresh SuperLU and ngspice independently verify all final workload columns. The final gate requires each workload exactly once, recomputes every IP differential and every branch’s absolute capacity utilization from the reference solutions, and rejects any feasibility disagreement. Viewer metrics use the reference assessment. Each node’s voltage color and deviation use its fixture nominal rail, including 0.8 V for I/O supply.
-
-## Electrical model and adjoint
-
-Orient each extracted edge arbitrarily. For incidence matrix B with free/fixed columns Bf and Bs, and G = diag(g), solve
-
-```text
-K = Bfᵀ G Bf
-K vf = Jf − Bfᵀ G Bs vs
-ie = ge (ve,a − ve,b),      gstrip = width / (sheet resistance × length)
-Dk = v(IPk+) − v(IPk−)
+job = json.loads(Path("research004c/examples/dual-domain.json").read_text())
+result = synthesize(job["problem"], job["constraints"])
 ```
 
-Each scenario stamps equal-and-opposite current at the paired pins. Accept only if every Dk meets its IP floor and every absolute branch current is at or below its derated capacity. All observations are evaluated globally. Via resistance 0.8 Ω, nominal cut capacity 1.2 mA and the 5% derating are synthetic model choices. One-dimensional branch models exclude current crowding, contact spreading, package impedance and internal IP response.
+The example is intentionally synthetic. It borrows upper-metal names and public-style dimensions, and supplies explicit geometry, GDS mapping and electrical assumptions. All current limits are synthetic current-capacity proxies. A process label never supplies hidden parameters.
 
-For active IP contrast row c and fixed source voltages, solve Kᵀ λ = cf using the existing factor. The conductance derivative is −(Bf λ)e (B v)e. The second term uses the full voltage vector, including edges attached to fixed sources. For a width update on one strip, g is proportional to width and the derivative of its active margin is the sum of branch terms. This first method uses the active voltage constraint and a capacity-violation ranking term as a proposal heuristic. It does not differentiate the utilization maximum. Central differences exercise a source branch, return branch and via on the actual extracted network. Topology insertions receive discrete probes. Each legal proposal is fully re-solved before accepting it.
+## Input and output contract
 
-## Candidate generation and comparisons
+Both records use `version: 1`. Every geometry coordinate and rule dimension is an integer DBU. Amps, volts and ohms are explicit. Unsupported fields are rejected, including rule keywords beyond the implemented subset.
 
-| Method | Design-space policy |
+| Input | Meaning |
 | --- | --- |
-| Uniform | Ganged legal widths on the mandatory routes, reporting the best acceptable baseline. Its restriction to mandatory uniform routes is intentional. |
-| Current-driven | Width edits from incumbent utilization and discrete ring alternatives. |
-| Discrete adjoint | Width edits ranked by predicted differential margin per width/length cost, with the same ring alternatives and acceptance as current-driven. |
+| `problem.die`, `ips` | Positive-area die and nonoverlapping fixed IP rectangles. Each IP names its power domain. |
+| `domains`, `ports` | Named supply and return rails. Explicitly repeat a return net to share it. A port has `box`, `layer`, `net` and either `ip` or `source_v`. Ports use their exact rectangular centers as routing access points. Same-layer touching pin polygons and foreign-rail pin spacing violations are rejected. Each pin must make positive-area contact with exactly one centered same-net strip on its declared layer. The caller supplies ideal source voltage and multiple allowed source ports as needed. |
+| `transfers`, `scenarios` | Each transfer declares a supply/return pin pair on one IP and a differential voltage floor. Each scenario supplies one nonnegative current in amperes per transfer. Separate pin pairs require separate specified transfers. |
+| `blockages` | Layer-specific rectangles. Add macro over-route restrictions or routing reservations here, separately from the IP outline. |
+| `constraints.layers` | Ordered stack of eligible layers. Each specifies direction, an explicit `gds: [layer, datatype]` stream pair, track pitch/phase, width catalog, minimum spacing, sheet resistance in Ω/sq and capacity in A/µm. Explicit eligibility comes from the input. The supplied examples use upper metals M9 and M10. The current geometry family requires adjacent layers at vias to be orthogonal and maximum width plus spacing to fit the pitch. |
+| `constraints.vias` | Named adjacent-layer transitions with square cut size, cut spacing, two enclosure margins, arrays in columns and rows, resistance in Ω per cut, capacity in A per cut and an explicit `gds: [layer, datatype]` stream pair. Both landing rectangles must cover the entire enclosed array. Current sharing follows equal resistance and equipotential contact cross-sections, with each cut checked independently. |
+| Other constraints | `dbu_um`, `manufacturing_grid`, `max_metal_area` in DBU², optional `per_layer_area` budgets in DBU², `max_via_cuts`, `capacity_derating`, route `attempts`, optional `max_nodes` and `optimization_steps` (default 48, zero returns the verified seed), and required `provenance`. |
 
-The reusable cache is bounded by the probe cap in one fixture/method. Each method charges its own preflight. It builds the base layout directly and generates neighbors only when observed. A disconnected or empty design never gives a usable circuit. Fixed-topology edits can reuse the guarded CHOLMOD incumbent when graph, source and all injection columns match. A new pattern uses fresh analysis. Load-only ECO reuses an existing factor and compares with a cold geometry/extraction/SuperLU solve. No global collection of solved candidates is prepared. Candidate selection and acceptance remain distinct, and the final GDS output is independently verified.
+A feasible result provides checked metal rectangles and per-cut geometry, connectivity evidence, all-scenario node voltages and signed branch currents, utilization, positive or zero constraint margins, area and cut counts, and generation/verification timings. On verified success the CLI can emit top-level routing GDS and a schema 2 `.layers.json` sidecar. Every metal and cut polygon is on the physical pair named by the technology, independent of the rail and instance. The sidecar holds rail identities, original placed pin polygons and layers, blockages, die/IP boundaries, via array membership and the stream SHA-256. Compose the route-only stream with the existing placed IP implementation at its original DBU and transform. An integer `gds` remains accepted in version 1 input and maps to datatype 0. Pairs must be unique across the technology. Other statuses are `invalid-input`, `search-exhausted`, and `proven-infeasible` within the declared route family. The latter is currently used only when the resource budget fails a conservative mandatory landing bound. An empty graph, exhausted route choice, or budget cutoff does not prove infeasibility.
 
-With R active strips, X actual intersecting cuts, T terminals and W declared density-window breakpoints per axis, the present pairwise physical guard takes O(R² + X² + W²R) worst case, with sparse contact/edge storage O(R + X + T). A local neighbor list is O(R plus optional ring groups). Factorization and memory depend on graph ordering and fill; every solve recovers all branches. Benchmark cap is 26 evaluations or a 12 s search guard, with no claim of matched wall-budget advantage. Pairwise geometry and full restamping on topology changes are current scale limitations and candidates for spatial indexing.
+## Algorithm and validation
 
-## Findings and scope
+The generator constructs the input's horizontal and vertical track graph. For each tested legal width and via-array choice, it masks candidate tracks against real blockages, other-rail pads, and previously occupied resources. SciPy sparse Dijkstra links placed pins and explicit sources on every rail. The generator tries the declared rail order and its reverse. It solves unique candidates using the existing sparse CHOLMOD backend until it finds an independently verified seed. Bounded refinement then tries area-weighted Dijkstra replacement paths for one rail at a time, keeping other rails fixed. It also tries smaller via arrays and narrowing whole straight strips. A move must reduce metal area or number of cuts while keeping both metrics at or below their prior values. Each accepted move passes the same rules and all workload limits. The final candidate is independently verified again, with the verified seed as a fallback. This greedy search provides no global optimum guarantee.
 
-The four-IP development fixture is feasible under all three methods. The two reinforcement methods each used 5.0363 µm² and 1.451 mV positive worst margin. The uniform baseline used 6.7347 µm² and 11.288 mV positive worst margin. The adjoint method used 7 forward solves and 6 adjoints. Current-driven used 15 forward solves. These probe counts do not measure closure speed. The seven-IP, larger held-out placement remained unresolved with all three methods at the declared stopping criteria. Its optimized layouts expose negative margin and attempted alternative rings. A signed CORE branch reverses across load cases in each floorplan. The area-limited fixture fails a mandatory metal-area lower bound. The via-limited fixture fails a single possible access-cut bound independently of resistance.
+KLayout merges same-net straight strips and checks that every actual stream polygon matches the declared physical pair and sidecar rectangle. Its connectivity extraction uses unlabeled regions of the stream metal, via cuts and original conductive pin polygons. Missing, ambiguous and wrong-layer contacts fail before electrical acceptance. The circuit uses ideal terminal cross-sections at the supported centered contacts and does not model resistance inside an IP or its pins. The geometry drives a fresh SuperLU solution. ngspice independently checks the voltages and currents for all workload columns. The supported geometry uses rectangular unidirectional strips, constant per-layer spacing, centered pins and ideal via contact cross-sections. Slotting, width-dependent foundry DRC, jogs or arbitrary polygon rules, density, package models, thermal behavior, internal IP EM/IR and signoff decks remain outside this contract.
 
-The Research 002 16×16 replay reproduced zero feasible uniform candidates out of nine. Best uniform witnessed external current capacity. The archived topology search instead witnessed an internal differential constraint. These distinct witnesses motivate catalog/resource and internal-contract diagnostics along with search changes. The historical case remains unresolved.
+## Reproduce the comparison
 
-Next stages include placement and pin ECO timing, joint domain track competition in a larger routing catalog, shared-return and richer IP models, wider ECO and held-out populations, adaptive DCFO, constrained continuous legalization and a coupled HiGHS formulation. Conclusions about generalization, algorithm superiority, Totem rerun reductions and qualified signoff require separate evidence.
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest research004c.test_integration
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m research004c.benchmark_integration --out /tmp/chip-pdn --repeats 3 --check
+```
 
-## Related work
+Reproduction requires exact GDS and sidecar bytes, and exact JSON geometry, decisions and metrics. The displayed node-voltage samples may differ by one 1 nV serialization step between arithmetic platforms. Independent electrical tolerances and feasibility criteria apply before serialization. Timing is the median of three synthesis calls in one Python process, excluding interpreter and library startup. It includes graph setup, generation, refinement and verification. Probes count CHOLMOD invocations. Independent SuperLU and ngspice checks are charged to verification time. The three policies use identical physical and workload limits. The single-cut baseline restricts the allowed via arrays and stops at its first feasible result. The seed retains the full input catalogs and disables refinement.
 
-| Source | Relevance to this pilot |
-| --- | --- |
-| Boyd, Vandenberghe, El Gamal and Yun, ISPD 2001 | Established joint robust rail width sizing under voltage and current constraints. Their optimization setting differs from our discrete legal route choices. [Author paper page](https://web.stanford.edu/~boyd/papers/rob_glob_pg.html) |
-| Chhabria and Sapatnekar, OpeNPDN, IEEE TCAD, 2021 early access | Demonstrates regional template refinement around macros, sources and routing pressure. This pilot instead runs a fresh physical-electrical check on each probed edit. [Author manuscript](https://arxiv.org/abs/2110.14184) |
-| OpenROAD PDN generator and PDNSim | Define an external workflow for orthogonal rings, straps, explicit sources, connectivity and IR analysis. An external comparison must align geometry, loads, rails and resistances. [PDNGEN](https://openroad.readthedocs.io/en/latest/main/openroad/pdn/README.html) · [PDNSim](https://openroad.readthedocs.io/en/latest/main/openroad/psm/README.html) |
+| Synthetic fixture | Seed → refined metal (µm²) | Seed → refined cuts | Final minimum voltage margin | Final peak capacity | Seed → refined total (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Asymmetric feed | 373.44 → 239.64 | 14 → 10 | +51.139 mV | 92.88% | 116 → 219 |
+| Dual domain | 563.52 → 450.72 | 16 → 14 | +48.444 mV | 81.53% | 268 → 373 |
+| OpenROAD slice | 78.24 → 78.24 | 4 → 4 | +52.333 mV | 92.88% | 33 → 37 |
+| 12 IPs | 854.88 → 854.88 | 12 → 12 | +39.017 mV | 77.63% | 133 → 172 |
+| 24 IPs | 5363.20 → 5220.00 | 24 → 20 | +37.732 mV | 72.18% | 3913 → 4184 |
+
+The width/array generator verified all five routable inputs. The single-cut policy passed the OpenROAD slice and 12-IP case and exhausted the remaining searches. Both resource policies reject the area-stress fixture by the mandatory landing bound. The published fixtures show resource savings from width and via moves. The comparison fixtures kept their seed paths. In a separate keepout-removal regression, refinement accepts a replacement rail path and then resizes the route, reducing verified area from 402.56 to 196.12 µm² and cuts from 14 to 8. This is a targeted ECO example. Lower resource use can reduce current and voltage headroom. There is no measured reduction in engineer-active time, signoff iterations or closure time.
+
+## Reuse decisions
+
+- **OpenROAD PDNGEN and PDNSim.** The pinned executable probe tests two global recipes and an explicit macro recipe. The stock and pin-aligned recipes share the die, placed IPs, terminal geometry and peak loads with `examples/upstream-slice.json`. Both global recipes left the four power pins disconnected. The macro recipe widens the two synthetic IPs and uses cell-specific M10 access stripes, plus a separate M11 global trunk and explicit `M9–M10` and `M10–M11` via connections. PDNGEN emitted connected VDD and VSS networks. PDNSim reported 1.460 mV worst VDD drop, 1.526 mV worst return rise, and 0.900 mA maximum branch current on each rail. The filter's delivered voltage from the two pin reports is 0.997014 V. This is evidence that PDNGEN can serve as a reusable backend when the technology and macro-access recipe fit. The macro recipe has different pin widths, source coordinates and an added upper routing layer. Its numeric results are a capability demonstration. [Executable probe and outputs](https://github.com/YongkaiZHANG/yongkaizhang.github.io/actions/runs/47436768944) · [PDNGEN source](https://github.com/The-OpenROAD-Project/OpenROAD/tree/c70861bc97875d285043c12d6167deb93fd2fc08/openroad/pdn) · [PDNSim source](https://github.com/The-OpenROAD-Project/OpenROAD/tree/c70861bc97875d285043c12d6167deb93fd2fc08/openroad/psm)
+- **OpeNPDN.** Source review at `709db464e7bfea64ada924a762819f3fbe968b97` found template elimination and simulated annealing over predefined regions and one VDD/current map. The model's inputs and output template IDs cannot directly represent this paired, named-rail, multi-workload geometry contract. The original data carry separate Nangate45 terms. The upstream IR solver ran on a 2,284-node shipped-parameter grid with two sampled loads and one 1.1 V source, reporting 5.868 mV worst drop. That run only demonstrates executable solver capability. No upstream source or fixture data are redistributed. [OpeNPDN source and license](https://github.com/The-OpenROAD-Project/OpeNPDN/tree/709db464e7bfea64ada924a762819f3fbe968b97)
+- **SuiteSparse, SciPy, KLayout, ngspice.** Used directly through the pinned Python dependencies, native libraries and CLI. A two-binary-variable SciPy MILP smoke test confirmed HiGHS returns the expected optimum. HiGHS provides bounded reference capability through SciPy. This initial solver has no matched MILP formulation, and sparse Dijkstra suffices for its fixed track graph. [SuiteSparse](https://github.com/DrTimothyAldenDavis/SuiteSparse) · [SciPy MILP](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html) · [KLayout extraction](https://www.klayout.de/doc-qt5/code/class_LayoutToNetlist.html) · [ngspice](https://ngspice.sourceforge.io/docs.html)

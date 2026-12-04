@@ -1,0 +1,209 @@
+{
+  "problem": {
+    "version": 1,
+    "die": [
+      0,
+      0,
+      3600,
+      3000
+    ],
+    "domains": {
+      "core": {
+        "supply": "CORE",
+        "return": "RET"
+      }
+    },
+    "ips": {
+      "afe": {
+        "box": [
+          980,
+          650,
+          2200,
+          1800
+        ],
+        "domain": "core"
+      },
+      "filter": {
+        "box": [
+          2510,
+          1070,
+          3280,
+          2270
+        ],
+        "domain": "core"
+      }
+    },
+    "ports": {
+      "supply": {
+        "box": [
+          150,
+          280,
+          190,
+          320
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "source_v": 1
+      },
+      "return": {
+        "box": [
+          150,
+          880,
+          190,
+          920
+        ],
+        "net": "RET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "afe+": {
+        "box": [
+          1190,
+          880,
+          1230,
+          920
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "afe"
+      },
+      "afe-": {
+        "box": [
+          1190,
+          1480,
+          1230,
+          1520
+        ],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "afe"
+      },
+      "filter+": {
+        "box": [
+          2890,
+          1480,
+          2930,
+          1520
+        ],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "filter"
+      },
+      "filter-": {
+        "box": [
+          2890,
+          2080,
+          2930,
+          2120
+        ],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "filter"
+      }
+    },
+    "transfers": {
+      "afe": {
+        "supply": "afe+",
+        "return": "afe-",
+        "minimum_v": 0.947
+      },
+      "filter": {
+        "supply": "filter+",
+        "return": "filter-",
+        "minimum_v": 0.931
+      }
+    },
+    "scenarios": {
+      "low": {
+        "afe": 0.0002,
+        "filter": 0.00035
+      },
+      "high": {
+        "afe": 0.00058,
+        "filter": 0.0009
+      }
+    },
+    "blockages": [
+      {
+        "layer": "M9",
+        "box": [
+          1740,
+          1350,
+          1790,
+          1640
+        ]
+      }
+    ]
+  },
+  "constraints": {
+    "version": 1,
+    "dbu_um": 0.01,
+    "manufacturing_grid": 1,
+    "capacity_derating": 0.05,
+    "max_metal_area": 200,
+    "max_via_cuts": 120,
+    "attempts": 18,
+    "provenance": "Synthetic engineering exercise. Upper-metal names and public-style dimensions are illustrative; all capacity and geometry inputs are explicit assumptions.",
+    "layers": {
+      "M9": {
+        "pitch": 600,
+        "phase": 300,
+        "widths": [
+          120,
+          200,
+          320
+        ],
+        "spacing": 80,
+        "sheet_ohms": 0.03,
+        "amp_per_um": 0.00085,
+        "direction": "H",
+        "gds": [9, 0]
+      },
+      "M10": {
+        "pitch": 600,
+        "phase": 300,
+        "widths": [
+          120,
+          200,
+          320
+        ],
+        "spacing": 80,
+        "sheet_ohms": 0.03,
+        "amp_per_um": 0.00085,
+        "direction": "V",
+        "gds": [10, 0]
+      }
+    },
+    "vias": {
+      "V9": {
+        "layers": [
+          "M9",
+          "M10"
+        ],
+        "gds": [20, 0],
+        "size": 80,
+        "spacing": 88,
+        "enclosure": [
+          20,
+          20
+        ],
+        "cut_ohms": 0.5,
+        "cut_capacity_a": 0.0014,
+        "arrays": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,107 +1,107 @@
 {
-  "host": "macOS-26.7.1-arm64-arm-64bit",
-  "klayout": "0.30.14",
   "methods": {
     "area-limited": {
-      "adjoint": {
-        "preprocessing_s": 0.0016662501730024815,
-        "search_s": 0.0034275411162525415,
-        "total_s": 0.0034539580810815096,
-        "traced_peak_bytes": 8754,
-        "verification_s": 0.0
+      "adapted": {
+        "setup_s": 0.0001396250445395708,
+        "total_s": 0.0001418751198798418,
+        "verification_s": 0
       },
-      "current": {
-        "preprocessing_s": 0.001642917050048709,
-        "search_s": 0.003417958039790392,
-        "total_s": 0.003445875132456422,
-        "traced_peak_bytes": 8762,
-        "verification_s": 0.0
+      "seed": {
+        "setup_s": 0.0001088329590857029,
+        "total_s": 0.00011020805686712265,
+        "verification_s": 0
       },
       "uniform": {
-        "preprocessing_s": 0.0017142919823527336,
-        "search_s": 0.004790290957316756,
-        "total_s": 0.004892457975074649,
-        "traced_peak_bytes": 10218,
+        "setup_s": 0.00010549998842179775,
+        "total_s": 0.00010666693560779095,
+        "verification_s": 0
+      }
+    },
+    "asymmetric-feed": {
+      "adapted": {
+        "setup_s": 0.000212125014513731,
+        "total_s": 0.2190698750782758,
+        "verification_s": 0.12298733298666775
+      },
+      "seed": {
+        "setup_s": 0.0002091249916702509,
+        "total_s": 0.11632666597142816,
+        "verification_s": 0.057164874859154224
+      },
+      "uniform": {
+        "setup_s": 0.00015487498603761196,
+        "total_s": 0.017960125114768744,
         "verification_s": 0.0
       }
     },
-    "offset-macros": {
-      "adjoint": {
-        "preprocessing_s": 0.002722207922488451,
-        "search_s": 0.6444619579706341,
-        "total_s": 0.8056672918610275,
-        "traced_peak_bytes": 1468973,
-        "verification_s": 0.15958933299407363
+    "dual-domain": {
+      "adapted": {
+        "setup_s": 0.0002885828725993633,
+        "total_s": 0.37322716577909887,
+        "verification_s": 0.11258383304812014
       },
-      "current": {
-        "preprocessing_s": 0.0027393328491598368,
-        "search_s": 0.6628505829721689,
-        "total_s": 0.8538106249179691,
-        "traced_peak_bytes": 1661103,
-        "verification_s": 0.18917779112234712
+      "seed": {
+        "setup_s": 0.0002905000001192093,
+        "total_s": 0.26810258300974965,
+        "verification_s": 0.05550729110836983
       },
       "uniform": {
-        "preprocessing_s": 0.002712750108912587,
-        "search_s": 0.10576320812106133,
-        "total_s": 0.25112495804205537,
-        "traced_peak_bytes": 454219,
-        "verification_s": 0.14471441693603992
+        "setup_s": 0.00021999981254339218,
+        "total_s": 0.0614889170974493,
+        "verification_s": 0.0
       }
     },
-    "shared-trunks": {
-      "adjoint": {
-        "eco": {
-          "cold_s": 0.0032949168235063553,
-          "warm_s": 0.0005710839759558439
-        },
-        "preprocessing_s": 0.0017712500412017107,
-        "search_s": 0.10598720796406269,
-        "total_s": 0.22950466582551599,
-        "traced_peak_bytes": 391407,
-        "verification_s": 0.12286241701804101
+    "twelve-ips": {
+      "adapted": {
+        "setup_s": 0.0007015829905867577,
+        "total_s": 0.17222700011916459,
+        "verification_s": 0.059748291969299316
       },
-      "current": {
-        "preprocessing_s": 0.0017804591916501522,
-        "search_s": 0.2150087500922382,
-        "total_s": 0.34467349993065,
-        "traced_peak_bytes": 677703,
-        "verification_s": 0.1287932910490781
+      "seed": {
+        "setup_s": 0.0007322500459849834,
+        "total_s": 0.1327299999538809,
+        "verification_s": 0.05990929203107953
       },
       "uniform": {
-        "preprocessing_s": 0.0017109168693423271,
-        "search_s": 0.07506624981760979,
-        "total_s": 0.20500241685658693,
-        "traced_peak_bytes": 396023,
-        "verification_s": 0.12930975016206503
+        "setup_s": 0.000726040918380022,
+        "total_s": 0.13631541701033711,
+        "verification_s": 0.06337783392518759
       }
     },
-    "via-limited": {
-      "adjoint": {
-        "preprocessing_s": 0.0016215830110013485,
-        "search_s": 0.003061541821807623,
-        "total_s": 0.0030879578553140163,
-        "traced_peak_bytes": 8730,
-        "verification_s": 0.0
+    "twenty-four-ips": {
+      "adapted": {
+        "setup_s": 0.00187541707418859,
+        "total_s": 4.184300791937858,
+        "verification_s": 0.1394595829769969
       },
-      "current": {
-        "preprocessing_s": 0.0016274170484393835,
-        "search_s": 0.003086957847699523,
-        "total_s": 0.0031135419849306345,
-        "traced_peak_bytes": 8738,
-        "verification_s": 0.0
+      "seed": {
+        "setup_s": 0.0018259999342262745,
+        "total_s": 3.9132733328733593,
+        "verification_s": 0.07277429103851318
       },
       "uniform": {
-        "preprocessing_s": 0.0016515420284122229,
-        "search_s": 0.003150791162624955,
-        "total_s": 0.003180291038006544,
-        "traced_peak_bytes": 9890,
+        "setup_s": 0.0017654579132795334,
+        "total_s": 1.3255079169757664,
         "verification_s": 0.0
+      }
+    },
+    "upstream-slice": {
+      "adapted": {
+        "setup_s": 0.00018320814706385136,
+        "total_s": 0.036916791927069426,
+        "verification_s": 0.030290415976196527
+      },
+      "seed": {
+        "setup_s": 0.00021141697652637959,
+        "total_s": 0.03255220898427069,
+        "verification_s": 0.02832325012423098
+      },
+      "uniform": {
+        "setup_s": 0.00020920787937939167,
+        "total_s": 0.03260212508030236,
+        "verification_s": 0.028355791931971908
       }
     }
   },
-  "ngspice": "ngspice-46 : Circuit level simulation program",
-  "numpy": "2.3.5",
-  "python": "3.12.3",
-  "rss_highwater_bytes": 136364032,
-  "scipy": "1.16.3"
+  "repeats": 3
 }

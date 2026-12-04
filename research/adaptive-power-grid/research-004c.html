@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Technology-aware multi-IP power-grid synthesis with physical GDS, held-out fixtures, and on-demand adjoint-guided edits.">
+  <meta name="description" content="Input-driven upper-metal power-grid synthesis for placed IPs with independent GDS and DC verification.">
   <meta name="theme-color" content="#fff3e7">
   <title>Multi-IP Power Grid Synthesis — Research 004C — Yongkai Zhang</title>
   <script>
@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://yongkaizhang.github.io/research/adaptive-power-grid/research-004c.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Multi-IP Power Grid Synthesis — Research 004C">
-  <meta property="og:description" content="On-demand synthesis for tiled multi-IP circuits, verified layouts, and end-to-end search measurements.">
+  <meta property="og:description" content="Upper-metal routes for placed IPs, verified layouts and end-to-end measurements.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
   <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../../style.css?v=de0f2ea92bf5d242">
   <script src="../../main.js?v=11a3d0710bf254a4" defer></script>
   <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
-  <script type="module" src="result-viewer.js?v=7410257fd4fccc44"></script>
+  <script type="module" src="result-viewer.js?v=194d269ae1a373b3"></script>
   <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
   <link rel="stylesheet" href="../../portfolio-editorial.css?v=956f3b4b2c258c3b">
 </head>
@@ -57,14 +57,13 @@
       <header class="hero page-hero editorial-hero research-title">
         <p class="eyebrow"><a href="./">Adaptive Power Grid Synthesis</a> · Research 004C</p>
         <h1>Multi-IP Power Grid Synthesis</h1>
-        <p class="hero-intro">On-demand physical edits for heterogeneous tiled IPs and independent power domains.</p>
+        <p class="hero-intro">Automatic upper-metal routes for placed IPs and explicit power domains.</p>
         <p>Yongkai Zhang · <time datetime="2026-12-04">4 December 2026</time></p>
       </header>
       <article class="glass-panel reading technical-article">
         <section>
-          <h2>One floorplan, many electrical constraints</h2>
-          <p>Two independent two-dimensional placements allocate four and seven IPs on 8.88 µm tiles. Each IP keeps its actual pin geometry, operating currents and voltage floor. A two-layer route family uses horizontal trunks, vertical spurs and optional closed rings, with separate supply and return nets for the CORE and I/O voltage domains.</p>
-          <p class="finding">On the development fixture, current-driven and adjoint-guided sizing both used 5.0363 µm², compared with 6.7347 µm² for the uniform baseline. The smaller layouts had a thinner voltage margin. None of the three methods found a feasible design on the held-out placement within its search budget.</p>
+          <h2>Generate a power grid from placed IPs</h2>
+          <p>Supply a die, placed IP boundaries and pin rectangles, named rails, workload currents and a technology profile. The generator selects upper-metal routes, widths and via arrays, then checks every workload against its voltage and current limits.</p>
         </section>
         <nav class="research-section-nav actions" aria-label="Research 004C sections">
           <a class="secondary" href="#inspect-results">Inspect results</a><a class="secondary" href="#method">Physical model</a>
@@ -92,9 +91,7 @@
             </div>
             <fieldset class="result-layers">
               <legend>Visible layers</legend>
-              <label><input type="checkbox" value="M1" data-layer checked> M1</label>
-              <label><input type="checkbox" value="M2" data-layer checked> M2</label>
-              <label><input type="checkbox" value="V1" data-layer checked> V1</label>
+              <div data-layer-controls></div>
             </fieldset>
             <p data-case-note></p>
             <p data-display-note></p>
@@ -102,28 +99,22 @@
             <div class="result-plans" data-plans></div>
             <div data-metrics></div>
             <p data-time-note></p>
-            <div data-tradeoff></div>
+            <div data-diagnostics></div>
           </div>
-          <p class="result-source">Reproduction files include the <a data-evidence href="research004c/results.json" download>display evidence</a> and <a href="research004c/layouts.zip" download>GDS files used for the previews</a> and <a data-timing href="research004c/timings.json" download>timing and memory data</a>.</p>
+          <p class="result-source">Reproduction files include the <a data-evidence href="research004c/results.json" download>display evidence</a> and <a href="research004c/layouts.zip" download>GDS files used for the previews</a> and <a data-timing href="research004c/timings.json" download>timing data</a>.</p>
           <noscript><p>Interactive inspection requires JavaScript. The published results and reproduction files are available below.</p></noscript>
         </section>
         <section id="method">
-          <h2>Generate the next edit from the current solution</h2>
-          <p>The prototype legalizes and solves individual candidates on demand. It ranks width changes from actual branch current or the active IP voltage derivative. It proposes ring insertions as discrete alternatives. Full candidate solves apply the same voltage and current checks to every required scenario. Fixed-topology edits can reuse the guarded sparse factor, and a changed topology starts a new analysis.</p>
-          <pre tabindex="0" role="region" aria-label="Grounded solve and active IP adjoint"><code>Kff Vf = Jf − Kfs Vs
-Kffᵀ λ = cfree
-∂(VDDip − VSSip)/∂ge = −(Bfree λ)e · (B V)e</code></pre>
-          <p>The final checks re-read actual GDS with KLayout, verify geometry and physical continuity, recover the circuit, and compare the sparse solution with SuperLU and ngspice. The synthetic profile retains explicit per-layer width caps, spacing and density rules, and via enclosure. The fixed-direction routing overlay and modeled electrical capacities carry synthetic provenance. <a href="research004c/PROTOCOL.md">Derivation, rule scope, and prior art</a></p>
+          <h2>Routing and verification</h2>
+          <p>The generator reuses SciPy shortest paths and the existing CHOLMOD solver. A configurable track lattice defines the bounded legal search space. KLayout combines the emitted routing GDS with the declared conductive pin shapes, checks contact and spacing, and extracts connectivity. SuperLU and ngspice independently check each workload on the extracted circuit. The included profiles use synthetic capacity and geometry assumptions.</p>
         </section>
         <section id="findings">
-          <h2>Results and failure diagnostics</h2>
-          <p>The 4-IP layout has dual CORE supply feeds and an asymmetric return. At least one branch reverses direction across workloads. Current-driven sizing took 15 forward solves. Adjoint-guided sizing took seven forward solves and six adjoints. Both reached a 1.451 mV worst voltage margin, compared with 11.288 mV for the uniform baseline. Probe counts and the recorded pilot timings are separate measurements.</p>
-          <p>Each method verified full demand on one of the four fixtures, including both independent stress cases in the denominator. The larger 7-IP layout is a separate held-out placement. Its unfinished results show the limiting IP, scenario and physical layout. Two additional stress fixtures have independent bounds. One violates the minimum area of the mandatory trunks and branches. The other requires 1.30 mA through a spur with only one legal access cut, capped at 1.14 mA by the derated proxy.</p>
-          <p>The Research 002 16×16 replay again found zero feasible uniform candidates out of nine. Its best uniform design hit an external current constraint, while the archived topology search hit an internal differential constraint. The case remains unresolved. The protocol records the different witnesses and the limits of this pilot.</p>
+          <h2>Benchmark scope</h2>
+          <p>Compare the first verified layout with the refined layout and the single-cut baseline. Refinement tests alternative rail paths, smaller via arrays and narrower straight strips. Every final layout must pass the same physical and workload checks. The resource stress fixture fails a mandatory metal landing lower bound. Exhausted searches are reported separately.</p>
         </section>
         <section id="reproduce">
-          <h2>Reproduction</h2>
-          <p>The viewer includes the whole candidate trace, verification cost, resource counts and end-to-end timing. The load-only ECO comparison reuses the sparse factor and checks a cold reconstruction. See the protocol for executable commands and the next validation steps. <a href="research004c/PROTOCOL.md">Experimental protocol</a></p>
+          <h2>Run the generator</h2>
+          <p>The standalone Python interface accepts JSON. Change the placed pins, currents, track resources, layer rules and limits in the input file to run a different integration case. <a href="research004c/PROTOCOL.md">Input contract and reproduction commands</a></p>
         </section>
       </article>
       <footer class="page-footer">
