@@ -36,3 +36,8 @@ jobs:
         run: |
           python -m unittest research004c.test_integration
           python -m research004c.benchmark_integration --out "$RUNNER_TEMP/research004c" --check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: failure()
+        with:
+          name: research004c-reproduction-output
+          path: ${{ runner.temp }}/research004c/
