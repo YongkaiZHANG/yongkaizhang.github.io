@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../../style.css?v=de0f2ea92bf5d242">
   <script src="../../main.js?v=11a3d0710bf254a4" defer></script>
   <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
-  <script type="module" src="result-viewer.js?v=e23027b61fb12950"></script>
+  <script type="module" src="result-viewer.js?v=194d269ae1a373b3"></script>
   <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
   <link rel="stylesheet" href="../../portfolio-editorial.css?v=956f3b4b2c258c3b">
 </head>
@@ -106,11 +106,11 @@
         </section>
         <section id="method">
           <h2>Routing and verification</h2>
-          <p>The generator reuses SciPy shortest paths and the existing CHOLMOD solver. A configurable track lattice defines the bounded legal search space. KLayout reads the emitted GDS, checks the modeled rules and verifies connectivity. SuperLU and ngspice independently check each workload on the extracted circuit. The included profiles use synthetic capacity and geometry assumptions.</p>
+          <p>The generator reuses SciPy shortest paths and the existing CHOLMOD solver. A configurable track lattice defines the bounded legal search space. KLayout combines the emitted routing GDS with the declared conductive pin shapes, checks contact and spacing, and extracts connectivity. SuperLU and ngspice independently check each workload on the extracted circuit. The included profiles use synthetic capacity and geometry assumptions.</p>
         </section>
         <section id="findings">
           <h2>Benchmark scope</h2>
-          <p>Width and array search is compared with uniform width choices restricted to single-cut vias, with matching inputs and final limits. The resource stress fixture fails a mandatory metal landing lower bound. Exhausted searches are reported separately.</p>
+          <p>Compare the first verified layout with the refined layout and the single-cut baseline. Refinement tests alternative rail paths, smaller via arrays and narrower straight strips. Every final layout must pass the same physical and workload checks. The resource stress fixture fails a mandatory metal landing lower bound. Exhausted searches are reported separately.</p>
         </section>
         <section id="reproduce">
           <h2>Run the generator</h2>

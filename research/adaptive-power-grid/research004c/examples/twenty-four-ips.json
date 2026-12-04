@@ -1,0 +1,678 @@
+{
+  "problem": {
+    "version": 1,
+    "die": [0, 0, 23400, 5400],
+    "domains": {
+      "core": {
+        "supply": "CORE",
+        "return": "RET"
+      },
+      "io": {
+        "supply": "IO",
+        "return": "IORET"
+      }
+    },
+    "ips": {
+      "core_01": {
+        "box": [890, 160, 1430, 1040],
+        "domain": "core"
+      },
+      "core_02": {
+        "box": [2690, 1360, 3230, 2240],
+        "domain": "core"
+      },
+      "core_03": {
+        "box": [4490, 160, 5030, 1040],
+        "domain": "core"
+      },
+      "core_04": {
+        "box": [6290, 1360, 6830, 2240],
+        "domain": "core"
+      },
+      "core_05": {
+        "box": [8090, 160, 8630, 1040],
+        "domain": "core"
+      },
+      "core_06": {
+        "box": [9890, 1360, 10430, 2240],
+        "domain": "core"
+      },
+      "core_07": {
+        "box": [11690, 160, 12230, 1040],
+        "domain": "core"
+      },
+      "core_08": {
+        "box": [13490, 1360, 14030, 2240],
+        "domain": "core"
+      },
+      "core_09": {
+        "box": [15290, 160, 15830, 1040],
+        "domain": "core"
+      },
+      "core_10": {
+        "box": [17090, 1360, 17630, 2240],
+        "domain": "core"
+      },
+      "core_11": {
+        "box": [18890, 160, 19430, 1040],
+        "domain": "core"
+      },
+      "core_12": {
+        "box": [20690, 1360, 21230, 2240],
+        "domain": "core"
+      },
+      "io_01": {
+        "box": [890, 2560, 1430, 3440],
+        "domain": "io"
+      },
+      "io_02": {
+        "box": [2690, 3760, 3230, 4640],
+        "domain": "io"
+      },
+      "io_03": {
+        "box": [4490, 2560, 5030, 3440],
+        "domain": "io"
+      },
+      "io_04": {
+        "box": [6290, 3760, 6830, 4640],
+        "domain": "io"
+      },
+      "io_05": {
+        "box": [8090, 2560, 8630, 3440],
+        "domain": "io"
+      },
+      "io_06": {
+        "box": [9890, 3760, 10430, 4640],
+        "domain": "io"
+      },
+      "io_07": {
+        "box": [11690, 2560, 12230, 3440],
+        "domain": "io"
+      },
+      "io_08": {
+        "box": [13490, 3760, 14030, 4640],
+        "domain": "io"
+      },
+      "io_09": {
+        "box": [15290, 2560, 15830, 3440],
+        "domain": "io"
+      },
+      "io_10": {
+        "box": [17090, 3760, 17630, 4640],
+        "domain": "io"
+      },
+      "io_11": {
+        "box": [18890, 2560, 19430, 3440],
+        "domain": "io"
+      },
+      "io_12": {
+        "box": [20690, 3760, 21230, 4640],
+        "domain": "io"
+      }
+    },
+    "ports": {
+      "core+": {
+        "box": [200, 280, 240, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "source_v": 1.0
+      },
+      "core-": {
+        "box": [200, 880, 240, 920],
+        "net": "RET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "core-aux": {
+        "box": [23160, 880, 23200, 920],
+        "net": "RET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "core_01+": {
+        "box": [1180, 280, 1220, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_01"
+      },
+      "core_01-": {
+        "box": [1180, 880, 1220, 920],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_01"
+      },
+      "core_02+": {
+        "box": [2980, 1480, 3020, 1520],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_02"
+      },
+      "core_02-": {
+        "box": [2980, 2080, 3020, 2120],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_02"
+      },
+      "core_03+": {
+        "box": [4780, 280, 4820, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_03"
+      },
+      "core_03-": {
+        "box": [4780, 880, 4820, 920],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_03"
+      },
+      "core_04+": {
+        "box": [6580, 1480, 6620, 1520],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_04"
+      },
+      "core_04-": {
+        "box": [6580, 2080, 6620, 2120],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_04"
+      },
+      "core_05+": {
+        "box": [8380, 280, 8420, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_05"
+      },
+      "core_05-": {
+        "box": [8380, 880, 8420, 920],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_05"
+      },
+      "core_06+": {
+        "box": [10180, 1480, 10220, 1520],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_06"
+      },
+      "core_06-": {
+        "box": [10180, 2080, 10220, 2120],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_06"
+      },
+      "core_07+": {
+        "box": [11980, 280, 12020, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_07"
+      },
+      "core_07-": {
+        "box": [11980, 880, 12020, 920],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_07"
+      },
+      "core_08+": {
+        "box": [13780, 1480, 13820, 1520],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_08"
+      },
+      "core_08-": {
+        "box": [13780, 2080, 13820, 2120],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_08"
+      },
+      "core_09+": {
+        "box": [15580, 280, 15620, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_09"
+      },
+      "core_09-": {
+        "box": [15580, 880, 15620, 920],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_09"
+      },
+      "core_10+": {
+        "box": [17380, 1480, 17420, 1520],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_10"
+      },
+      "core_10-": {
+        "box": [17380, 2080, 17420, 2120],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_10"
+      },
+      "core_11+": {
+        "box": [19180, 280, 19220, 320],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_11"
+      },
+      "core_11-": {
+        "box": [19180, 880, 19220, 920],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_11"
+      },
+      "core_12+": {
+        "box": [20980, 1480, 21020, 1520],
+        "net": "CORE",
+        "layer": "M9",
+        "ip": "core_12"
+      },
+      "core_12-": {
+        "box": [20980, 2080, 21020, 2120],
+        "net": "RET",
+        "layer": "M9",
+        "ip": "core_12"
+      },
+      "io+": {
+        "box": [200, 2680, 240, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "source_v": 0.8
+      },
+      "io-": {
+        "box": [200, 3280, 240, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "io-aux": {
+        "box": [23160, 3280, 23200, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "source_v": 0
+      },
+      "io_01+": {
+        "box": [1180, 2680, 1220, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_01"
+      },
+      "io_01-": {
+        "box": [1180, 3280, 1220, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_01"
+      },
+      "io_02+": {
+        "box": [2980, 3880, 3020, 3920],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_02"
+      },
+      "io_02-": {
+        "box": [2980, 4480, 3020, 4520],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_02"
+      },
+      "io_03+": {
+        "box": [4780, 2680, 4820, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_03"
+      },
+      "io_03-": {
+        "box": [4780, 3280, 4820, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_03"
+      },
+      "io_04+": {
+        "box": [6580, 3880, 6620, 3920],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_04"
+      },
+      "io_04-": {
+        "box": [6580, 4480, 6620, 4520],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_04"
+      },
+      "io_05+": {
+        "box": [8380, 2680, 8420, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_05"
+      },
+      "io_05-": {
+        "box": [8380, 3280, 8420, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_05"
+      },
+      "io_06+": {
+        "box": [10180, 3880, 10220, 3920],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_06"
+      },
+      "io_06-": {
+        "box": [10180, 4480, 10220, 4520],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_06"
+      },
+      "io_07+": {
+        "box": [11980, 2680, 12020, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_07"
+      },
+      "io_07-": {
+        "box": [11980, 3280, 12020, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_07"
+      },
+      "io_08+": {
+        "box": [13780, 3880, 13820, 3920],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_08"
+      },
+      "io_08-": {
+        "box": [13780, 4480, 13820, 4520],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_08"
+      },
+      "io_09+": {
+        "box": [15580, 2680, 15620, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_09"
+      },
+      "io_09-": {
+        "box": [15580, 3280, 15620, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_09"
+      },
+      "io_10+": {
+        "box": [17380, 3880, 17420, 3920],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_10"
+      },
+      "io_10-": {
+        "box": [17380, 4480, 17420, 4520],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_10"
+      },
+      "io_11+": {
+        "box": [19180, 2680, 19220, 2720],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_11"
+      },
+      "io_11-": {
+        "box": [19180, 3280, 19220, 3320],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_11"
+      },
+      "io_12+": {
+        "box": [20980, 3880, 21020, 3920],
+        "net": "IO",
+        "layer": "M9",
+        "ip": "io_12"
+      },
+      "io_12-": {
+        "box": [20980, 4480, 21020, 4520],
+        "net": "IORET",
+        "layer": "M9",
+        "ip": "io_12"
+      }
+    },
+    "transfers": {
+      "core_01": {
+        "supply": "core_01+",
+        "return": "core_01-",
+        "minimum_v": 0.955
+      },
+      "core_02": {
+        "supply": "core_02+",
+        "return": "core_02-",
+        "minimum_v": 0.955
+      },
+      "core_03": {
+        "supply": "core_03+",
+        "return": "core_03-",
+        "minimum_v": 0.955
+      },
+      "core_04": {
+        "supply": "core_04+",
+        "return": "core_04-",
+        "minimum_v": 0.955
+      },
+      "core_05": {
+        "supply": "core_05+",
+        "return": "core_05-",
+        "minimum_v": 0.955
+      },
+      "core_06": {
+        "supply": "core_06+",
+        "return": "core_06-",
+        "minimum_v": 0.955
+      },
+      "core_07": {
+        "supply": "core_07+",
+        "return": "core_07-",
+        "minimum_v": 0.955
+      },
+      "core_08": {
+        "supply": "core_08+",
+        "return": "core_08-",
+        "minimum_v": 0.955
+      },
+      "core_09": {
+        "supply": "core_09+",
+        "return": "core_09-",
+        "minimum_v": 0.955
+      },
+      "core_10": {
+        "supply": "core_10+",
+        "return": "core_10-",
+        "minimum_v": 0.955
+      },
+      "core_11": {
+        "supply": "core_11+",
+        "return": "core_11-",
+        "minimum_v": 0.955
+      },
+      "core_12": {
+        "supply": "core_12+",
+        "return": "core_12-",
+        "minimum_v": 0.955
+      },
+      "io_01": {
+        "supply": "io_01+",
+        "return": "io_01-",
+        "minimum_v": 0.755
+      },
+      "io_02": {
+        "supply": "io_02+",
+        "return": "io_02-",
+        "minimum_v": 0.755
+      },
+      "io_03": {
+        "supply": "io_03+",
+        "return": "io_03-",
+        "minimum_v": 0.755
+      },
+      "io_04": {
+        "supply": "io_04+",
+        "return": "io_04-",
+        "minimum_v": 0.755
+      },
+      "io_05": {
+        "supply": "io_05+",
+        "return": "io_05-",
+        "minimum_v": 0.755
+      },
+      "io_06": {
+        "supply": "io_06+",
+        "return": "io_06-",
+        "minimum_v": 0.755
+      },
+      "io_07": {
+        "supply": "io_07+",
+        "return": "io_07-",
+        "minimum_v": 0.755
+      },
+      "io_08": {
+        "supply": "io_08+",
+        "return": "io_08-",
+        "minimum_v": 0.755
+      },
+      "io_09": {
+        "supply": "io_09+",
+        "return": "io_09-",
+        "minimum_v": 0.755
+      },
+      "io_10": {
+        "supply": "io_10+",
+        "return": "io_10-",
+        "minimum_v": 0.755
+      },
+      "io_11": {
+        "supply": "io_11+",
+        "return": "io_11-",
+        "minimum_v": 0.755
+      },
+      "io_12": {
+        "supply": "io_12+",
+        "return": "io_12-",
+        "minimum_v": 0.755
+      }
+    },
+    "scenarios": {
+      "active": {
+        "core_01": 0.00016,
+        "core_02": 0.000185,
+        "core_03": 0.00021,
+        "core_04": 0.00016,
+        "core_05": 0.000185,
+        "core_06": 0.00021,
+        "core_07": 0.00016,
+        "core_08": 0.000185,
+        "core_09": 0.00021,
+        "core_10": 0.00016,
+        "core_11": 0.000185,
+        "core_12": 0.00021,
+        "io_01": 0.00016,
+        "io_02": 0.000185,
+        "io_03": 0.00021,
+        "io_04": 0.00016,
+        "io_05": 0.000185,
+        "io_06": 0.00021,
+        "io_07": 0.00016,
+        "io_08": 0.000185,
+        "io_09": 0.00021,
+        "io_10": 0.00016,
+        "io_11": 0.000185,
+        "io_12": 0.00021
+      },
+      "burst": {
+        "core_01": 0.00026,
+        "core_02": 0.00029,
+        "core_03": 0.00032,
+        "core_04": 0.00035,
+        "core_05": 0.00026,
+        "core_06": 0.00029,
+        "core_07": 0.00032,
+        "core_08": 0.00035,
+        "core_09": 0.00026,
+        "core_10": 0.00029,
+        "core_11": 0.00032,
+        "core_12": 0.00035,
+        "io_01": 0.00026,
+        "io_02": 0.00029,
+        "io_03": 0.00032,
+        "io_04": 0.00035,
+        "io_05": 0.00026,
+        "io_06": 0.00029,
+        "io_07": 0.00032,
+        "io_08": 0.00035,
+        "io_09": 0.00026,
+        "io_10": 0.00029,
+        "io_11": 0.00032,
+        "io_12": 0.00035
+      }
+    },
+    "blockages": [
+      {
+        "layer": "M9",
+        "box": [3250, 1340, 3420, 1640]
+      },
+      {
+        "layer": "M9",
+        "box": [3250, 3740, 3420, 4040]
+      }
+    ]
+  },
+  "constraints": {
+    "version": 1,
+    "dbu_um": 0.01,
+    "manufacturing_grid": 1,
+    "capacity_derating": 0.05,
+    "max_metal_area": 180000000,
+    "max_via_cuts": 320,
+    "attempts": 18,
+    "provenance": "Synthetic upper-metal resource scaling fixture. Geometry, resistances and current capacities are explicit modeling assumptions.",
+    "layers": {
+      "M9": {
+        "pitch": 600,
+        "phase": 300,
+        "widths": [120, 200, 320],
+        "spacing": 80,
+        "sheet_ohms": 0.03,
+        "amp_per_um": 0.002,
+        "direction": "H",
+        "gds": [9, 0]
+      },
+      "M10": {
+        "pitch": 600,
+        "phase": 300,
+        "widths": [120, 200, 320],
+        "spacing": 80,
+        "sheet_ohms": 0.03,
+        "amp_per_um": 0.002,
+        "direction": "V",
+        "gds": [10, 0]
+      }
+    },
+    "vias": {
+      "V9": {
+        "layers": [
+          "M9",
+          "M10"
+        ],
+        "gds": [20, 0],
+        "size": 80,
+        "spacing": 88,
+        "enclosure": [20, 20],
+        "cut_ohms": 0.5,
+        "cut_capacity_a": 0.0014,
+        "arrays": [
+          [1, 1],
+          [1, 2],
+          [2, 2]
+        ]
+      }
+    },
+    "optimization_steps": 64
+  }
+}

@@ -1,4 +1,4 @@
-"""Reproduce the two-route-policy comparison and actual manufactured shapes."""
+"""Reproduce verified seed, refined and single-cut layouts."""
 
 import argparse
 from copy import deepcopy
@@ -16,13 +16,14 @@ from .__main__ import export_result
 
 
 HERE=Path(__file__).parent
-POLICIES={"adapted":"Width and via-array search","uniform":"Uniform widths, single-cut vias"}
+POLICIES={"adapted":"Resource refinement","seed":"First feasible layout","uniform":"Uniform widths, single-cut vias"}
 
 
 def baseline(constraints):
     # Same input limits. The fixed-via baseline voluntarily uses a subset
     # of each declared array catalog.
     copy=deepcopy(constraints)
+    copy["optimization_steps"]=0
     for via in copy["vias"].values():
         via["arrays"]=[min(via["arrays"], key=lambda a:a[0]*a[1])]
     return copy
@@ -69,7 +70,11 @@ def run(output,repeats):
         results=[]
         timings[name]={}
         for method,label in POLICIES.items():
-            tech=job["constraints"] if method=="adapted" else baseline(job["constraints"])
+            tech=job["constraints"]
+            if method=="seed":
+                tech={**tech,"optimization_steps":0}
+            elif method=="uniform":
+                tech=baseline(tech)
             runs=[synthesize(problem,tech) for _ in range(repeats)]
             row=runs[0]
             key=lambda r:(r["status"],r["solves"],r.get("layout",{}).get("gds_sha256"))
@@ -99,13 +104,19 @@ def run(output,repeats):
                               margin_mv=round(1000*circuit["minimum_margin_v"],6),
                               peak_utilization=round(circuit["maximum_utilization"],8),
                               vias=circuit["resources"]["via_cuts"],
-                              verification=row["layout"]["verification"])
+                              verification=row["layout"]["verification"],optimization=row["optimization"])
             results.append(result)
+        refined,initial,_=results
+        if initial["status"]=="feasible":
+            if (refined["status"]!="feasible" or refined["area"]>initial["area"] or refined["vias"]>initial["vias"]):
+                raise ValueError(f"Refinement failed to preserve the feasible seed for {name}")
         descriptions={
             "area-limited":"The area budget is below the minimum mandatory metal landing.",
             "asymmetric-feed":"Two unequal fixed-current IPs and opposite-rail feeds are routed around a layer obstruction.",
             "dual-domain":"Two isolated domains share a routing resource pool. One IP uses multiple pin pairs with explicit unequal current splits.",
-            "upstream-slice":"This fixture shares the placed IP dimensions and per-instance peak loads of the OpenROAD capability probe.",
+            "upstream-slice":"This fixture shares the placed IP dimensions and per-instance peak loads of the stock and pin-aligned OpenROAD probes.",
+            "twelve-ips":"Twelve uneven loads in two domains, two operating workloads and two routing obstacles.",
+            "twenty-four-ips":"Twenty-four placed IPs across two domains, with auxiliary return sources and two routing obstacles.",
         }
         cases.append(dict(id=name,explanation=descriptions.get(name,name),
                           scenarios={label:" / ".join(f"{n} {a*1000:g}" for n,a in row.items())+" mA"
@@ -114,7 +125,7 @@ def run(output,repeats):
     pretty=lambda value:json.dumps(value,indent=2,sort_keys=True,allow_nan=False)+"\n"
     report=dict(schema=1,study="004C",cases=cases,layouts=layouts,default_case="dual-domain",
                 note="Each preview comes from a verified upper-metal GDS layout. Node values are DC observations of the supplied workloads.",
-                time_note="Median cold run on one host. Total includes generation and independent verification.")
+                time_note="Median synthesis call on one host. Total includes generation, refinement and independent verification.")
     (output/"results.json").write_text(pretty(report))
     (output/"timings.json").write_text(pretty(dict(methods=timings,repeats=repeats)))
     archive(output/"layouts.zip",files)

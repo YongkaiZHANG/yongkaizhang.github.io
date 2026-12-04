@@ -1,5 +1,7 @@
 from copy import deepcopy
 import json
+
+import klayout.db as kdb
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,8 +10,9 @@ from unittest.mock import patch
 from . import synthesize
 from .__main__ import export_result
 from .benchmark_integration import baseline
-from .integration import parse
-from .verify_integration import gds_readback, spice
+from .integration import Cut, Wire, coordinates, improve, parse
+from research004.catalog import Box
+from .verify_integration import evaluate, gds_check, gds_readback, spice
 
 
 class IntegrationTests(unittest.TestCase):
@@ -72,16 +75,94 @@ class IntegrationTests(unittest.TestCase):
                 spice(model,circuit)
         self.assertEqual(run.call_count,2)
 
+    def test_foreign_pin_overlap_with_distinct_centers_is_rejected(self):
+        job=deepcopy(self.job)
+        ports=job["problem"]["ports"]
+        ports["sensor_a-"]["box"]=[1220,620,1280,1180]
+        ports["sensor_a+"]["box"]=[1200,1170,1300,1830]
+        job["problem"]["ips"]["sensor"]["box"][3]=1840
+        result=synthesize(**job)
+        self.assertEqual(result["status"],"invalid-input")
+        self.assertIn("foreign-net pin",result["diagnostics"][0])
+
+    def test_missing_pin_contact_cannot_be_supplied_by_pin_polygon_alone(self):
+        model=parse(**self.job)
+        route=self.result["layout"]
+        pin=model.ports["io_feed"]
+        wires=[Wire(w["net"],w["layer"],Box(*w["box"])) for w in route["wires"]]
+        wires=[w for w in wires if w.layer!=pin.layer or not w.bounds.contains(pin.bounds)]
+        cuts=[Cut(v["net"],v["via"],v["x"],v["y"],tuple(v["array"])) for v in route["vias"]]
+        cuts=[c for c in cuts if c.net!=pin.net]
+        with self.assertRaisesRegex(ValueError,"missing or ambiguous conductive pin contact"):
+            gds_check(model,wires,tuple(cuts),self.result["electrical"])
+
+    def test_physical_gds_pairs_are_net_independent(self):
+        job=deepcopy(self.job)
+        job["constraints"]["layers"]["M9"]["gds"]=[9,2]
+        job["constraints"]["layers"]["M10"]["gds"]=[9,3]
+        result=synthesize(**job)
+        self.assertEqual(result["status"],"feasible")
+        with TemporaryDirectory() as tmp:
+            gds=Path(tmp)/"design.gds"
+            export_result(**job,result=result,destination=gds)
+            sidecar=json.loads(gds.with_suffix(".layers.json").read_text())
+            self.assertEqual(sidecar["physical_layers"],{"M9":[9,2],"M10":[9,3],"V9":[20,0]})
+            self.assertGreater(len({row["net"] for row in sidecar["metal"] if row["layer"]=="M9"}),1)
+            layout=kdb.Layout()
+            layout.read(str(gds))
+            self.assertCountEqual([(li.layer,li.datatype) for li in layout.layer_infos()],[(9,2),(9,3),(20,0)])
+            wrong=deepcopy(sidecar)
+            wrong["fixture"]["pins"]["io_feed"]["layer"]="M10"
+            with self.assertRaisesRegex(ValueError,"original input"):
+                gds_readback(parse(**job),gds,wrong)
+            wrong=deepcopy(sidecar)
+            wrong["physical_layers"]["M9"]=[9,3]
+            with self.assertRaisesRegex(ValueError,"original input"):
+                gds_readback(parse(**job),gds,wrong)
+            job["constraints"]["layers"]["M10"]["gds"]=[9,2]
+            self.assertEqual(synthesize(**job)["status"],"invalid-input")
+
+    def test_verified_seed_is_preserved_and_local_moves_save_resources(self):
+        job=deepcopy(self.job)
+        job["constraints"]["optimization_steps"]=0
+        seed=synthesize(**job)
+        result=self.result
+        self.assertEqual(seed["layout"]["gds_sha256"],result["seed"]["gds_sha256"])
+        self.assertLess(result["electrical"]["resources"]["metal_area_dbu2"],
+                        seed["electrical"]["resources"]["metal_area_dbu2"])
+        self.assertLess(result["electrical"]["resources"]["via_cuts"],
+                        seed["electrical"]["resources"]["via_cuts"])
+        self.assertGreaterEqual(result["electrical"]["minimum_margin_v"],0)
+        self.assertLessEqual(result["electrical"]["maximum_utilization"],1)
+
+    def test_alternative_path_reclaims_space_after_keepout_removal(self):
+        job=json.loads((self.root/"asymmetric-feed.json").read_text())
+        restricted=deepcopy(job)
+        restricted["problem"]["blockages"].append({"layer":"M9","box":[1480,880,1520,920]})
+        restricted["constraints"]["optimization_steps"]=0
+        seed=synthesize(**restricted)
+        self.assertEqual(seed["status"],"feasible")
+        model=parse(**job)
+        wires=tuple(Wire(w["net"],w["layer"],Box(*w["box"])) for w in seed["layout"]["wires"])
+        cuts=tuple(Cut(v["net"],v["via"],v["x"],v["y"],tuple(v["array"])) for v in seed["layout"]["vias"])
+        initial=evaluate(model,wires,cuts)
+        proposal=seed["diagnostics"][-1]
+        new_wires,new_cuts,result,record=improve(model,coordinates(model),wires,cuts,initial,
+                                                proposal["width_choice"],proposal["array_choice"])
+        self.assertIn("alternate path",record["accepted"])
+        self.assertLess(result["resources"]["metal_area_dbu2"],initial["resources"]["metal_area_dbu2"])
+        self.assertLessEqual(result["resources"]["via_cuts"],initial["resources"]["via_cuts"])
+        gds_check(model,new_wires,new_cuts,result)
+
     def test_gds_bindings_reject_moved_blockage(self):
         with TemporaryDirectory() as tmp:
             gds=Path(tmp)/"design.gds"
             export_result(**self.job,result=self.result,destination=gds)
             sidecar=json.loads(gds.with_suffix(".layers.json").read_text())
-            manifest={(r["layer"],r["datatype"]):(r["role"],r["name"],r["net"]) for r in sidecar}
             changed=deepcopy(self.job)
             changed["problem"]["blockages"][0]["box"][0]-=1
             with self.assertRaisesRegex(ValueError,"original input"):
-                gds_readback(parse(**changed),gds,manifest)
+                gds_readback(parse(**changed),gds,sidecar)
 
 
 if __name__=="__main__":

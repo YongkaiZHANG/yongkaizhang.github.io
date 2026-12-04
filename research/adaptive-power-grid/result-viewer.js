@@ -262,7 +262,7 @@ async function setup(host) {
     const measurements=timings?.methods[current.id];
     get('metrics').replaceChildren(table('Full-workload benchmark comparison',columns,current.methods.map(row=>[
       row.label,labels[row.status],fmt(row.area,4),fmt(row.margin_mv,3),fmt(measurements ? measurements[row.id].total_s*1000 : row.runtime_ms,3),row.probes ?? '—',
-      ...(measurements ? [fmt(measurements[row.id].preprocessing_s*1000),fmt(measurements[row.id].verification_s*1000),
+      ...(measurements ? [fmt(measurements[row.id].setup_s*1000),fmt(measurements[row.id].verification_s*1000),
         row.vias ?? '—',row.peak_utilization==null?'—':`${fmt(row.peak_utilization*100,1)}%`] : []),
     ])));
     get('time-note').textContent = (current.shared_runtime_ms == null ? '' :
@@ -291,7 +291,7 @@ async function setup(host) {
       return label;
     }));
     setOptions(first,methods,'adapted');
-    setOptions(second,methods,'uniform');
+    setOptions(second,methods,'seed');
     render();
   }
   get('scope').textContent = data.note;

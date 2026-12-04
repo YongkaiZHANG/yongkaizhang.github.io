@@ -1,6 +1,6 @@
 """Input-driven upper-metal PDN synthesis for placed IPs."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 from math import isfinite
 from time import perf_counter
@@ -39,11 +39,21 @@ def contains(box, x, y):
     return box.x0<=x<=box.x1 and box.y0<=y<=box.y1
 
 
+def gds_pair(value):
+    # Version 1 previously accepted a layer number alone.
+    if type(value) is int:
+        value=(value,0)
+    layer,datatype=(integer(part,"GDS layer/datatype") for part in value)
+    if max(layer,datatype)>65535:
+        raise ValueError("GDS layer and datatype must fit unsigned 16-bit integers")
+    return layer,datatype
+
+
 @dataclass(frozen=True)
 class Layer:
     name: str
     direction: str
-    gds: int
+    gds: tuple[int,int]
     pitch: int
     phase: int
     widths: tuple[int,...]
@@ -56,7 +66,7 @@ class Layer:
 class Via:
     name: str
     layers: tuple[str,str]
-    gds: int
+    gds: tuple[int,int]
     size: int
     spacing: int
     enclosure: tuple[int,int]
@@ -121,6 +131,7 @@ class Model:
     max_cuts: int
     attempts: int
     node_limit: int
+    optimization_steps: int
     provenance: str
 
 
@@ -133,7 +144,7 @@ def allowed_keys(record, keys, label):
 def parse(problem, constraints):
     allowed_keys(problem,"version die domains ips ports transfers scenarios blockages","problem")
     allowed_keys(constraints,"version provenance dbu_um manufacturing_grid layers vias capacity_derating max_metal_area "
-                 "max_via_cuts attempts max_nodes per_layer_area","constraints")
+                 "max_via_cuts attempts max_nodes per_layer_area optimization_steps","constraints")
     if problem["version"]!=1 or constraints["version"]!=1:
         raise ValueError("Use version 1 input")
     provenance=constraints["provenance"]
@@ -153,7 +164,7 @@ def parse(problem, constraints):
         if (not widths or direction not in ("H","V") or phase>=pitch or pitch%grid or phase%grid
                 or spacing%grid or any(w%(2*grid) for w in widths) or widths[-1]+spacing>pitch):
             raise ValueError(f"{name}: unsupported direction, grid, or width exceeds track resource")
-        layers[name]=Layer(name,direction,integer(row["gds"],"GDS layer",1),pitch,phase,widths,spacing,
+        layers[name]=Layer(name,direction,gds_pair(row["gds"]),pitch,phase,widths,spacing,
                            number(row["sheet_ohms"],"sheet_ohms",positive=True),
                            number(row["amp_per_um"],"amp_per_um",positive=True))
     vias={}
@@ -173,12 +184,12 @@ def parse(problem, constraints):
         if (len(enclosure)!=2 or size%(2*grid) or spacing%(2*grid)
                 or any(x%grid for x in enclosure) or not arrays or any(x*y>64 for x,y in arrays)):
             raise ValueError(f"{name}: unsupported via grid or array")
-        vias[name]=Via(name,(lower,upper),integer(row["gds"],"GDS layer",1),size,spacing,enclosure,
+        vias[name]=Via(name,(lower,upper),gds_pair(row["gds"]),size,spacing,enclosure,
                        number(row["cut_ohms"],"via resistance",positive=True),
                        number(row["cut_capacity_a"],"via capacity",positive=True),arrays)
     ids=[i.gds for i in (*layers.values(),*vias.values())]
-    if not layers or len(set(ids))!=len(ids) or any(i>=60000 for i in ids):
-        raise ValueError("Each metal or via requires a unique GDS layer below 60000")
+    if not layers or set(layers)&set(vias) or len(set(ids))!=len(ids):
+        raise ValueError("Each metal or via requires a unique name and GDS layer/datatype pair")
     domains=problem["domains"]
     for name,domain in domains.items():
         allowed_keys(domain,"supply return",name)
@@ -221,8 +232,14 @@ def parse(problem, constraints):
         coordinate=port.node[2 if layer.direction=="H" else 1]
         if (coordinate-layer.phase)%layer.pitch:
             raise ValueError(f"{name}: centered access is off the declared routing tracks")
-        if any(p.node==port.node for p in ports.values()):
-            raise ValueError("Coincident terminal centers are unsupported")
+        for other in ports.values():
+            if other.layer!=port.layer:
+                continue
+            gap=max(bounds.gaps(other.bounds))
+            if port.net!=other.net and gap<layer.spacing:
+                raise ValueError(f"{name}: foreign-net pin spacing or overlap with {other.name}")
+            if gap<=0:
+                raise ValueError(f"{name}: touching same-layer pins are unsupported ({other.name})")
         ports[name]=port
     transfers={}
     for name,row in problem["transfers"].items():
@@ -265,7 +282,8 @@ def parse(problem, constraints):
                  integer(constraints["max_metal_area"],"metal budget",1),layer_budgets,
                  integer(constraints["max_via_cuts"],"via budget"),
                  integer(constraints["attempts"],"attempts",1),
-                 integer(constraints.get("max_nodes",15000),"max_nodes",1),provenance)
+                 integer(constraints.get("max_nodes",15000),"max_nodes",1),
+                 integer(constraints.get("optimization_steps",48),"optimization_steps"),provenance)
 
 
 def expand(box, pad):
@@ -303,10 +321,11 @@ def coordinates(model):
     return tracks,sorted(xs),sorted(ys)
 
 
-def route(model, lattice, width_index, array_index, net_order):
+def route(model, lattice, width_index, array_index, net_order, *,
+          fixed=((),()), resource_cost=False):
     tracks,xs,ys=lattice
     widths={l.name:l.widths[min(width_index,len(l.widths)-1)] for l in model.layers.values()}
-    wires,cuts=[],[]
+    wires,cuts=map(list,fixed)
     for net in net_order:
         forbidden={name:[w.bounds for w in (*model.blocked,*wires) if w.layer==name]
                    + [p.bounds for p in model.ports.values() if p.net!=net and p.layer==name]
@@ -331,8 +350,9 @@ def route(model, lattice, width_index, array_index, net_order):
                     a,b=((layer.name,start,line),(layer.name,end,line)) if h else ((layer.name,line,start),(layer.name,line,end))
                     bound=box_wire(a,b,widths[layer.name])
                     if allowed(layer.name,bound):
-                        add(a,b,(end-start)*model.units*layer.sheet/(widths[layer.name]*model.units),
-                            Wire(net,layer.name,bound))
+                        width=widths[layer.name]
+                        cost=(end-start)*(width if resource_cost else layer.sheet/width)
+                        add(a,b,cost,Wire(net,layer.name,bound))
         for via in model.vias.values():
             lower,upper=via.layers
             lower_tracks,upper_tracks=tracks[lower],tracks[upper]
@@ -351,7 +371,8 @@ def route(model, lattice, width_index, array_index, net_order):
                     landing=wrap(boxes)
                     if all(box_wire(n,n,widths[n[0]]).contains(expand(landing,margin))
                            for n,margin in zip((a,b),via.enclosure,strict=True)):
-                        add(a,b,via.resistance/len(boxes)+.01,Cut(net,via.name,x,y,array))
+                        cost=sum(b.area for b in boxes) if resource_cost else via.resistance/len(boxes)+.01
+                        add(a,b,cost,Cut(net,via.name,x,y,array))
                         break
         t_ports=[p for p in model.ports.values() if p.net==net]
         root=next(p for p in t_ports if p.voltage is not None)
@@ -360,7 +381,8 @@ def route(model, lattice, width_index, array_index, net_order):
         graph=coo_matrix(([entry[0] for entry in links.values()],tuple(zip(*links))),shape=(len(nodes),len(nodes))).tocsr()
         active={indexed[root.node]}
         chosen=set()
-        for port in t_ports:
+        targets=sorted(t_ports,key=lambda p:(-abs(p.node[1]-root.node[1])-abs(p.node[2]-root.node[2]),p.name)) if resource_cost else t_ports
+        for port in targets:
             start=indexed[port.node]
             if start in active:
                 continue
@@ -377,6 +399,81 @@ def route(model, lattice, width_index, array_index, net_order):
             shape=links[key][1]
             (wires if isinstance(shape,Wire) else cuts).append(shape)
     return tuple(wires),tuple(cuts)
+
+
+def improve(model,lattice,wires,cuts,record,width_index,array_index):
+    """Bounded descent from a feasible incumbent. Each accepted move saves a resource."""
+    from .verify_integration import evaluate, merged
+
+    wires=tuple(merged(wires))
+    inspected=0
+    solves=0
+    accepted=[]
+
+    def consider(candidate_wires,candidate_cuts,kind):
+        nonlocal inspected,solves,wires,cuts,record
+        if inspected>=model.optimization_steps:
+            return False
+        inspected+=1
+        candidate_wires=tuple(merged(candidate_wires))
+        old=record["resources"]
+        area=sum(w.bounds.area for w in candidate_wires)
+        count=sum(c.array[0]*c.array[1] for c in candidate_cuts)
+        if (area>old["metal_area_dbu2"] or count>old["via_cuts"]
+                or (area,count)==(old["metal_area_dbu2"],old["via_cuts"])):
+            return False
+        try:
+            candidate=evaluate(model,candidate_wires,candidate_cuts,on_solve=count_solve)
+        except (ValueError,ArithmeticError):
+            return False
+        if not candidate["feasible"]:
+            return False
+        wires,cuts,record=candidate_wires,candidate_cuts,candidate
+        accepted.append(kind)
+        return True
+
+    def count_solve():
+        nonlocal solves
+        solves+=1
+
+    # Try alternative paths for one rail at a time, keeping the other rails
+    # fixed. Dijkstra uses metal area and cut footprint as edge costs here.
+    for net in model.nets:
+        if inspected>=model.optimization_steps:
+            break
+        fixed=(tuple(w for w in wires if w.net!=net),tuple(c for c in cuts if c.net!=net))
+        try:
+            candidate=route(model,lattice,width_index,array_index,(net,),fixed=fixed,resource_cost=True)
+        except NoRoute:
+            inspected+=1
+            continue
+        consider(*candidate,"alternate path")
+
+    for i,cut in enumerate(cuts):
+        if inspected>=model.optimization_steps:
+            break
+        for array in model.vias[cut.via].arrays:
+            if array[0]*array[1]>=cut.array[0]*cut.array[1] or inspected>=model.optimization_steps:
+                break
+            candidate=cuts[:i]+(replace(cut,array=array),)+cuts[i+1:]
+            if consider(wires,candidate,"smaller via array"):
+                break
+
+    # Update whole straight strips. Junctions between touching strips of
+    # different width are outside the current extraction model.
+    for wire in sorted(wires,key=lambda w:-w.bounds.area):
+        if inspected>=model.optimization_steps:
+            break
+        layer=model.layers[wire.layer]
+        old=wire.bounds.width if layer.direction=="H" else wire.bounds.length
+        for width in layer.widths:
+            if width>=old or inspected>=model.optimization_steps:
+                break
+            shrunk=replace(wire,bounds=expand(wire.bounds,(width-old)//2))
+            candidate=tuple(shrunk if w==wire else w for w in wires)
+            if consider(candidate,cuts,"narrower strip"):
+                break
+    return wires,cuts,record,dict(proposals=inspected,solves=solves,accepted=accepted)
 
 
 def synthesize(problem, constraints):
@@ -403,6 +500,19 @@ def synthesize(problem, constraints):
     orders=tuple(dict.fromkeys((model.nets,tuple(reversed(model.nets)))))
     seen=set()
     verification=0.0
+
+    def verify(wires,cuts,record):
+        nonlocal verification
+        stamp=perf_counter()
+        try:
+            return gds_check(model,wires,cuts,record)
+        finally:
+            verification+=perf_counter()-stamp
+
+    def count_solve():
+        nonlocal solves
+        solves+=1
+
     for attempt,(w,a,order) in enumerate(product(range(max_width),range(max_array),orders)):
         if attempt>=model.attempts:
             break
@@ -412,19 +522,25 @@ def synthesize(problem, constraints):
             if identity in seen:
                 continue
             seen.add(identity)
-            solves+=1
-            record=evaluate(model,wires,cuts)
+            record=evaluate(model,wires,cuts,on_solve=count_solve)
             history.append({"width_choice":w,"array_choice":a,"order":order,
                             "margin_v":record["minimum_margin_v"],"utilization":record["maximum_utilization"]})
             if record["feasible"]:
-                verify_start=perf_counter()
-                try:
-                    evidence=gds_check(model,wires,cuts,record)
-                finally:
-                    verification+=perf_counter()-verify_start
+                evidence=verify(wires,cuts,record)
+                seed={"resources":record["resources"],"margin_v":record["minimum_margin_v"],
+                      "utilization":record["maximum_utilization"],"gds_sha256":evidence["gds_sha256"]}
+                improved_wires,improved_cuts,improved,optimization=improve(model,lattice,wires,cuts,record,w,a)
+                solves+=optimization["solves"]
+                if optimization["accepted"]:
+                    try:
+                        evidence=verify(improved_wires,improved_cuts,improved)
+                    except (ValueError,ArithmeticError) as error:
+                        optimization["fallback"]=str(error)
+                    else:
+                        record=improved
                 return {"status":"feasible","layout":evidence,"electrical":record,"diagnostics":history,
-                        "solves":solves,"setup_s":setup,"verification_s":verification,
-                        "total_s":perf_counter()-start}
+                        "seed":seed,"optimization":optimization,"solves":solves,"setup_s":setup,
+                        "verification_s":verification,"total_s":perf_counter()-start}
         except (ValueError,ArithmeticError) as error:
             history.append({"width_choice":w,"array_choice":a,"order":order,"rejected":str(error)})
     return {"status":"search-exhausted","diagnostics":history,"solves":solves,

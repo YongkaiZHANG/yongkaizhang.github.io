@@ -1,6 +1,6 @@
 """KLayout readback, sparse DC evaluation, and independent ngspice verification."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict
 from hashlib import sha256
 from itertools import combinations
@@ -105,6 +105,9 @@ def extract(model,wires,cuts):
         return node
 
     for p in model.ports.values():
+        hits=[w for w in wires if w.layer==p.layer and kbox(w.bounds).touches(kbox(p.bounds))]
+        if len(hits)!=1 or hits[0].net!=p.net or max(hits[0].bounds.gaps(p.bounds))>=0:
+            raise ValueError(f"{p.name}: missing or ambiguous conductive pin contact on {p.layer}")
         ports[p.name]=attach(*p.node,p.net)
     for c in cuts:
         via=model.vias[c.via]
@@ -155,97 +158,99 @@ def report(model,ports,branches,voltages,currents):
             "maximum_utilization":max_use,"scenarios":properties}
 
 
-def evaluate(model,wires,cuts,method="cholmod_fresh"):
+def evaluate(model,wires,cuts,method="cholmod_fresh",*,on_solve=None):
     wires=merged(wires)
     resources=rules(model,wires,cuts)
     nodes,ports,branches=extract(model,wires,cuts)
     graph=circuit(model,nodes,ports,branches)
+    if on_solve is not None:
+        on_solve()
     state=Backend(System(graph),method).propose([1/b[2] for b in branches])
     result=report(model,ports,branches,state.voltage,state.current)
     return dict(result,resources=resources,nodes=[dict(layer=l,x=x,y=y,net=net) for l,x,y,net in nodes],ports=ports,
                 branches=[dict(a=a,b=b,resistance_ohms=r,capacity_a=c,layer=l,cut_box=cb) for a,b,r,c,l,cb in branches])
 
 
+def physical_map(model):
+    return {entry.name:list(entry.gds) for entry in (*model.layers.values(),*model.vias.values())}
+
+
+def fixture_geometry(model):
+    return {
+        "die":coords(model.die),
+        "ips":{name:dict(domain=ip["domain"],box=coords(ip["box"])) for name,ip in model.ips.items()},
+        "pins":{p.name:dict(layer=p.layer,net=p.net,box=coords(p.bounds)) for p in model.ports.values()},
+        "blockages":[dict(layer=w.layer,box=coords(w.bounds)) for w in model.blocked],
+    }
+
+
 def write_gds(model,wires,cuts,path):
     layout=kdb.Layout()
     layout.dbu=model.units
     cell=layout.create_cell("CHIP_PDN")
-    manifest={}
-    def add(number,role,name,net,rectangles):
-        datatype=len(manifest)
-        if datatype>65535:
-            raise ValueError("GDS datatype limit reached")
-        key=(number,datatype)
-        manifest[key]=(role,name,net)
-        layer=layout.layer(*key)
-        for b in rectangles:
-            cell.shapes(layer).insert(kbox(b))
-    add(60000,"die","","",[model.die])
-    for name,ip in model.ips.items():
-        add(60001,"ip",name,ip["domain"],[ip["box"]])
-    for p in model.ports.values():
-        add(60002,"port",p.name,p.net,[p.bounds])
-    for w in model.blocked:
-        add(60003,"blockage",w.layer,"",[w.bounds])
-    groups=defaultdict(list)
-    for w in merged(wires):
-        groups[w.layer,w.net].append(w.bounds)
-    for (layer,net),rectangles in sorted(groups.items()):
-        add(model.layers[layer].gds,"wire",layer,net,rectangles)
+    pairs=physical_map(model)
+    metal=[dict(layer=w.layer,net=w.net,box=coords(w.bounds)) for w in merged(wires)]
+    arrays=[dict(layer=c.via,net=c.net,center=[c.x,c.y],array=list(c.array)) for c in cuts]
+    for row in metal:
+        cell.shapes(layout.layer(*pairs[row["layer"]])).insert(kdb.Box(*row["box"]))
     for cut in cuts:
         via=model.vias[cut.via]
-        add(via.gds,"via",cut.via,cut.net,via.boxes(cut.x,cut.y,cut.array))
+        shapes=cell.shapes(layout.layer(*via.gds))
+        for b in via.boxes(cut.x,cut.y,cut.array):
+            shapes.insert(kbox(b))
     config=kdb.SaveLayoutOptions()
     config.gds2_write_timestamps=False
     layout.write(str(path),config)
-    return manifest
+    return dict(schema=2,physical_layers=pairs,fixture=fixture_geometry(model),metal=metal,vias=arrays)
 
 
 def gds_readback(model,path,manifest):
+    pairs=physical_map(model)
+    if manifest["schema"]!=2 or manifest["physical_layers"]!=pairs or manifest["fixture"]!=fixture_geometry(model):
+        raise ValueError("GDS sidecar mapping, pins, IPs, blockages, or die disagree with original input")
     actual=kdb.Layout()
     actual.read(str(path))
     cell=actual.top_cell()
     if cell is None or any(cell.each_inst()) or abs(actual.dbu-model.units)>1e-12:
         raise ValueError("Unexpected GDS hierarchy or DBU")
-    read={}
+
+    physical={tuple(pair):name for name,pair in pairs.items()}
+    read=defaultdict(Counter)
     for idx in actual.layer_indexes():
         shapes=cell.shapes(idx)
         if shapes.is_empty():
             continue
         info=actual.get_info(idx)
-        key=(info.layer,info.datatype)
-        if key not in manifest or any(not s.is_box() for s in shapes.each()):
+        name=physical.get((info.layer,info.datatype))
+        if name is None or any(not s.is_box() for s in shapes.each()):
             raise ValueError("Unmapped or nonrectangular GDS geometry")
-        read[key]=[box(s.box) for s in shapes.each()]
-    if set(read)!=set(manifest):
-        raise ValueError("GDS layer/datatype coverage changed")
-    wires,cuts=[],[]
-    annotations=[]
-    regions={name:kdb.Region() for name in (*model.layers,*model.vias)}
-    for key,(role,name,net) in manifest.items():
-        boxes=read[key]
-        if role=="wire":
-            if key[0]!=model.layers[name].gds:
-                raise ValueError("Unexpected GDS routing layer")
-            wires.extend(Wire(net,name,b) for b in boxes)
-        elif role=="via":
-            via=model.vias[name]
-            extent=wrap(boxes)
-            x,y=(extent.x0+extent.x1)//2,(extent.y0+extent.y1)//2
-            array=next((a for a in via.arrays if sorted(map(coords,via.boxes(x,y,a)))==sorted(map(coords,boxes))),None)
-            if array is None or key[0]!=via.gds:
-                raise ValueError("GDS via array disagrees with catalog")
-            cuts.append(Cut(net,name,x,y,array))
-        else:
-            annotations.append((role,name,net,sorted(map(coords,boxes))))
-        if role in ("wire","via"):
-            regions[name]+=kdb.Region([kbox(b) for b in boxes])
-    expected=[("die","","",[coords(model.die)])]
-    expected.extend(("ip",name,ip["domain"],[coords(ip["box"])]) for name,ip in model.ips.items())
-    expected.extend(("port",p.name,p.net,[coords(p.bounds)]) for p in model.ports.values())
-    expected.extend(("blockage",w.layer,"",[coords(w.bounds)]) for w in model.blocked)
-    if sorted(expected)!=sorted(annotations):
-        raise ValueError("GDS ports, IPs, blockages, or die disagree with original input")
+        read[name].update(box(s.box) for s in shapes.each())
+
+    expected=defaultdict(Counter)
+    wires=[]
+    cuts=[]
+    for row in manifest["metal"]:
+        layer,net=row["layer"],row["net"]
+        if layer not in model.layers or net not in model.nets:
+            raise ValueError("Unknown metal layer or net in GDS sidecar")
+        bounds=Box(*row["box"])
+        expected[layer][bounds]+=1
+        wires.append(Wire(net,layer,bounds))
+    for row in manifest["vias"]:
+        via=model.vias[row["layer"]]
+        array=tuple(row["array"])
+        x,y=row["center"]
+        if array not in via.arrays or row["net"] not in model.nets:
+            raise ValueError("Invalid via array or net in GDS sidecar")
+        expected[via.name].update(via.boxes(x,y,array))
+        cuts.append(Cut(row["net"],via.name,x,y,array))
+    if read!=expected:
+        raise ValueError("GDS physical shapes differ from sidecar geometry")
+    # Build unlabeled conductor regions from actual readback and original
+    # placed pin polygons. Existing IP metal is not written into the PDN GDS.
+    regions={name:kdb.Region([kbox(bounds) for bounds in read[name]]) for name in pairs}
+    for p in model.ports.values():
+        regions[p.layer].insert(kbox(p.bounds))
     return tuple(wires),tuple(cuts),regions
 
 
@@ -325,7 +330,7 @@ def gds_check(model,wires,cuts,incumbent):
         spice(model,reference)
         checksum=sha256(path.read_bytes()).hexdigest()
     return {"die":coords(model.die),"dbu_um":model.units,"provenance":model.provenance,
-            "gds_sha256":checksum,"verification":["KLayout GDS and connectivity","SuperLU","ngspice all workloads"],
+            "gds_sha256":checksum,"physical_layers":physical_map(model),"verification":["KLayout GDS and connectivity","SuperLU","ngspice all workloads"],
             "wires":[dict(net=w.net,layer=w.layer,box=coords(w.bounds)) for w in merged(actual)],
             "vias":[{**asdict(c),"cut_boxes":[coords(b) for b in model.vias[c.via].boxes(c.x,c.y,c.array)]}
                     for c in connections]}

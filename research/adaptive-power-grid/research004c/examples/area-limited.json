@@ -157,7 +157,7 @@
         "sheet_ohms": 0.03,
         "amp_per_um": 0.00085,
         "direction": "H",
-        "gds": 9
+        "gds": [9, 0]
       },
       "M10": {
         "pitch": 600,
@@ -171,7 +171,7 @@
         "sheet_ohms": 0.03,
         "amp_per_um": 0.00085,
         "direction": "V",
-        "gds": 10
+        "gds": [10, 0]
       }
     },
     "vias": {
@@ -180,7 +180,7 @@
           "M9",
           "M10"
         ],
-        "gds": 20,
+        "gds": [20, 0],
         "size": 80,
         "spacing": 88,
         "enclosure": [

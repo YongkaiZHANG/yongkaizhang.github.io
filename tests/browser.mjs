@@ -195,8 +195,11 @@ try {
   const draw = viewer.locator('[data-plans] svg');
   const fixture = viewer.getByLabel('Benchmark fixture');
   await draw.first().waitFor();
-  assert.equal(await draw.count(), 1);
+  assert.equal(await draw.count(), 2);
+  assert.match(await viewer.locator('[data-metrics] table').innerText(), /450\.7200/);
   assert.match(await viewer.locator('[data-metrics] table').innerText(), /563\.5200/);
+  await viewer.getByLabel('Second algorithm').selectOption('uniform');
+  assert.equal(await draw.count(), 1);
   assert.ok(await draw.first().locator('title').filter({hasText:'io_phy · io'}).count());
   await viewer.getByLabel('View', {exact:true}).selectOption('voltage');
   const ioSource = draw.first().locator('circle').filter({
@@ -231,6 +234,9 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),
       `PDN viewer overflows at ${width}px`);
   }
+  await fixture.selectOption('twenty-four-ips');
+  await draw.first().waitFor();
+  assert.ok(await draw.first().locator('title').filter({hasText:'core_12 · core'}).count());
   if (artifactDirectory) {
     await fixture.selectOption('dual-domain');
     await page.setViewportSize({width:1440,height:1000});

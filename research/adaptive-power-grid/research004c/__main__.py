@@ -1,6 +1,7 @@
 """Generate verified JSON and, optionally, the matching GDS."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -18,9 +19,11 @@ def export_result(problem, constraints, result, destination):
     wires=tuple(Wire(w["net"],w["layer"],Box(*w["box"])) for w in layout["wires"])
     cuts=tuple(Cut(v["net"],v["via"],v["x"],v["y"],tuple(v["array"])) for v in layout["vias"])
     manifest=write_gds(model,wires,cuts,destination)
-    sidecar=[{"layer":layer,"datatype":datatype,"role":role,"name":name,"net":net}
-             for (layer,datatype),(role,name,net) in sorted(manifest.items())]
-    destination.with_suffix(".layers.json").write_text(json.dumps(sidecar,indent=2)+"\n")
+    checksum=sha256(destination.read_bytes()).hexdigest()
+    if checksum!=layout["gds_sha256"]:
+        raise ValueError("Exported GDS differs from the verified layout")
+    manifest["gds_sha256"]=checksum
+    destination.with_suffix(".layers.json").write_text(json.dumps(manifest,indent=2)+"\n")
 
 
 def main():
