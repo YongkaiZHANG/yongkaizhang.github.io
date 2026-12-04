@@ -253,14 +253,30 @@ try {
     else assert.equal(JSON.parse(contents).schema_version,1);
   }
 
+  await page.goto(base + researchSeries);
+  await page.getByRole('link', { name: /Research 003/ }).click();
+  assert.equal(new URL(page.url()).pathname, researchSeries + 'research-003.html');
+  assert.match(await page.locator('h1').innerText(), /Incremental DC Solves/);
+  const incrementalFigures = await page.locator('.research-figure img').evaluateAll(nodes =>
+    nodes.map(image => image.complete && image.naturalWidth > 0 && image.alt.length > 0));
+  assert.deepEqual(incrementalFigures, [true, true]);
+  const benchmarkDownload = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Benchmark results', exact: true }).click();
+  const benchmarkFile = await benchmarkDownload;
+  assert.equal(benchmarkFile.suggestedFilename(), 'results.json');
+  const incrementalResult = JSON.parse(await readFile(await benchmarkFile.path(), 'utf8'));
+  assert.equal(incrementalResult.schema_version, 1);
+  assert.equal(incrementalResult.tiles['8.88'].pitch_dbu, 8880);
+  assert.equal(incrementalResult.cases.length, 4);
+
   if (process.env.AXE_SCRIPT) {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
-        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html'] },
+        '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries, researchArticle, researchSeries + 'research-002.html', researchSeries + 'research-003.html'] },
       { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
         '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
         '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchArticle,
-        researchSeries + 'research-002.html'] }
+        researchSeries + 'research-002.html', researchSeries + 'research-003.html'] }
     ];
     for (const { width, paths } of accessibilityPages) {
       await page.setViewportSize({ width, height: 900 });
@@ -323,7 +339,7 @@ try {
   }
   assert.deepEqual(faults, []);
   console.log('Verified ' + paths.length + ' pages at 320, 390, 768, and 1440 px in both themes, keyboard and theme controls, all eight labs, exports, downloads, note fragments, research figures and data, native math, worker recovery, and browser error checks.');
-  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on ten desktop and nine mobile pages in both themes.');
+  if (process.env.AXE_SCRIPT) console.log('Automated accessibility checks passed on eleven desktop and ten mobile pages in both themes.');
 } catch (error) {
   if (artifactDirectory) {
     await Promise.allSettled([
