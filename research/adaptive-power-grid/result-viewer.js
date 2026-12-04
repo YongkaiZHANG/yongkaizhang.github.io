@@ -69,6 +69,14 @@ function fullBox(layouts) {
     Math.max(...boxes.map(b => b[2])), Math.max(...boxes.map(b => b[3]))];
 }
 
+function voltageColor(voltage, scale) {
+  const high = voltage >= .5;
+  const fraction = Math.min(1, Math.abs(voltage - (high ? 1 : 0)) / scale);
+  const a = high ? [244, 176, 142] : [151, 212, 228];
+  const b = high ? [125, 31, 24] : [13, 69, 104];
+  return `rgb(${a.map((value,i)=>Math.round(value+(b[i]-value)*fraction)).join(',')})`;
+}
+
 function plan(layout, observation, settings, box, name) {
   const { zoom, focus, vertical, mode, visible } = settings;
   const [x0, y0, x1, y1] = box;
@@ -106,9 +114,9 @@ function plan(layout, observation, settings, box, name) {
       if (!visible.has(node.layer)) return;
       const [cx, cy] = point(node);
       const voltage = observation.voltage[i];
-      const color = voltage >= .5 ? inks.warm : inks.cool;
-      image.append(title(svg('circle', { cx, cy, r: width * .007 + width * .004 * voltage,
-        fill: color, stroke: '#f7f5ec', 'stroke-width': width*.0015 }),
+      const color = voltageColor(voltage, settings.maxVoltageDeviation);
+      image.append(title(svg('circle', { cx, cy, r: width * .009,
+        fill: color, stroke: inks.dark, 'stroke-width': width*.0012 }),
       `${node.name} · ${fmt(voltage, 6)} V`));
     });
     return image;
@@ -120,7 +128,7 @@ function plan(layout, observation, settings, box, name) {
     const ratio = Math.abs(current) / edge.capacity_ma;
     const color = mode === 'utilization' ? (ratio > 1 ? '#a52226' : ratio >= .8 ? '#9a5615' : '#21654c')
       : current < 0 ? inks.cool : inks.warm;
-    const weight = width * .0035;
+    const weight = width * (mode === 'current' ? .0018 + .004*Math.abs(current)/settings.maxCurrent : .0035);
     const tip = `${edge.layer} · ${fmt(current)} mA signed · ${fmt(100 * ratio, 1)}% of ${fmt(edge.capacity_ma)} mA`;
     image.append(title(svg('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color,
       'stroke-width': weight, 'stroke-linecap': 'round' }), tip));
@@ -216,7 +224,7 @@ async function setup(host) {
   const fixture = get('fixture'), scenario = get('scenario'), first = get('first'), second = get('second');
   const indicators = {
     layout: [['M1',layers.M1],['M2',layers.M2],['V1 cut',layers.V1],['Tile seam',inks.seam]],
-    voltage: [['V ≥ 0.5 V',inks.warm],['V < 0.5 V',inks.cool]],
+    voltage: [['Supply voltage drop',inks.warm],['Return voltage rise',inks.cool]],
     current: [['Positive along listed branch',inks.warm],['Negative along listed branch',inks.cool]],
     utilization: [['Below 80%','#21654c'],['80–100%','#9a5615'],['Above 100%','#a52226']],
   };
@@ -226,6 +234,10 @@ async function setup(host) {
     const visible = new Set([...host.querySelectorAll('[data-layer]:checked')].map(box=>box.value));
     const settings = { mode:get('mode').value, visible, zoom:Number(get('zoom').value),
       focus:Number(get('pan').value)/100, vertical:Number(get('vertical').value)/100 };
+    const plotted = rows.filter(row=>row.layout).map(row=>row.observations[scenario.value]);
+    settings.maxCurrent = Math.max(.001,...plotted.flatMap(o=>o.current_ma.map(Math.abs)));
+    settings.maxVoltageDeviation = Math.max(.000001,...plotted.flatMap(o=>
+      o.voltage.map(v=>Math.abs(v-(v>=.5?1:0)))));
     get('case-note').textContent = current.explanation;
     const legend = get('legend');
     legend.replaceChildren(...indicators[settings.mode].map(([label,color]) => {
@@ -236,7 +248,9 @@ async function setup(host) {
     }));
     get('display-note').textContent = settings.mode === 'layout'
       ? 'Rectangles are shown at GDS scale. Dashed lines mark tile seams.'
-      : 'Markers are solved nodes or branches. M2 markers are offset slightly so coincident layers can be read.';
+      : `${settings.mode === 'voltage' ? `Darkest markers represent ${fmt(1000*settings.maxVoltageDeviation,2)} mV deviation from the ideal rail.`
+        : settings.mode === 'current' ? `Stroke width encodes current magnitude up to ${fmt(settings.maxCurrent,3)} mA.`
+        : 'Percentages use the selected layout’s branch capacities.'} Both panels share the scale. M2 electrical markers are offset for legibility.`;
     const box = fullBox(rows.filter(row=>row.layout).map(row=>data.layouts[row.layout]));
     if (viewOnly) {
       rows.forEach((row,index) => {
