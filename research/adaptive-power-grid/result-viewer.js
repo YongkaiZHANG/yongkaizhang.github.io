@@ -183,7 +183,7 @@ function pane(row, layouts, scenario, settings, box) {
     table('Node voltages', ['Node', 'Layer', 'Voltage (V)', ...(hasNominals ? ['Nominal (V)', 'Deviation (mV)'] : [])],
       layout.nodes.map((node,i)=> {
         const voltage=observation.voltage[i];
-        const nominal=nominalVoltage(node,voltage);
+        const nominal=node.nominal_v;
         return [node.name,node.layer,fmt(voltage,6),...(hasNominals ? [fmt(nominal,3),fmt((voltage-nominal)*1000,3)] : [])];
       })),
     table('Oriented branch values', ['Branch', 'Signed current (mA)', 'Capacity (mA)', 'Utilization'], layout.edges.map((edge,i)=>{
