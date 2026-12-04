@@ -26,13 +26,16 @@ set_voltage_domain -power VDD -ground VSS
 set polarity {}
 if {$aligned} { set polarity {-starts_with POWER} }
 define_pdn_grid -name top -pins {M9 M10} {*}$polarity
-add_pdn_stripe -grid top -layer M9 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
 if {$macro} {
-  add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 7 -starts_with POWER
+  # Cross each macro's vertical access straps on M9 away from the pin rows.
+  # Keep the global M10 trunks outside the macro access tracks.
+  add_pdn_stripe -grid top -layer M9 -width 1.2 -spacing 4.8 -pitch 12 -offset 4 -starts_with POWER
+  add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 2 -starts_with POWER
   define_pdn_grid -macro -name ip_access -cells {IP} -grid_over_boundary -halo {0 0 0 0} -starts_with POWER
   add_pdn_stripe -grid ip_access -layer M10 -width 1.2 -spacing 0.8 -pitch 12 -offset 1 -starts_with POWER
   add_pdn_connect -grid ip_access -layers {M9 M10} -fixed_vias {P9}
 } else {
+  add_pdn_stripe -grid top -layer M9 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
   add_pdn_stripe -grid top -layer M10 -width 1.2 -spacing 4.8 -pitch 12 -offset 2 {*}$polarity
 }
 add_pdn_connect -grid top -layers {M9 M10} -fixed_vias {P9}
@@ -61,7 +64,7 @@ foreach net {VDD VSS} {
   if {$macro} {
     set loc [file join $out ${net}.loc]
     set file [open $loc w]
-    puts $file [expr {$net eq "VDD" ? "8,3,0.4,1.0" : "10,9,0.4,0.0"}]
+    puts $file [expr {$net eq "VDD" ? "3,5,0.4,1.0" : "5,11,0.4,0.0"}]
     close $file
     set source [list -vsrc $loc]
   }
