@@ -19,6 +19,7 @@ class Page(HTMLParser):
         self.headings = 0
         self.landmarks = 0
         self.label_targets = []
+        self.redirect = None
         self.description = False
         self.open_graph = set()
         self.document_type = False
@@ -43,6 +44,8 @@ class Page(HTMLParser):
             self.headings += 1
         if tag == 'label' and 'for' in attrs:
             self.label_targets.append(attrs['for'])
+        if tag == 'meta' and attrs.get('http-equiv') == 'refresh':
+            self.redirect = attrs.get('content', '').removeprefix('0; url=')
         if tag == 'meta' and attrs.get('name') == 'description':
             self.description = bool(attrs.get('content'))
         if tag == 'meta' and attrs.get('property', '').startswith('og:'):
@@ -81,6 +84,15 @@ def main():
             errors.append(f'{filename}: expected HTML doctype and language')
         if page.headings != 1 or page.landmarks != 1:
             errors.append(f'{filename}: expected one h1 and one main landmark')
+        if page.redirect is not None:
+            dest = urlsplit(urljoin(f'{ORIGIN}/{filename}', page.redirect))
+            canonical = dest._replace(fragment='').geturl()
+            if (not re.fullmatch(r'research/adaptive-power-grid/research-00[1-4][bc]?\.html', filename)
+                    or page.canonicals != [canonical] or page.redirect != './#feed-study'
+                    or page.redirect not in page.links):
+                errors.append(f'{filename}: invalid research redirect')
+            check(filename, page.redirect)
+            continue
         if not page.description or not {'og:title', 'og:description', 'og:image', 'og:url'} <= page.open_graph:
             errors.append(f'{filename}: missing page description or Open Graph metadata')
         for label in page.label_targets:
@@ -121,7 +133,7 @@ def main():
 
     sitemap = ElementTree.parse(ROOT / 'sitemap.xml')
     sitemap_urls = {entry.text for entry in sitemap.findall('.//{*}loc')}
-    if sitemap_urls != {page.canonicals[0] for page in pages.values() if len(page.canonicals) == 1}:
+    if sitemap_urls != {page.canonicals[0] for page in pages.values() if page.redirect is None and len(page.canonicals) == 1}:
         errors.append('sitemap does not match canonical HTML pages')
     if errors:
         raise SystemExit('\n'.join(errors))

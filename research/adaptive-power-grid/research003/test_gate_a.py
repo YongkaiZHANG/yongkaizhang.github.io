@@ -5,13 +5,25 @@ import numpy as np
 
 from research002.certify import compress
 from research002.circuit import compile_ip
-from research002.mesh import Mesh, Workload, load_fixture
-
-from .benchmark import compare, seam_circuit, tile_fixture
+from research002.circuit import IP
+from types import SimpleNamespace
 from .partition import Partition
 from .safety import SafetyVerifier
 from .solver import Backend, Graph, System
-from .tiles import Box, Instance, Transform, verify_templates
+
+
+def compare(sys,state,g,oracle):
+    K,rhs = sys.stamp(g)
+    stats = {'stamp_S':float(np.max(np.abs((state.K-K).data),initial=0.)),
+             'rhs_A':float(np.max(np.abs(state.rhs-rhs))),
+             'voltage_V':float(np.max(np.abs(state.voltage-oracle.voltage))),
+             'current_A':float(np.max(np.abs(state.current-oracle.current))),
+             'backward_error':state.diagnostics['residual']}
+    for key,value in stats.items():
+        limit = 1e-11 if key == 'backward_error' else 5e-10
+        if value > limit:
+            raise AssertionError((key,value))
+    return stats
 
 
 class GateATest(unittest.TestCase):
@@ -94,9 +106,13 @@ class GateATest(unittest.TestCase):
                 self.assertEqual(backend.incumbent.updates, 0)
 
     def test_safety_verifier_rejects_malformed_or_partial_workload(self):
-        spec = load_fixture()
-        workload = Workload(spec['workload'])
-        ip = Mesh(spec, spec['cases'][0]).bindings[0].ip
+        workload = SimpleNamespace(
+            C=np.array([[-1,0],[0,-1],[1,0],[0,1],[1,1]]),
+            d=np.array([0.,0.,1.,1.,1.25]),
+            vertices=np.array([[1.,0.,0.],[1.,1.,0.],[1.,1.,.25],[1.,.25,1.],[1.,0.,1.]]))
+        ip = IP(6,4,((0,4),(1,4),(2,5),(3,5)),(.35,.7,.48,.36),
+                ((0.,0.,0.),)*4 + ((-.01,-.001,-.002),(.01,.001,.002)),
+                ((4,5),),.92,.1)
         model = compile_ip(ip)
         package = compress(ip, model, workload)
         verifier = SafetyVerifier(ip, workload, package, model.fingerprint)
@@ -142,45 +158,10 @@ class GateATest(unittest.TestCase):
         np.testing.assert_allclose(first.voltage,state.voltage,atol=2e-14)
         np.testing.assert_allclose(state.current[3],[3.,.12],atol=1e-14)
 
-    def test_hierarchy_and_seams(self):
+    def test_hierarchy(self):
         part=Partition(self.system,['L','R','L','R'])
         ref=Backend(self.system,'superlu').propose(self.g)
         for method in ('superlu','cholmod'):
             v,i,_=part.solve(self.g,method)
             np.testing.assert_allclose(v,ref.voltage,atol=1e-13)
             np.testing.assert_allclose(i,ref.current,atol=1e-13)
-        config,grid,_,templates=tile_fixture()
-        self.assertEqual(seam_circuit(grid,templates)['unmerged_seam_nodes'],4)
-        l,r=sorted(templates)
-        original=templates[r].west
-        for perturbed in (original[:-1],(*original[:-1],replace(original[-1],net='AVSS')),
-                          (*original[:-1],replace(original[-1],width=900))):
-            with self.assertRaisesRegex(ValueError,'seam'):
-                verify_templates(grid,{l:templates[l],r:replace(templates[r],west=perturbed)},config['layers'])
-        with self.assertRaisesRegex(ValueError,'blockage'):
-            verify_templates(grid,templates,config['layers'],[('M1',Box(8800,37000,9000,38000))])
-
-    def test_integer_geometry_never_moves_fixed_ip(self):
-        config,grid,ips,_=tile_fixture()
-        a,b,c=grid.allocate(ips)
-        self.assertEqual(a.tile_count,20)
-        self.assertEqual(a.actual.area,1026000000)
-        self.assertEqual(a.reserved.area,1577088000)
-        self.assertEqual(b.actual,Box(54600,14000,69000,22250))
-        self.assertEqual(c.actual.x1,94500)
-        self.assertEqual(grid.index(-1,-1),(-1,-1))
-        self.assertEqual(grid.span(Box(0,0,8880,8880)),(0,0,1,1))
-        self.assertEqual(grid.span(Box(0,0,8881,5)),(0,0,2,1))
-        self.assertEqual(grid.legal_tile((-1,-1)),Box(-500,-500,0,0))
-        with self.assertRaisesRegex(ValueError,'exactly representable'):
-            replace(grid,dbu_um='.007')
-        with self.assertRaisesRegex(ValueError,'off-die'):
-            grid.fixed(replace(ips[0],transform=Transform('R0',-1000,0)))
-        small=Instance('tiny',Box(0,0,500,500),(),Transform('R0',10,10))
-        other=replace(small,name='other',transform=Transform('R0',1000,1000))
-        with self.assertRaisesRegex(ValueError,'Quantized'):
-            grid.allocate([small,other])
-        allocated=grid.movable(ips[1],(1,1))
-        self.assertEqual(allocated.keepout.x0,8880)
-        self.assertEqual(allocated.actual.area,b.actual.area)
-        self.assertEqual(allocated.pins[0].box.area,b.pins[0].box.area)

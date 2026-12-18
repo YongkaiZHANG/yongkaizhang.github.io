@@ -206,6 +206,85 @@ def figures(parsed, regions, rails):
     return {"straps.svg": finish(overview), "access.svg": finish(detail)}
 
 
+def line_case(contacts, central, dual, polarity):
+    """Met5 line with four-cut ring feeds and individual two-cut met4 taps.
+
+    Positive polarity reports supply loss. Return currents have the opposite sign.
+    Using mA and ohms gives mV directly.
+    """
+    left, right = sorted(x for x, count in contacts if count == 4)
+    xs = sorted(x for x, count in contacts if count == 2)
+    require(len(xs) == len(set(xs)) == 112 and left < xs[0] < xs[-1] < right, "unexpected taps")
+    active = set(xs[42:70] if central else xs)
+    loads = [1/len(active) if x in active else 0 for x in xs]
+    # Electrical distance to the left source, in ohms. The left feed supplies
+    # each tap in proportion to its resistance to the opposite end.
+    distance = [CUT/4 + M5*(x-left)/3100 for x in xs]
+    total = CUT/2 + M5*(right-left)/3100
+    feed = sum(i*(1-r/total) for i, r in zip(loads, distance)) if dual else 1.
+    current, drop, previous = feed, 0., 0.
+    taps = []
+    for x, r, load in zip(xs, distance, loads):
+        drop += (r-previous)*current
+        previous = r
+        current -= load
+        taps.append(dict(x_um=x/1000, load_ma=round(load, 12),
+                         loss_mv=round(drop+load*CUT/2, 9),
+                         rightward_ma=round(polarity*current, 9)))
+    require(abs(drop + (total-previous)*current if dual else current) < 1e-10, "feed balance")
+
+    # Independent nodal reference. Model both tap cuts separately and reduce the ring cuts in parallel.
+    lines = ["TT03 met5 distributed load", f"Rleft end0 0 {CUT/4}"]
+    for j, (x, load) in enumerate(zip(xs, loads), 1):
+        segment = x - (xs[j-2] if j > 1 else left)
+        lines.append(f"Rm{j} end{j-1} end{j} {M5*segment/3100}")
+        for cut in (1, 2):
+            lines.append(f"Rv{j}_{cut} end{j} tap{j} {CUT}")
+        lines.append(f"I{j} tap{j} 0 {polarity*load*1e-3}")
+    if dual:
+        lines.extend([f"Rlast end{len(xs)} ring {M5*(right-xs[-1])/3100}", f"Rright ring 0 {CUT/4}"])
+    lines += [".control", "op", "set numdgt=14"]
+    lines += [f"print v(tap{i})" for i in range(1, len(xs)+1)]
+    lines += ["quit", ".endc", ".end"]
+    out = subprocess.check_output(["ngspice", "-b"], input="\n".join(lines)+"\n", text=True)
+    ref = re.findall(r"v\(tap(\d+)\)\s*=\s*(\S+)", out)
+    require(len(ref) == len(xs), "ngspice did not report every tap")
+    for j, voltage in ref:
+        require(abs(taps[int(j)-1]["loss_mv"] + polarity*1000*float(voltage)) < 1e-6,
+                "tap differs from ngspice by more than 1 nV")
+    return taps
+
+
+def distributed(parsed, rails):
+    profiles = {}
+    for case, central, dual in [("Distributed", False, True), ("Central", True, True),
+                                ("Left feed only", False, False)]:
+        profiles[case] = {r["net"]: line_case(parsed[3][r["net"], r["y"]], central, dual, sign)
+                          for r, sign in zip(rails, (1, -1))}
+
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 330" font-family="system-ui,sans-serif">',
+           '<title>Voltage loss along the vccd1 met5 strap at met4 landings</title>',
+           '<rect width="570" height="330" fill="#10263a"/>']
+    def label(x, y, text, color="#e1edf6"):
+        svg.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="16">{text}</text>')
+    label(22, 30, "Supply drop at met4 taps (mV)")
+    for mv in range(0, 16, 5):
+        y = 265-14*mv
+        label(20, y+5, mv)
+        svg.append(f'<path d="M50 {y}h493" stroke="#43586b"/>')
+    for mm in range(4):
+        label(46+mm*162, 286, mm)
+    label(195, 317, "Wrapper x (mm)")
+    for (name, data), color, pos in zip(profiles.items(), ("#62e3cd","#ffc06b","#d8baff"),
+                                         [(259, 244),(251, 163),(236, 82)]):
+        points = " ".join(f'{50+t["x_um"]*.162:.2f},{265-14*t["loss_mv"]:.2f}'
+                          for t in data["vccd1"])
+        svg.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="3"/>')
+        label(*pos, name, color)
+    return {"profiles.json": json.dumps(profiles, separators=(",", ":"))+"\n",
+            "profiles.svg": "\n".join(svg+["</svg>", ""])}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -223,6 +302,7 @@ def main():
                    stripes=Counter(net for net, y in parsed[3]), rails=rails)
     outputs = {"loop.cir": reference(rails), "audit.json": json.dumps(summary, indent=2)+"\n"}
     outputs.update(figures(parsed, regions, rails))
+    outputs.update(distributed(parsed, rails))
     for name, data in outputs.items():
         if args.check:
             require((DIR/name).read_text() == data, "stale " + name)

@@ -25,7 +25,7 @@
   <link rel="icon" href="../../icon.png">
   <link rel="stylesheet" href="../../style.css?v=57d93b72d7d995f5">
   <script src="../../main.js?v=dac09baf1c9d3eb9" defer></script>
-  <link rel="stylesheet" href="research.css?v=658244a727917019">
+  <link rel="stylesheet" href="research.css?v=075a376992fa1225">
   <link rel="stylesheet" href="../../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
@@ -72,8 +72,30 @@
           </figure>
         </div>
         <p class="finding">KLayout readback matched all 53 met5 rectangles and 8,438 via4 cuts to the routed DEF. Every cut lies inside both drawing layers. Removing one cut from a copy caused the geometry comparison to fail.</p>
-        <h3>What does the access path cost?</h3>
-        <p>I isolated the two pictured paths and fixed both ends of each strap at its met4 ring contacts. Current can arrive from either side. Each side includes four parallel cuts at the ring and a length of met5. The shared access path adds two parallel cuts and 9.30 µm of 1.60 µm wide met4.</p>
+        <section id="feed-study">
+          <h3>Which matters more, load location or the second feed?</h3>
+          <p>Each selected met5 strap serves 112 two-cut via4 taps. I applied a total of 1 mA per rail in three scenarios. The first shares it equally across all taps. The second concentrates it on the middle 28 taps by x position. The third restores equal loading and disconnects the right feed on both rails.</p>
+          <figure class="research-figure">
+            <img src="tt03/profiles.svg" width="570" height="330" alt="Supply drop peaks near the center with two feeds. With only the left feed, the largest loss moves to the far right.">
+            <figcaption>Each curve joins 112 computed met4 landing voltages along the same supply strap. Positions come from the routed layout. The loads and feed outage are hypothetical.</figcaption>
+          </figure>
+          <table class="results-table voltage-budget">
+            <caption>Peak loss at the via landings in mV. The two rail maxima can occur at different positions.</caption>
+            <thead><tr><th scope="col">Case</th><th scope="col">Supply drop</th><th scope="col">Return rise</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Distributed</th><td>3.590</td><td>3.619</td></tr>
+              <tr><th scope="row">Central</th><td>6.081</td><td>6.115</td></tr>
+              <tr><th scope="row">Left feed only</th><td>13.806</td><td>13.851</td></tr>
+            </tbody>
+          </table>
+          <p>Removing the right feed increased the worst supply drop by 3.85×. Concentrating the same demand near the center increased it by 1.69×. For this strap pair, I would check continuity at both ring contacts before considering wider metal.</p>
+          <details class="note-entry"><summary>Current sharing and independent checks</summary><div class="note-body">
+            <p>Let <var>R</var> be the resistance between ideal feeds including the ring via arrays. For a tap at resistance <var>r</var> from the left feed, the left side supplies a fraction 1 − <var>r</var>/<var>R</var> of that tap’s current. Sum these contributions, subtract each load while walking right, and accumulate the signed segment drops. Add the local via loss at each tap.</p>
+            <p>I compared all 672 landing voltages against independent ngspice nodal solves within 1 nV. Each strap is isolated from other rows. The model ends at the met4 landing, before any local wire. The <a href="tt03/profiles.json" download>tap records</a> include x position, load magnitude, loss and signed met5 current immediately to the right of each tap.</p>
+          </div></details>
+        </section>
+        <details class="note-entry"><summary>Trace one supply and return path into met4</summary><div class="note-body">
+        <p>In a separate single-load test, I isolated the two pictured paths and fixed both ends of each strap at its met4 ring contacts. Current can arrive from either side. Each side includes four parallel cuts at the ring and a length of met5. The shared access path adds two parallel cuts and 9.30 µm of 1.60 µm wide met4.</p>
         <p>Using the <a href="https://skywater-pdk.readthedocs.io/en/main/rules/rcx.html#resistance-values">SKY130 resistance table</a>, I used 29 mΩ/□ for met5, 47 mΩ/□ for met4 and 0.38 Ω per via4 cut. For a side of length <var>L</var> in µm, its resistance in ohms is 0.029 × <var>L</var> / 3.10 + 0.38 / 4. The access path adds 0.38 / 2 + 0.047 × 9.30 / 1.60 = 0.4632 Ω.</p>
         <div class="results-table-region" role="region" aria-label="Resistance from both ring contacts to each test point" tabindex="0">
           <table class="results-table voltage-budget">
@@ -86,24 +108,13 @@
           </table>
         </div>
         <p><strong>14.7768 mV per mA</strong> of differential loss in this isolated loop. The return accounts for about half. An ngspice DC solve with individual cut resistors reproduced the reduction. The 1 mA stimulus is a normalization. Actual chip demand, package impedance, the rest of the mesh, current crowding and EM limits are outside this calculation.</p>
+        </div></details>
         <details class="note-entry"><summary>Reproduce the layout and resistance checks</summary><div class="note-body">
           <p>Source credit goes to the <a href="https://tinytapeout.com/chips/tt03/">Tiny Tapeout 3 contributors</a>. I derived the drawings and circuit from their <a href="https://github.com/TinyTapeout/tinytapeout-03/blob/b2fae94bfc1c06b789efb840b2af60144351be3b/def/user_project_wrapper.def">routed DEF</a> and <a href="https://github.com/TinyTapeout/tinytapeout-03/blob/b2fae94bfc1c06b789efb840b2af60144351be3b/gds/user_project_wrapper.gds.gz">GDS</a> under the <a href="tt03/LICENSE.txt">Apache 2.0 license</a>. The <a href="https://skywater-pdk.readthedocs.io/en/main/rules/layers.html">SKY130 drawing map</a> uses 71/20, 71/44 and 72/20.</p>
           <p>Download <a href="tt03/extract.py" download>extract.py</a>. With Python 3.12, klayout 0.30.14 and ngspice on PATH, run <code>python extract.py</code> in a writable directory. It fetches and verifies both input hashes, reads the routed geometry and writes the figures, <a href="tt03/audit.json" download>coordinates and results</a> and <a href="tt03/loop.cir" download>SPICE deck</a>. Repeat with <code>--check</code> to compare the files.</p>
-          <p>The script supports this pinned layout only. DEF supplies net identities. The GDS comparison checks shapes, ring coverage and cut containment. It does not certify full-chip connectivity, DRC or signoff.</p>
+          <p>The script supports this pinned layout only. The applied currents are test inputs. Neither the chip workload nor process-qualified current limits are inferred. DEF supplies net identities. The GDS comparison checks shapes, ring coverage and cut containment. It does not certify full-chip connectivity, DRC or signoff.</p>
         </div></details>
       </article>
-      <section class="glass-panel editorial-index" aria-labelledby="roadmap-title">
-        <h2 id="roadmap-title">Earlier modeling experiments</h2>
-        <p>The synthetic studies retain their original layer names and assumptions. Their M1/M2 measurements do not describe the SKY130 wrapper above.</p>
-        <ul class="entry-list">
-          <li><strong><a href="research-004c.html">Research 004C · Multi-IP power grid synthesis</a></strong><span>Four-IP sizing and the unresolved seven-IP voltage deficit. <a href="research-004c.html#findings">Trace the limiting IP</a>.</span></li>
-          <li><strong><a href="research-004b.html">Research 004B · Extracted connectivity</a></strong><span>Removing one via opened a rail even though the remaining shapes passed the geometry checks.</span></li>
-          <li><strong><a href="research-004.html">Research 004A · Routing capacity</a></strong><span>Two parallel straps capped at 8 mA each served 12 mA but could never carry 18 mA together.</span></li>
-          <li><strong><a href="research-003.html">Research 003 · Sparse solver reuse</a></strong><span>Guarded updates beat refactorization at 4,300 unknowns and lost at 300 in these tests.</span></li>
-          <li><strong><a href="research-002.html">Research 002 · Mesh topology</a></strong><span>Topology edits improved two 8×8 cases. The 16×16 case remains unresolved.</span></li>
-          <li><strong><a href="research-001.html">Research 001 · Current redistribution</a></strong><span>Sizing two branches independently saved 25% of external metal area versus the smallest equal-width design feasible for both IP models.</span></li>
-        </ul>
-      </section>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
         <a href="../../about.html#contact">Contact &amp; site information</a>
