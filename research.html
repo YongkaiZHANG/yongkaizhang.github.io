@@ -52,14 +52,11 @@
     </aside>
     <main id="main" tabindex="-1">
       <header class="hero page-hero editorial-hero"><h1>Research &amp; Lab</h1><p class="hero-intro">Semiconductor research, reproducible experiments, and engineering notes.</p></header>
-      <section class="glass-panel editorial-feature editorial-split" aria-labelledby="independent-research">
-        <div><p class="eyebrow" id="independent-research">Independent research</p><h2>Adaptive Power Grid Synthesis</h2>
-          <p>Research 001 measures how internal IP resistance redistributes current and changes the feasible wire widths in a two-branch DC circuit.</p>
-          <div class="actions"><a class="primary" href="research/adaptive-power-grid/">Explore Adaptive Power Grid Synthesis</a></div>
+      <section class="glass-panel editorial-index editorial-split research-lanes" aria-label="Research and experiments">
+        <div><h2 id="independent-research">Power delivery for placed IPs</h2>
+          <p>Compare supply and return paths, inspect extracted layouts and trace voltage failures to individual branches in synthetic chip designs.</p>
+          <a href="research/adaptive-power-grid/">Explore Adaptive Power Grid Synthesis</a>
         </div>
-        <figure class="editorial-figure"><img src="research/adaptive-power-grid/figures/two-branch-network.svg" alt="Two width-dependent external resistors feed a shared 60 mA load through separate internal paths." width="640" height="348"><figcaption>Research 001 uses two resistor models of this synthetic DC circuit.</figcaption></figure>
-      </section>
-      <section class="glass-panel editorial-index editorial-split research-lanes" aria-label="Experiments and reading">
         <div id="experiments"><h2>Educational labs</h2>
           <ul class="entry-list"><li><a href="#hybrid-lab">Hybrid-bond alignment</a></li><li><a href="#hb-benchmark">Hybrid-bond search benchmark</a></li><li><a href="experiments.html">Six EDA experiments</a></li></ul>
           <details class="note-entry"><summary>Experiment links</summary><ul class="notes-index">
@@ -70,10 +67,6 @@
           <li><a href="experiments.html#common-centroid">Common Centroid &amp; Device Matching</a></li>
           <li><a href="experiments.html#ir-drop">IR Drop Network Solver</a></li>
         </ul></details>
-        </div>
-        <div><h2>Technical notes</h2>
-          <p>Explore pad search, constraint-aware layout, and incremental geometry checks.</p>
-          <a href="notes.html">Browse the engineering notes</a>
         </div>
       </section>
       <section class="glass-panel lab" id="hybrid-lab" aria-labelledby="lab-title">

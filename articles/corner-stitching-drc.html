@@ -68,7 +68,8 @@ remove findings linked to moved or deleted shapes
 for each surviving edited shape:
     check its pairs with all other shapes once
 return retained findings ∪ newly failing pairs</code></pre>
-<p>With <var>k</var> edited surviving shapes and <var>n</var> current shapes, the demo makes at most <var>kn</var> pair checks after a baseline scan. A spatial index can further reduce candidates. Removal invalidation must cover the old location, while insertion and moved geometry need checks at the new location. Real rule dependencies may include connectivity, density windows, or hierarchy, which can extend beyond immediate neighbors.</p>
+<p>With <var>k</var> surviving edited shapes among <var>n</var> current shapes, there are <var>k</var>(<var>n</var> − <var>k</var>) edited–unchanged pairs and <var>k</var>(<var>k</var> − 1)/2 edited–edited pairs. Moving two of 100 rectangles requires 196 + 1 = 197 distinct distance checks versus 4,950 in a full scan. This counts pair tests only. Cache maintenance and finding invalidation also cost time.</p>
+<p>Deleting a shape needs no new pair tests under this rule. Remove every cached violation involving its ID. A density rule would behave differently because deletion can cause an entire window to fall below its required fill.</p>
 </section>
 
 <section><h2>Make cache dependencies explicit</h2>

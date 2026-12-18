@@ -55,27 +55,21 @@
       <header class="hero page-hero editorial-hero">
         <p class="eyebrow"><a href="../notes.html">Engineering notes</a> · Perspective</p>
         <h1>AI in Engineering: The Human Validation Era</h1>
-        <p class="hero-intro">Building engineering workflows that allow us to accelerate design today and gradually trust AI with more of the work tomorrow.</p>
+        <p class="hero-intro">What I would delegate to an AI assistant, and what I would still check myself before releasing an IC layout.</p>
         <p>Yongkai Zhang</p>
       </header>
       <article class="glass-panel reading technical-article case-copy perspective-article">
         <section>
-          <p>As an engineer working with IC layout and design automation, I often think about how AI will change the way we develop products. I believe we are entering an era of <strong>AI-assisted engineering with human validation</strong>. AI can already help us explore ideas and automate parts of our daily work. Giving it responsibility for an entire engineering process will require time, systematic validation, and practical experience across many individual tasks.</p>
-          <p>A major opportunity today is to build the workflows that make this transition possible. Every engineering task we successfully automate and validate becomes a foundation for the next one.</p>
+          <p>Suppose I change one cell in an image sensor array. Yesterday’s verification report had 64 spacing violations. Today’s report has 64. Did my edit fix anything?</p>
+          <p>That is the kind of question I want an AI assistant to help answer. I see this as the <strong>human validation era</strong> of AI in engineering. The first step is to capture how experienced engineers investigate a change, including the evidence that would make them reject it.</p>
         </section>
 
         <section>
-          <h2>Start with the knowledge engineers already have</h2>
-          <p>Experienced engineers carry a great deal of knowledge about design decisions, constraints, common failure modes, and the practical steps needed to bring a design to completion. Much of that knowledge lives in scripts, checklists, previous designs, and daily conversations.</p>
-          <p>We can turn this experience into explicit inputs, design rules, reusable automation, and review criteria. AI can use those definitions to work within a controlled process. When an engineer corrects an AI-generated result, the correction can improve the workflow, its tests, or its instructions for future iterations.</p>
-          <p>I see this as an important investment in engineering infrastructure. A well-defined flow can accelerate product development across successive designs, even as the AI models and EDA tools used within it continue to evolve.</p>
-        </section>
-
-        <section>
-          <h2>Verification is a natural starting point</h2>
+          <h2>What changed between two verification runs?</h2>
           <p>In IC layout, design rule checking (DRC) evaluates physical geometry against process rules, and layout versus schematic (LVS) compares connectivity and devices extracted from the layout with the intended circuit. These checks already have defined inputs, rules, and measurable outputs. Existing EDA systems support scriptable checks, batch execution, and structured result databases. <a href="#ref-drc">[1]</a> <a href="#ref-lvs">[2]</a></p>
-          <p>Much of the surrounding work is repetitive. Engineers launch verification jobs, inspect logs, locate violations, compare results between revisions, and prepare reports. AI can help coordinate these tasks, group related violations, identify likely causes, and prepare an actionable summary, with direct links to the original tool output.</p>
-          <p>The authorized rule deck and verification engine should determine the physical check result. The AI assistant can explain and organize that evidence, while an engineer reviews unresolved findings, proposed fixes, and decisions that require deeper design knowledge.</p>
+          <p>In this hypothetical array, 60 markers persist, four disappear and four appear at the array edge. A summary based on the total hides every change. I would first check that both runs completed with the same rule deck, options and top cell, and that each report belongs to the intended layout revision.</p>
+          <p>Then a script can compare markers by rule, instance path and marker geometry in a common coordinate frame. I would keep the occurrence count when grouping repeated cells. A moved marker may look like a removal and an addition, so I would ask the assistant to show the two locations side by side and flag uncertain matches.</p>
+          <p>AI can draft a report linking each group to its raw markers and suggest a shared cause. I would inspect an interior cell and the edge separately. A neighbor present inside the array may be missing at the boundary. If the LVS job stopped during extraction, the report must say <strong>incomplete</strong>, even if it lists zero mismatches.</p>
           <figure class="technical-figure">
             <ol class="engineering-flow">
               <li><strong>Run checks</strong><span>Execute the approved DRC and LVS flows.</span></li>
@@ -85,28 +79,22 @@
             </ol>
             <figcaption>An illustrative AI-assisted physical verification loop.</figcaption>
           </figure>
-          <p>Over time, reliable categories of repetitive issues could be resolved automatically within an approved scope. Exceptional or ambiguous cases would still be escalated for review.</p>
         </section>
 
         <section>
-          <h2>From a first draft to the final design</h2>
-          <p>Another opportunity is to use AI as a design assistant. For example, an assistant could generate an initial floorplan, suggest a power-routing topology, draft a layout automation script, or provide several alternatives for a placement problem.</p>
+          <h2>A routing draft for a CMOS image sensor</h2>
           <p>Research on reinforcement learning for chip floorplanning, including AlphaChip, illustrates how a learning system can support a defined stage of physical design. Its published evaluation combines generated macro placements with conventional EDA steps. <a href="#ref-placement">[3]</a> <a href="#ref-placement-addendum">[4]</a></p>
-          <p>For analog and mixed-signal layouts, an engineer might then refine the first draft to account for matching, symmetry, parasitics, sensitive nodes, and circuit intent. Starting from a useful proposal can reduce the time required to explore a design and let engineers spend more energy on difficult trade-offs.</p>
-          <p>The value of a good assistant should be measured over the complete iteration, including the time spent checking, correcting, and verifying its output. A quick initial draft only helps if it brings us closer to a design that satisfies the requirements.</p>
+          <p>Consider a smaller task. I ask an assistant to draft two routes from a pixel’s floating diffusion to the source-follower gate. Both pass DRC and LVS. Which one would I keep?</p>
+          <p>At the floating diffusion, a first-order estimate of the voltage change per electron is <var>q</var> / <var>C</var><sub>eff</sub>, where <var>q</var> is the elementary charge. The pixel output also depends on source-follower gain and capacitive feedback. <a href="#ref-cis">[5]</a></p>
+          <p>For illustration, suppose the total effective node capacitance increases from 2.0 to 2.2 fF. Dividing 1.602 × 10<sup>−19</sup> C by each value gives about 80.1 and 72.8 µV per electron. That extra 0.2 fF costs roughly <strong>9.1% of the node response</strong>. These are illustrative inputs, independent of any process or measured sensor.</p>
+          <p>I would compare the extracted coupling to nearby switching lines, simulate both routes with the same readout timing and check the output against the design budget. The assistant can prepare the variants and collect the results. I still need to decide whether the trade-off is acceptable.</p>
         </section>
 
         <section>
-          <h2>Build trust before increasing autonomy</h2>
-          <p>I would like to see AI adoption in engineering progress task by task. Begin with well-defined repetitive work. Measure accuracy, record failures and human corrections, and build regression tests around the cases that matter. Gradually give the system more responsibility when the evidence supports it.</p>
-          <p>This approach is consistent with the emphasis on ongoing evaluation, human oversight, and documented risk management in the NIST AI Risk Management Framework. <a href="#ref-nist">[5]</a></p>
-          <p>For an engineering team, useful measures could include the time from specification to a verified design, the number of manual interventions, the accuracy of verification reports, and the frequency of revisions after review. As these workflows mature, the scope of human validation can evolve alongside the evidence about their reliability.</p>
-        </section>
-
-        <section>
-          <h2>The goal is better products and reliable delivery</h2>
-          <p>Ultimately, I believe the value of AI in engineering will come from our ability to deliver better products with shorter iteration cycles and a workflow we can confidently offer to customers. That means preserving the evidence behind every significant decision and making the process reproducible.</p>
-          <p>Today, engineers have an opportunity to help shape those workflows using their accumulated experience. The more successfully we capture, automate, and validate individual tasks, the more of the engineering process we can responsibly delegate. Over time, that should allow greater AI involvement and fewer manual steps, while engineers concentrate on design intent, quality, and the decisions that matter most.</p>
+          <h2>When would I hand over more work?</h2>
+          <p>I would replay previously reviewed changes with the assistant in parallel. For each run I would count missed new violations, false alarms, manual corrections and elapsed time through the final verified revision. A fast draft that triggers another extraction cycle can cost more time than it saves.</p>
+          <p>Every missed case should become a regression test. I would reserve fresh layouts for the next evaluation and keep approval of waivers and release decisions with engineers. This is how I would apply the ongoing evaluation and oversight principles in the NIST AI Risk Management Framework. <a href="#ref-nist">[6]</a></p>
+          <p>My goal is a flow I can confidently offer a customer. If they ask why a route changed, I want to show the alternatives, the extraction results and the decision. Once that record is reliable, preparing it is one more task an engineer can hand over.</p>
         </section>
 
         <section>
@@ -116,6 +104,7 @@
             <li id="ref-lvs">KLayout documentation. <a href="https://www.klayout.de/doc/manual/lvs_overview.html">Layout vs. Schematic (LVS) Overview</a>.</li>
             <li id="ref-placement">Mirhoseini, A., Goldie, A., Yazgan, M. et al. (2021). <a href="https://doi.org/10.1038/s41586-021-03544-w">A graph placement methodology for fast chip design</a>. <cite>Nature</cite>, 594, 207–212.</li>
             <li id="ref-placement-addendum">Mirhoseini, A., Goldie, A. et al. (2024). <a href="https://doi.org/10.1038/s41586-024-08032-5">Addendum: A graph placement methodology for fast chip design</a>. <cite>Nature</cite>, 634, E10–E11.</li>
+            <li id="ref-cis"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5134526/">Noise Reduction Effect of Multiple-Sampling-Based Signal-Readout Circuits for Ultra-Low Noise CMOS Image Sensors</a>. See the pixel conversion gain model.</li>
             <li id="ref-nist">National Institute of Standards and Technology (2023). <a href="https://doi.org/10.6028/NIST.AI.100-1">Artificial Intelligence Risk Management Framework (AI RMF 1.0)</a>. NIST AI 100-1.</li>
           </ol>
         </section>

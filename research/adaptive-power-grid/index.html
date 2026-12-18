@@ -55,26 +55,22 @@
       <header class="hero page-hero editorial-hero">
         <p class="eyebrow">Independent research</p>
         <h1>Adaptive Power Grid Synthesis</h1>
-        <p class="hero-intro">How should a top-level power grid allocate metal when an IP’s internal paths redistribute current?</p>
+        <p class="hero-intro">I study how to route power to placed IP blocks while meeting voltage and current limits across workloads.</p>
       </header>
-      <section class="glass-panel editorial-feature editorial-split">
-        <div><p class="eyebrow">Research 001 · Research in progress</p>
-          <h2>Current Redistribution and Hierarchical Electrical Modeling</h2>
-          <p>A two-branch DC study connects current sharing, discrete width sizing, and what an exact port model can tell us about hidden constraints.</p>
-          <div class="actions"><a class="primary" href="research-001.html">Read Research 001</a><a class="secondary" href="research-001.html#results">See figures and results</a></div>
-          <p><a href="pdn_research_001_results.json" download>Raw JSON</a> · <a href="pdn_research_001.py" download>Python experiment</a></p>
-        </div>
-        <figure class="editorial-figure"><img src="figures/two-branch-network.svg" alt="Two width-dependent external resistors feed a shared 60 mA load through separate internal paths." width="640" height="348"><figcaption>Both models draw 60 mA and differ in how resistance is distributed inside the IP.</figcaption></figure>
+      <section class="glass-panel editorial-index">
+        <h2><a href="research-004c.html">Research 004C · Multi-IP power grid synthesis</a></h2>
+        <p>On the synthetic four-IP layout, current-driven and adjoint-guided sizing each reduced metal area from 6.7347 to 5.0363 µm² relative to uniform sizing. The cost was voltage headroom. The worst margin fell from 11.288 to 1.451 mV.</p>
+        <p>All three searches ended within their evaluation limits on the seven-IP placement without finding a feasible grid. Whether a feasible layout exists remains open.</p>
+        <a href="research-004c.html#inspect-results">Compare layouts, voltages and currents</a>
       </section>
       <section class="glass-panel editorial-index" aria-labelledby="roadmap-title">
-        <h2 id="roadmap-title">Research roadmap</h2>
+        <h2 id="roadmap-title">Earlier experiments</h2>
         <ul class="entry-list">
-          <li><strong>Research 001 · Published study</strong><span>Two-branch circuit, exact reduction, and an exhaustive two-scenario sizing comparison.</span></li>
-          <li><strong><a href="research-002.html">Research 002 · Reusable IP contracts and robust sizing</a></strong><span>Paired-rail synthesis, independent circuit checks, and measured limits on solver reuse and topology optimization.</span></li>
-          <li><strong><a href="research-003.html">Research 003 · Incremental solvers and integer-tile preflight</a></strong><span>Exact allocation, guarded CHOLMOD transactions, and matched sparse-solver experiments.</span></li>
-          <li><strong><a href="research-004.html">Research 004A · Process-aware power-grid catalogs</a></strong><span>Width limits, physical routing context, and an exact parallel-strap comparison with KLayout readback.</span></li>
-          <li><strong><a href="research-004b.html">Research 004B · Extracted tile power grids</a></strong><span>Real via connectivity, sparse DC verification, and a matched finite-catalog optimizer study.</span></li>
-          <li><strong><a href="research-004c.html">Research 004C · Multi-IP power grid synthesis</a></strong><span>On-demand physical edits, two-domain extraction, and measured multi-IP benchmark results.</span></li>
+          <li><strong><a href="research-004b.html">Research 004B · Extracted connectivity</a></strong><span>Removing one via opened a rail even though the remaining shapes passed the geometry checks.</span></li>
+          <li><strong><a href="research-004.html">Research 004A · Routing capacity</a></strong><span>Two parallel straps capped at 8 mA each served 12 mA but could never carry 18 mA together.</span></li>
+          <li><strong><a href="research-003.html">Research 003 · Sparse solver reuse</a></strong><span>Guarded updates beat refactorization at 4,300 unknowns and lost at 300 in these tests.</span></li>
+          <li><strong><a href="research-002.html">Research 002 · Mesh topology</a></strong><span>Topology edits improved two 8×8 cases. The 16×16 case remains unresolved.</span></li>
+          <li><strong><a href="research-001.html">Research 001 · Current redistribution</a></strong><span>Sizing two branches independently saved 25% of external metal area versus the smallest equal-width design feasible for both IP models.</span></li>
         </ul>
       </section>
       <footer class="page-footer">
