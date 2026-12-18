@@ -8,50 +8,6 @@ import unittest
 PDN = Path(__file__).resolve().parents[1] / "research" / "adaptive-power-grid"
 
 
-class PortfolioEvidence(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        data = json.loads((PDN / "research004c/results.json").read_text())
-        cls.methods = {case["id"]: method for case in data["cases"]
-                       for method in case["methods"] if method["id"] == "current"}
-        cls.shared = cls.methods["shared-trunks"]
-        cls.layout = data["layouts"][cls.shared["layout"]]
-        cls.article = (PDN / "research-004c.html").read_text().split('id="findings"')[1]
-
-    def test_voltage_budget(self):
-        observation = self.shared["observations"]["far-hot"]
-        pins = {node["name"]: voltage for node, voltage in
-                zip(self.layout["nodes"], observation["voltage"])}
-        for load in observation["loads"]:
-            ip = load["ip"]
-            delivered = 1000 * (pins[ip + ".P"] - pins[ip + ".N"])
-            floor = 1000 * load["floor"]
-            self.assertIn(f'<th scope="row">{ip.title()}</th><td>{delivered:.3f}</td>'
-                          f'<td>{floor:.0f}</td><td>{delivered-floor:.3f}</td>', self.article)
-
-    def test_reversal(self):
-        nodes = self.layout["nodes"]
-        scale = self.layout["dbu_nm"] / 1000
-        index, = [i for i, edge in enumerate(self.layout["edges"])
-                  if edge["layer"] == "M1" and nodes[edge["a"]]["net"] == "core.VDD"
-                  and [round(nodes[edge[k]]["x"] * scale, 2) for k in ("a", "b")] == [9.75, 18.69]]
-        near, far = [self.shared["observations"][case]["current_ma"][index]
-                     for case in ("near-hot", "far-hot")]
-        self.assertLess(near, 0)
-        self.assertGreater(far, 0)
-        self.assertIn(f"−{-near:.5f} to +{far:.5f} mA", self.article)
-
-    def test_held_out_shortfall(self):
-        method = self.methods["offset-macros"]
-        self.assertEqual(method["status"], "search-exhausted")
-        self.assertIn(f'{method["probes"]} probes', self.article)
-        self.assertIn(f'{method["peak_utilization"]:.2%}', self.article)
-        loads = method["observations"]["simultaneous"]["loads"]
-        control = next(load for load in loads if load["ip"] == "control")
-        self.assertIn(f'{1000*control["voltage"]:.3f} mV against a '
-                      f'{1000*control["floor"]:.0f} mV', self.article)
-
-
 class TopMetalEvidence(unittest.TestCase):
     def test_isolated_paths(self):
         audit = json.loads((PDN / "tt03/audit.json").read_text())
@@ -70,3 +26,30 @@ class TopMetalEvidence(unittest.TestCase):
             self.assertIn("".join(f"<td>{value:.4f}</td>" for value in [*feeds, path]), page)
             total += path
         self.assertIn(f"{total:.4f} mV per mA", page)
+
+    def test_strap_profiles(self):
+        profiles = json.loads((PDN / "tt03/profiles.json").read_text())
+        audit = json.loads((PDN / "tt03/audit.json").read_text())
+        page = (PDN / "index.html").read_text()
+        self.assertEqual(set(profiles), {"Distributed", "Central", "Left feed only"})
+        for name, rails in profiles.items():
+            peaks = []
+            for sign, info in zip((1, -1), audit["rails"]):
+                taps = rails[info["net"]]
+                self.assertEqual(len(taps), 112)
+                self.assertEqual(sum(t["load_ma"] > 0 for t in taps), 28 if name == "Central" else 112)
+                self.assertAlmostEqual(sum(t["load_ma"] for t in taps), 1.0, places=8)
+                # Reconstruct the met5 potentials from met4, then check every segment.
+                def metal(t):
+                    return t["loss_mv"] - 0.19*t["load_ma"]
+                for a, b in zip(taps, taps[1:]):
+                    self.assertLess(a["x_um"], b["x_um"])
+                    resistance = 0.029*(b["x_um"]-a["x_um"])/3.1
+                    self.assertAlmostEqual(metal(b)-metal(a), sign*resistance*a["rightward_ma"], places=7)
+                    self.assertAlmostEqual(a["rightward_ma"]-b["rightward_ma"], sign*b["load_ma"], places=7)
+                if name == "Left feed only":
+                    self.assertAlmostEqual(taps[-1]["rightward_ma"], 0)
+                else:
+                    self.assertLess(sign*taps[-1]["rightward_ma"], 0)
+                peaks.append(max(t["loss_mv"] for t in taps))
+            self.assertIn(f'{name}</th><td>{peaks[0]:.3f}</td><td>{peaks[1]:.3f}</td>', page)

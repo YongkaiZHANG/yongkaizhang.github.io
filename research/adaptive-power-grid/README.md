@@ -1,30 +1,18 @@
-# Adaptive Power Grid Synthesis
+# SKY130 top-metal power delivery
 
-[Research 001](research-001.html) studies current redistribution, exact DC port reduction, and discrete sizing in a synthetic two-branch network. The original issue script requires NumPy. The website serves static HTML, SVG figures, and the saved results.
+The [study](index.html) uses the [Tiny Tapeout 3 wrapper](https://github.com/TinyTapeout/tinytapeout-03/tree/b2fae94bfc1c06b789efb840b2af60144351be3b). Only met4, via4 and met5 drawing geometry is read. The two selected rows have 112 two-cut access arrays each. All currents are normalized test inputs.
 
-## Reproduce Research 001
+## Reproduction
 
-Run from the repository root with Python 3.12.16 and NumPy 2.3.5. The published baseline was captured on macOS arm64.
-
-```sh
-python3 -m venv .venv-research
-. .venv-research/bin/activate
-python -m pip install numpy==2.3.5
-python research/adaptive-power-grid/pdn_research_001.py > /tmp/research-001-rerun.json
-RESEARCH_001_RESULTS=/tmp/research-001-rerun.json python -m unittest discover -s tests -p test_research_001.py
-```
-
-The test independently checks the recorded width choices, circuit results, and derivatives using exact rational arithmetic. It also checks the stated tolerances for the numerical residuals. Floating-point last digits can vary across environments.
-
-To regenerate the three quantitative SVGs from the saved JSON, install Matplotlib and run the plot script. The two circuit schematics are authored SVGs.
+Run in this directory with Python 3.12 and ngspice on PATH.
 
 ```sh
-python -m pip install matplotlib==3.10.8
-python research/adaptive-power-grid/make_figures.py
+python -m pip install klayout==0.30.14
+python tt03/extract.py --check
 ```
 
-## Figure and equation formats
+The script downloads and checks SHA-256 digests of the DEF and compressed GDS. Supply an offline directory containing both original filenames with `--cache DIR`. Omit `--check` to regenerate the published files. The drawings are derived from the upstream design under the [Apache license](tt03/LICENSE.txt).
 
-- Matplotlib 3.10.8 runs offline and writes the three result SVGs from the saved JSON. The SVGs include DejaVu Sans glyph outlines for consistent plot labels. [Matplotlib license](licenses/Matplotlib.txt) · [DejaVu and Bitstream notices](licenses/DejaVu.txt).
-- The two circuit diagrams are original SVG files. The project and article figures under `assets/diagrams` depict independent synthetic examples. Regenerate those files from the repository root with `python3 scripts/draw_portfolio_diagrams.py`.
-- Research 001 uses native [MathML Core](https://www.w3.org/TR/mathml-core/) with readable prose surrounding the formulas and local horizontal scroll for wide expressions. The pages use the browser’s math fonts. No KaTeX, font package, graph library, or chart runtime ships with these changes.
+The shared strap calculation terminates at the met4 side of each via array. The single-load loop separately includes the short met4 segments to the marked probes. The script compares nodal voltages with ngspice and rejects a missing cut in a copy. Feed nodes are ideal. The normalized rail profiles cannot establish real operating currents, full-chip IR drop or EM margins.
+
+The layer-independent DC solver, verification and placement utilities remain available in research002 and research003. With SuiteSparse development headers installed, run `python -m pip install -r research003/requirements.txt` and `python -m unittest research003.test_gate_a` for the numerical checks.
