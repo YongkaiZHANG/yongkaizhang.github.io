@@ -17,7 +17,8 @@
 .research-page .results-table caption { color: var(--muted); text-align: left; padding-bottom: .65rem; }
 .research-page .results-table :is(td, th) { padding: .55rem .65rem; border-bottom: 1px solid var(--line); text-align: right; }
 .research-page .results-table :is(th:first-child, th[scope="row"]) { text-align: left; }
-.research-page .results-table tbody tr:last-child { background: var(--active); }
+.research-page .results-table:not(.voltage-budget) tbody tr:last-child,
+.research-page .voltage-budget .limiting { background: var(--active); }
 .research-page .reported-checks { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .45rem .8rem; }
 .research-page .reported-checks dd { margin: 0; font-variant-numeric: tabular-nums; }
 .research-page .reference-list { padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
@@ -63,8 +64,12 @@
 .math-scroll math { width: max-content; min-width: 0; font-size: 1.15rem; }
 .research-page #reduction { scroll-margin-block-start: 1rem; }
 @media (max-width: 700px) {
-  .research-page #reduction { scroll-margin-block-start: 12rem; }
+  .research-page :is(#reduction, #findings) { scroll-margin-block-start: 12rem; }
 }
 @media (max-width: 900px) {
   .research-page .research-overview { grid-template-columns: 1fr; grid-template-areas: "question" "circuit" "evidence"; }
+}
+.research-page .voltage-budget { min-width: 0; }
+@media (max-width: 540px) {
+  .research-page .voltage-budget :is(td, th) { padding: .5rem .15rem; font-size: .875rem; }
 }

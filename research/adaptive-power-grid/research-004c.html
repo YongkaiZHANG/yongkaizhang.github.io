@@ -27,7 +27,7 @@
   <script src="../../main.js?v=dac09baf1c9d3eb9" defer></script>
   <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
   <script type="module" src="result-viewer.js?v=db2b29eb13d7b0c9"></script>
-  <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
+  <link rel="stylesheet" href="research.css?v=658244a727917019">
   <link rel="stylesheet" href="../../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
@@ -123,12 +123,12 @@ Kffᵀ λ = cfree
           <h3>Which IP runs out of margin first?</h3>
           <p>In the <a href="#inspect-results">viewer</a>, select the four-IP fixture, Current-driven and <code>far-hot</code>. Subtract the local return voltage from the supply at the filter pins. The supply is 965.833 mV and the return is 52.382 mV, so the circuit sees 913.451 mV. Ignoring the return rise would overstate headroom by 52.382 mV.</p>
           <div class="results-table-region" role="region" aria-label="Four-IP voltage budget" tabindex="0">
-            <table class="results-table">
+            <table class="results-table voltage-budget">
               <caption>Current-driven layout under far-hot load. All voltages in mV, rounded after subtraction.</caption>
-              <thead><tr><th scope="col">IP</th><th scope="col">Delivered</th><th scope="col">Required</th><th scope="col">Margin</th></tr></thead>
+              <thead><tr><th scope="col">IP</th><th scope="col">Delivered</th><th scope="col">Floor</th><th scope="col">Margin</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Sensor</th><td>960.043</td><td>942</td><td>18.043</td></tr>
-                <tr><th scope="row">Filter</th><td>913.451</td><td>912</td><td>1.451</td></tr>
+                <tr class="limiting"><th scope="row">Filter</th><td>913.451</td><td>912</td><td>1.451</td></tr>
                 <tr><th scope="row">Bridge</th><td>746.783</td><td>744</td><td>2.783</td></tr>
                 <tr><th scope="row">Serial</th><td>772.446</td><td>739</td><td>33.446</td></tr>
               </tbody>
