@@ -204,6 +204,14 @@ try {
   assert.deepEqual(await topMetal.locator('img').evaluateAll(images =>
     images.map(image => image.complete && image.naturalWidth > 0)), [true, true, true]);
   assert.doesNotMatch(await page.locator('main').textContent(), /Earlier modeling|\bM[12]\b/i);
+  if (artifactDirectory) {
+    for (const [device, width] of [['desktop', 1440], ['mobile', 390]]) {
+      await page.setViewportSize({width, height: 960});
+      await page.locator('#feed-study').screenshot({
+        path: join(artifactDirectory, 'research-results-' + device + '.png')
+      });
+    }
+  }
   await topMetal.getByText('Current sharing and independent checks').click();
   const profiles = await downloadJSON(topMetal.getByText('tap records'));
   assert.equal(profiles.Central.vccd1.length, 112);
