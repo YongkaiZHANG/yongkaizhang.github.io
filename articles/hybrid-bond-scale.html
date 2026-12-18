@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.">
-  <meta name="theme-color" content="#fff3e7">
+  <meta name="theme-color" content="#eff4f8">
   <title>Hybrid Bond Verification at Scale — Yongkai Zhang</title>
   <script>
     try {
@@ -23,10 +23,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/articles/hybrid-bond-scale.html">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="../style.css?v=de0f2ea92bf5d242">
-  <script src="../main.js?v=11a3d0710bf254a4" defer></script>
+  <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
+  <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Hybrid Bond Verification at Scale", "description": "Coordinate normalization, candidate pruning, and reproducible validation for synthetic die-to-die pad searches.", "url": "https://yongkaizhang.github.io/articles/hybrid-bond-scale.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=956f3b4b2c258c3b">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -74,6 +74,7 @@ for each pad a in die A:
 </section>
 
 <section><h2>Resolve ambiguity before accepting correspondence</h2>
+<p>Consider a single row with centers A₁ = 0, A₂ = 3, B₁ = 1 and B₂ = −2 µm. At a 2 µm tolerance, A₁ can reach either B pad. A₂ can reach only B₁. Giving A₁ its nearest neighbor first strands A₂. Assigning A₁ to B₂ and A₂ to B₁ covers both at the exact tolerance boundary.</p>
 <p>Express the geometry matches as edges in a bipartite graph. Zero edges means no geometric candidate. Multiple forward or reverse edges flag ambiguity, even if a nearest candidate exists. Keep duplicate pad coordinates as distinct IDs. If reliable labels are available, first verify their uniqueness and use a direct lookup to establish intended pairs, then flag disagreement with the geometry.</p>
 <p>When labels are unavailable, one-to-one assignment needs a separate policy such as maximum-cardinality matching with a documented tie rule. An uncertain assignment should remain reviewable. The benchmark enumerates candidate pairs only and does not resolve correspondence or verify net connectivity.</p>
 </section>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="My perspective on building trustworthy AI-assisted workflows for IC design, from early design drafts to physical verification and customer delivery.">
+  <meta name="theme-color" content="#eff4f8">
+  <title>AI in Engineering: The Human Validation Era — Yongkai Zhang</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="canonical" href="https://yongkaizhang.github.io/articles/ai-human-engineering.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI in Engineering: The Human Validation Era — Yongkai Zhang">
+  <meta property="og:description" content="My perspective on building trustworthy AI-assisted workflows for IC design, from early design drafts to physical verification and customer delivery.">
+  <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
+  <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
+  <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://yongkaizhang.github.io/articles/ai-human-engineering.html">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
+  <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AI in Engineering: The Human Validation Era", "description": "My perspective on building trustworthy AI-assisted workflows for IC design, from early design drafts to physical verification and customer delivery.", "url": "https://yongkaizhang.github.io/articles/ai-human-engineering.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <a class="identity" href="../">
+        <span class="monogram" aria-hidden="true">YZ</span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+      </a>
+      <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
+      <nav id="sidebar-nav" aria-label="Main navigation">
+        <a href="../" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
+        <a href="../#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
+        <a href="../#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
+        <a href="../research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a href="../notes.html" aria-current="page" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
+        <a href="../about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span><span class="nav-label theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="hero page-hero editorial-hero">
+        <p class="eyebrow"><a href="../notes.html">Engineering notes</a> · Perspective</p>
+        <h1>AI in Engineering: The Human Validation Era</h1>
+        <p class="hero-intro">What I would delegate to an AI assistant, and what I would still check myself before releasing an IC layout.</p>
+        <p>Yongkai Zhang</p>
+      </header>
+      <article class="glass-panel reading technical-article case-copy perspective-article">
+        <section>
+          <p>Suppose I change one cell in an image sensor array. Yesterday’s verification report had 64 spacing violations. Today’s report has 64. Did my edit fix anything?</p>
+          <p>That is the kind of question I want an AI assistant to help answer. I see this as the <strong>human validation era</strong> of AI in engineering. The first step is to capture how experienced engineers investigate a change, including the evidence that would make them reject it.</p>
+        </section>
+
+        <section>
+          <h2>What changed between two verification runs?</h2>
+          <p>In IC layout, design rule checking (DRC) evaluates physical geometry against process rules, and layout versus schematic (LVS) compares connectivity and devices extracted from the layout with the intended circuit. These checks already have defined inputs, rules, and measurable outputs. Existing EDA systems support scriptable checks, batch execution, and structured result databases. <a href="#ref-drc">[1]</a> <a href="#ref-lvs">[2]</a></p>
+          <p>In this hypothetical array, 60 markers persist, four disappear and four appear at the array edge. A summary based on the total hides every change. I would first check that both runs completed with the same rule deck, options and top cell, and that each report belongs to the intended layout revision.</p>
+          <p>Then a script can compare markers by rule, instance path and marker geometry in a common coordinate frame. I would keep the occurrence count when grouping repeated cells. A moved marker may look like a removal and an addition, so I would ask the assistant to show the two locations side by side and flag uncertain matches.</p>
+          <p>AI can draft a report linking each group to its raw markers and suggest a shared cause. I would inspect an interior cell and the edge separately. A neighbor present inside the array may be missing at the boundary. If the LVS job stopped during extraction, the report must say <strong>incomplete</strong>, even if it lists zero mismatches.</p>
+          <figure class="technical-figure">
+            <ol class="engineering-flow">
+              <li><strong>Run checks</strong><span>Execute the approved DRC and LVS flows.</span></li>
+              <li><strong>Analyze</strong><span>Collect violations, run status, and supporting evidence.</span></li>
+              <li><strong>Review</strong><span>Inspect AI findings and approve design changes.</span></li>
+              <li><strong>Revalidate</strong><span>Rerun the checks and record the result.</span></li>
+            </ol>
+            <figcaption>An illustrative AI-assisted physical verification loop.</figcaption>
+          </figure>
+        </section>
+
+        <section>
+          <h2>A routing draft for a CMOS image sensor</h2>
+          <p>Research on reinforcement learning for chip floorplanning, including AlphaChip, illustrates how a learning system can support a defined stage of physical design. Its published evaluation combines generated macro placements with conventional EDA steps. <a href="#ref-placement">[3]</a> <a href="#ref-placement-addendum">[4]</a></p>
+          <p>Consider a smaller task. I ask an assistant to draft two routes from a pixel’s floating diffusion to the source-follower gate. Both pass DRC and LVS. Which one would I keep?</p>
+          <p>At the floating diffusion, a first-order estimate of the voltage change per electron is <var>q</var> / <var>C</var><sub>eff</sub>, where <var>q</var> is the elementary charge. The pixel output also depends on source-follower gain and capacitive feedback. <a href="#ref-cis">[5]</a></p>
+          <p>For illustration, suppose the total effective node capacitance increases from 2.0 to 2.2 fF. Dividing 1.602 × 10<sup>−19</sup> C by each value gives about 80.1 and 72.8 µV per electron. That extra 0.2 fF costs roughly <strong>9.1% of the node response</strong>. These are illustrative inputs, independent of any process or measured sensor.</p>
+          <p>I would compare the extracted coupling to nearby switching lines, simulate both routes with the same readout timing and check the output against the design budget. The assistant can prepare the variants and collect the results. I still need to decide whether the trade-off is acceptable.</p>
+        </section>
+
+        <section>
+          <h2>When would I hand over more work?</h2>
+          <p>I would replay previously reviewed changes with the assistant in parallel. For each run I would count missed new violations, false alarms, manual corrections and elapsed time through the final verified revision. A fast draft that triggers another extraction cycle can cost more time than it saves.</p>
+          <p>Every missed case should become a regression test. I would reserve fresh layouts for the next evaluation and keep approval of waivers and release decisions with engineers. This is how I would apply the ongoing evaluation and oversight principles in the NIST AI Risk Management Framework. <a href="#ref-nist">[6]</a></p>
+          <p>My goal is a flow I can confidently offer a customer. If they ask why a route changed, I want to show the alternatives, the extraction results and the decision. Once that record is reliable, preparing it is one more task an engineer can hand over.</p>
+        </section>
+
+        <section>
+          <h2>References</h2>
+          <ol>
+            <li id="ref-drc">KLayout documentation. <a href="https://www.klayout.de/doc/manual/drc_basic.html">Design Rule Checks (DRC) Basics</a>.</li>
+            <li id="ref-lvs">KLayout documentation. <a href="https://www.klayout.de/doc/manual/lvs_overview.html">Layout vs. Schematic (LVS) Overview</a>.</li>
+            <li id="ref-placement">Mirhoseini, A., Goldie, A., Yazgan, M. et al. (2021). <a href="https://doi.org/10.1038/s41586-021-03544-w">A graph placement methodology for fast chip design</a>. <cite>Nature</cite>, 594, 207–212.</li>
+            <li id="ref-placement-addendum">Mirhoseini, A., Goldie, A. et al. (2024). <a href="https://doi.org/10.1038/s41586-024-08032-5">Addendum: A graph placement methodology for fast chip design</a>. <cite>Nature</cite>, 634, E10–E11.</li>
+            <li id="ref-cis"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5134526/">Noise Reduction Effect of Multiple-Sampling-Based Signal-Readout Circuits for Ultra-Low Noise CMOS Image Sensors</a>. See the pixel conversion gain model.</li>
+            <li id="ref-nist">National Institute of Standards and Technology (2023). <a href="https://doi.org/10.6028/NIST.AI.100-1">Artificial Intelligence Risk Management Framework (AI RMF 1.0)</a>. NIST AI 100-1.</li>
+          </ol>
+        </section>
+      </article>
+      <footer class="page-footer">
+        <span>Yongkai Zhang</span>
+        <a href="../about.html#contact">Contact &amp; site information</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
