@@ -254,6 +254,11 @@ try {
     await page.setViewportSize({ width: 1440, height: 1000 });
   }
   await page.goto(base + '/about.html#cv');
+  const skills = page.locator('#technical-skills');
+  assert.equal(await skills.locator('dt').count(), 5);
+  for (const method of ['DRC', 'LVS', 'DC IR drop', 'Spatial hashing', 'A* routing']) {
+    assert.ok((await skills.textContent()).includes(method));
+  }
   const cvDownload = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download public CV' }).click();
   assert.equal((await readFile(await (await cvDownload).path())).subarray(0, 5).toString(), '%PDF-');

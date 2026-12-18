@@ -72,6 +72,8 @@ def main():
         target = unquote(absolute.path).lstrip('/')
         if not target or target.endswith('/'):
             target += 'index.html'
+        if target in pages and pages[target].redirect is not None:
+            errors.append(f'{source}: replace retired link {reference} with its destination')
         path = ROOT / target
         if not path.is_file() or ROOT not in path.resolve().parents:
             errors.append(f'{source}: missing {reference}')

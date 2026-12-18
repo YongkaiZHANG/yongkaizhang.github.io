@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Experience, education, technical focus, public CV, and professional links for Yongkai Zhang.">
+  <meta name="description" content="Yongkai Zhang’s CV and technical skills in CMOS image sensor layout, physical verification, power integrity and EDA automation.">
   <meta name="theme-color" content="#eff4f8">
   <title>About and CV — Yongkai Zhang</title>
   <script>
@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://yongkaizhang.github.io/about.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="About and CV — Yongkai Zhang">
-  <meta property="og:description" content="Experience, education, technical focus, public CV, and professional links for Yongkai Zhang.">
+  <meta property="og:description" content="Yongkai Zhang’s CV and technical skills in CMOS image sensor layout, physical verification, power integrity and EDA automation.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
   <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
@@ -25,6 +25,7 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css?v=57d93b72d7d995f5">
   <script src="main.js?v=dac09baf1c9d3eb9" defer></script>
+  <style>@media (max-width: 700px) { #technical-skills { scroll-margin-top: 12rem; } }</style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -52,26 +53,49 @@
     <main id="main" tabindex="-1">
       <header class="hero page-hero"><h1>About / CV</h1><p class="hero-intro">Analog IC layout and EDA automation, with a focus on top-level physical design and CMOS image sensors.</p></header>
       <article class="glass-panel reading" id="cv">
-        <div class="actions"><a class="primary" href="cv.pdf" download>Download public CV</a></div>
+        <div class="actions"><a class="primary" href="cv.pdf?v=050e8c42b28281a3" download>Download public CV</a></div>
         <section>
-          <h2>Experience</h2><h3>OMNIVISION</h3><p>Analog IC layout · Mechelen, Belgium · September 2023 to December 2026</p>
-          <p>My engineering focus spans top-level physical design, mixed-signal integration, and CMOS image sensor layouts. I develop EDA tools for physical design and use computational geometry to explore verification and constraint-aware automation.</p>
+          <h2>Professional experience</h2>
+          <h3>OMNIVISION</h3>
+          <p>Junior Analog Layout Design Engineer · Mechelen, Belgium · September 2023 to December 2026</p>
+          <ul>
+            <li>Designed ASIC and pixel top-level layouts for CMOS image sensors, including hybrid bonding structures and pad rings.</li>
+            <li>Supported tape-out signoff by debugging physical verification results, resolving layout issues and completing release checklists.</li>
+            <li>Developed SKILL and Python scripts to automate label handling and repetitive layout tasks.</li>
+          </ul>
         </section>
-        <section>
-          <h2>Education</h2><h3>KU Leuven</h3><p>Master’s in Electronics Engineering and ICT</p></section>
-        <section>
+        <section id="technical-skills">
           <h2>Technical skills</h2>
           <dl class="model-notes">
-            <dt>Physical design</dt><dd>Analog and mixed-signal layout, CMOS image sensor arrays, die floorplanning, and placement constraints.</dd>
-            <dt>Verification methods</dt><dd>Geometry and spacing checks, die alignment, connectivity comparison, and traceable verification reports.</dd>
-            <dt>EDA automation</dt><dd>Cadence Virtuoso SKILL for layout scripting and browser tools for parameter entry, geometry review, and export.</dd>
-            <dt>Software and algorithms</dt><dd>Python for specification processing, JavaScript for interactive tools, spatial indexing, and reproducible synthetic validation.</dd>
+            <dt>IC layout &amp; integration</dt>
+            <dd>ASIC and pixel top-level layout for CMOS image sensors (CIS), hybrid bonding, pad rings and floorplanning.</dd>
+            <dt>Physical verification</dt>
+            <dd><a href="experiments.html#incremental-drc">Design rule checking (DRC)</a>, <a href="experiments.html#lvs-matching">layout versus schematic (LVS)</a>, stacked LVS, layout versus layout (LVL) and antenna debugging.</dd>
+            <dt>EDA tools &amp; scripting</dt>
+            <dd>Cadence Virtuoso, Calibre, Argus and Linux. <a href="projects/skill-editor.html">SKILL</a>, Python, C and JavaScript.</dd>
+            <dt>Power integrity</dt>
+            <dd><a href="research/adaptive-power-grid/#feed-study">DC IR drop</a> and branch current analysis, GDSII and DEF geometry checks with KLayout, circuit validation with ngspice.</dd>
+            <dt>EDA algorithms</dt>
+            <dd><a href="research.html#hb-benchmark">Spatial hashing</a> for pad matching, incremental spacing checks, netlist graph matching by backtracking and <a href="experiments.html#a-star-routing">A* routing</a> with bend penalties.</dd>
           </dl>
         </section>
         <section>
-          <h2>Selected public tools</h2><ul><li><a href="projects/pixel-array.html">Pixel Array Generator</a></li><li><a href="projects/floorplanner.html">IC Floorplanner</a></li><li><a href="projects/skill-editor.html">SKILL Editor</a></li></ul></section>
+          <h2>Selected independent projects</h2>
+          <h3><a href="research/adaptive-power-grid/#feed-study">SKY130 power delivery</a></h3>
+          <p>Matched 8,438 via cuts in the Tiny Tapeout 3 GDSII layout to the routed DEF. Cross-checked 672 tap voltages with ngspice across three normalized load cases.</p>
+          <h3><a href="articles/hybrid-bond-scale.html">Hybrid-bond verification</a></h3>
+          <p>Reduced distance checks from 160,000 to 400 using spatial hashing on a regular synthetic grid of 400 pads per die. Both methods found the same 366 pairs.</p>
+          <h3>Layout automation tools</h3>
+          <p>Built the <a href="projects/pixel-array.html">Pixel Array Generator</a>, <a href="projects/floorplanner.html">IC Floorplanner</a> with Virtuoso SKILL export and a browser-based <a href="projects/skill-editor.html">SKILL Editor</a>.</p>
+        </section>
+        <section>
+          <h2>Education</h2>
+          <h3>KU Leuven</h3>
+          <p>Master’s in Electronics and ICT Engineering Technology</p>
+        </section>
+        <section><h2>Research interests</h2><p>AI-assisted physical design, 3D IC integration, hybrid bonding and analog layout automation.</p></section>
         <section id="contact"><h2>Contact</h2><p><a href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a> and <a href="https://github.com/YongkaiZHANG">GitHub</a></p></section>
-        <section id="site-information"><h2>Site information</h2><p>This is an independent portfolio. The portfolio experiments use generated geometry and run their calculations in the browser. The portfolio stores the theme preference in browser storage. The linked tools are separate websites.</p></section>
+        <section id="site-information"><h2>Site information</h2><p>This is an independent portfolio. The interactive labs use synthetic examples. The SKY130 study uses public Tiny Tapeout 3 layout data and normalized test currents. The portfolio stores the theme preference in browser storage. The linked tools are separate websites.</p></section>
       </article>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
