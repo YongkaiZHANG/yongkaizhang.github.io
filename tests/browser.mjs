@@ -359,8 +359,12 @@ try {
   }
   await page.setViewportSize({width:1440,height:1000});
 
-  await page.goto(base + researchSeries + 'research-004c.html');
+  await page.goto(base + '/');
+  assert.equal(await page.locator('#workflow').count(), 0);
+  await page.getByRole('link', {name:'Trace the limiting IP'}).click();
+  assert.equal(page.url(), base + researchSeries + 'research-004c.html#findings');
   await viewer.locator('[data-tradeoff] svg').waitFor();
+  await page.waitForFunction(headingIsVisible, '#findings h2');
   assert.equal(await draw.count(), 2);
   assert.match(await viewer.locator('[data-metrics] table').innerText(), /5\.0363/);
   assert.ok(await draw.first().locator('title').filter({hasText:'filter · core'}).count());
