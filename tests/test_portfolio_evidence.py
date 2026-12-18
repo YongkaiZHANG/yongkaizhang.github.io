@@ -50,3 +50,23 @@ class PortfolioEvidence(unittest.TestCase):
         control = next(load for load in loads if load["ip"] == "control")
         self.assertIn(f'{1000*control["voltage"]:.3f} mV against a '
                       f'{1000*control["floor"]:.0f} mV', self.article)
+
+
+class TopMetalEvidence(unittest.TestCase):
+    def test_isolated_paths(self):
+        audit = json.loads((PDN / "tt03/audit.json").read_text())
+        page = (PDN / "index.html").read_text()
+        self.assertIn(f'{audit["met5"]} met5 rectangles and {audit["via4"]:,} via4 cuts', page)
+        self.assertEqual(audit["stripes"], {"vccd1": 18, "vssd1": 19})
+        total = 0
+        for rail in audit["rails"]:
+            x, y = rail["x"], rail["y"]
+            left, bottom, right, top = rail["bounds"]
+            self.assertTrue(left < x < right and bottom < rail["probe"] < top)
+            feeds = [0.029 * abs(x-rail[k]) / 3100 + 0.38/4 for k in ("left", "right")]
+            access = 0.047 * abs(y-rail["probe"]) / (right-left) + 0.38/2
+            path = access + 1 / sum(1/r for r in feeds)
+            self.assertAlmostEqual(path, rail["equivalent_ohm"], places=10)
+            self.assertIn("".join(f"<td>{value:.4f}</td>" for value in [*feeds, path]), page)
+            total += path
+        self.assertIn(f"{total:.4f} mV per mA", page)

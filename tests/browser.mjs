@@ -361,6 +361,13 @@ try {
 
   await page.goto(base + '/');
   assert.equal(await page.locator('#workflow').count(), 0);
+  await page.getByRole('link', {name:'Inspect the top-metal paths'}).click();
+  await page.waitForURL(base + researchSeries + '#top-metal');
+  await page.waitForFunction(headingIsVisible, '#top-metal h2');
+  const topMetal = page.locator('#top-metal');
+  assert.match(await topMetal.innerText(), /8,438 via4 cuts/);
+  assert.deepEqual(await topMetal.locator('img').evaluateAll(images =>
+    images.map(image => image.complete && image.naturalWidth > 0)), [true, true]);
   await page.getByRole('link', {name:'Trace the limiting IP'}).click();
   assert.equal(page.url(), base + researchSeries + 'research-004c.html#findings');
   await viewer.locator('[data-tradeoff] svg').waitFor();
