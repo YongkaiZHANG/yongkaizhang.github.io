@@ -25,7 +25,7 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css?v=57d93b72d7d995f5">
   <script src="main.js?v=dac09baf1c9d3eb9" defer></script>
-  <link rel="stylesheet" href="portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="portfolio-editorial.css?v=cd3103961f8f7428">
   <script src="notes.js?v=80de37c92d46e9b9" defer></script>
 </head>
 <body>
@@ -62,9 +62,9 @@
       <section class="glass-panel editorial-index" id="technical-articles">
         <h2>Technical articles</h2>
         <ul class="entry-list">
-          <li><a href="articles/hybrid-bond-scale.html">Hybrid Bond Verification at Scale</a><span>Coordinate transforms, candidate counts, and dense cases.</span></li>
-          <li><a href="articles/analog-layout-automation.html">Constraint-Aware Analog Layout Automation</a><span>Direction-aware routing and device matching.</span></li>
-          <li><a href="articles/corner-stitching-drc.html">From Corner Stitching to Incremental DRC</a><span>Tile neighbors, edit regions, and reference scans.</span></li>
+          <li><a href="articles/hybrid-bond-scale.html">Hybrid Bond Verification at Scale</a><span>When greedy nearest-neighbor pairing loses a valid connection.</span></li>
+          <li><a href="articles/analog-layout-automation.html">Constraint-Aware Analog Layout Automation</a><span>Bend penalties in A* and residual mismatch in an ABBA array.</span></li>
+          <li><a href="articles/corner-stitching-drc.html">From Corner Stitching to Incremental DRC</a><span>Which spacing checks survive a geometry edit?</span></li>
         </ul>
       </section>
       <section class="glass-panel editorial-index" aria-labelledby="short-notes">
@@ -75,13 +75,33 @@
             <details class="note-entry" id="spatial-bucketing"><summary><span>Spatial bucketing for layout verification<small>Retrieve local candidates, then test exact distances.</small></span></summary><div class="note-body"><p>At a 4 µm tolerance, offsets of (3, 3) µm pass the square search window. Their squared distance is 18 µm², greater than 16 µm². Keep this diagonal case in the test set to catch a missing circular distance check.</p><p><a href="research.html#hb-benchmark">Run the comparison</a></p><p><a href="articles/hybrid-bond-scale.html">Read the full technical article</a></p></div></details>
             <details class="note-entry" id="corner-stitching"><summary><span>How corner stitching represents a layout<small>Represent empty space and navigate tile neighbors.</small></span></summary><div class="note-body"><p>Split a tall empty tile along one side into two shorter neighbors. A single corner link reaches only one. Walk the shared edge and check that the two contact intervals cover it exactly once. Repeat after merging the neighbors.</p><p><a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1982/6352.html">Read Ousterhout’s original report</a></p><p><a href="articles/corner-stitching-drc.html">Read the full technical article</a></p></div></details>
             <details class="note-entry" id="calibre-automation"><summary><span>Running DRC and LVS without an interactive GUI<small>Record inputs, tool versions, and job outputs.</small></span></summary><div class="note-body"><p>Treat each verification run as a job with recorded inputs, tool version, rules, logs, and outputs. A launcher completing successfully is only one part of deciding whether a check passed.</p><p>Parse tool results separately and preserve unresolved findings in the report. An interrupted or missing run needs a distinct status so downstream steps can handle it correctly.</p><p><a href="projects/release-automation.html">Read the release automation case study</a></p></div></details>
-            <details class="note-entry" id="antenna-effects"><summary><span>Antenna effects in CMOS image sensor layouts<small>Track layer-dependent charge exposure at sensitive gates.</small></span></summary><div class="note-body"><p>Plasma processing can build up charge on conductors connected to sensitive gate oxides. The rule that applies depends on the process step, exposed geometry, connected devices, and any allowed discharge path.</p><p>Use the authorized rule deck to evaluate an actual layout. Review which layer contributes to a flagged ratio and evaluate process-supported remedies alongside parasitics and image-sensor constraints.</p></div></details>
+            <details class="note-entry" id="antenna-effects"><summary><span>Antenna effects in CMOS image sensor layouts<small>Compare sidewall exposure with via area at a sensitive gate.</small></span></summary>
+              <div class="note-body">
+                <p>Two rectangular routes, 10 × 1 and 5 × 2 µm, each occupy 10 µm². Their perimeters are 22 and 14 µm. At equal thickness and gate area, the long route contributes about 57% more to a perimeter-based antenna ratio, even though its footprint is identical.</p>
+                <p>The <a href="https://skywater-pdk.readthedocs.io/en/main/rules/antenna.html">public SKY130 antenna tables</a> illustrate why the layer matters. Metal perimeter area and via cut area enter different checks. These dimensions are illustrative and carry no CIS process limits.</p>
+                <p>For a pixel sense node, compare the deck result and the extracted capacitance before accepting a reroute. A change that reduces exposed perimeter can also change the <a href="articles/ai-human-engineering.html#pixel-response">voltage response per electron</a>.</p>
+              </div></details>
           </section>
           <section aria-label="Layout and automation"><h3>Layout and automation</h3>
-            <details class="note-entry" id="buffer-insertion"><summary><span>Automating buffer insertion<small>Filter candidate sites before scoring bus access.</small></span></summary><div class="note-body"><p>Represent each bus by an ordered list of bit indices and each pin by its direction. Validate both before proposing a buffer site, especially where upstream and downstream conventions differ.</p><p>Enumerate legal grid points, filter keepouts and isolation constraints, and score feasible sites by pin access and routing distance. Review the full edit plan before applying it as a batch.</p><p><a href="projects/smart-buffer.html">Read the case study</a></p><p><a href="articles/analog-layout-automation.html">Read the full technical article</a></p></div></details>
+            <details class="note-entry" id="buffer-insertion"><summary><span>Automating buffer insertion<small>Check both sides of a bus edit.</small></span></summary>
+              <div class="note-body">
+                <p>For a bus declared [7:4], position zero may represent bit 7. A downstream [4:7] declaration places bit 7 last. Joining by array position silently swaps 7↔4 and 6↔5 if the intended mapping preserves numeric indices.</p>
+                <p>Specify the source-to-destination bit map before insertion. After the edit, trace each sink through its buffer and compare the recovered driver map against that specification. A buffer count of four cannot detect the swap.</p>
+                <p><a href="projects/smart-buffer.html">Inspect the placement and net split</a></p>
+              </div></details>
             <details class="note-entry" id="hierarchical-extraction"><summary><span>Extracting hierarchical geometry in SKILL<small>Compose transforms across cell instances.</small></span></summary><div class="note-body"><p>A child pin at (2, 1) µm reflected across the y-axis and translated by (10, 0) lands at (8, 1). Rotate the parent 90° counterclockwise about the origin and the top-level pin is at (−1, 8). Applying the parent first would give (11, 2). Use both values to catch reversed transform composition.</p><p><a href="projects/skill-editor.html">Explore the SKILL Editor</a></p></div></details>
-            <details class="note-entry" id="analog-layout"><summary><span>Why analog layout is difficult to automate<small>Preserve matching, symmetry, and electrical intent.</small></span></summary><div class="note-body"><p>Analog layout combines geometry with electrical intent. A placement may satisfy spacing rules while introducing asymmetric coupling, mismatched routing parasitics, or a poor thermal arrangement.</p><p>Record symmetry, matching, shielding, and placement goals explicitly. Test reusable constraints on controlled examples before delegating larger changes to an automated flow.</p><p><a href="articles/analog-layout-automation.html">Read the full technical article</a></p></div></details>
-            <details class="note-entry" id="browser-floorplanning"><summary><span>Building a browser-based IC floorplanner<small>Keep geometry independent of the screen and zoom.</small></span></summary><div class="note-body"><p>Keep document coordinates independent of display pixels and the zoom level. A consistent origin and unit system make snapping, measurement, and export easier to reason about.</p><p>Use fixtures with known dimensions and orientations to check export fidelity. If a browser view and the imported result disagree, compare the serialized transform and rounding at the format boundary.</p><p><a href="projects/floorplanner.html">Explore the IC Floorplanner</a></p></div></details>
+            <details class="note-entry" id="analog-layout"><summary><span>Why analog layout is difficult to automate<small>Estimate differential feedthrough into a matched pair.</small></span></summary>
+              <div class="note-body">
+                <p>Assume a clock edge is fast compared with the discharge time of two high-impedance nodes. Each has 100 fF to AC ground, with 1 fF and 2 fF of coupling to the same clock. A 1 V step gives initial kicks of 1/101 V and 2/102 V by charge conservation.</p>
+                <p>The differential error is about 9.71 mV even with identical device centroids. Inspect the coupling matrix and simulate the sampling instant with the actual source impedances. The initial kick alone cannot predict settled error.</p>
+                <p><a href="articles/analog-layout-automation.html">Compare systematic matching errors</a></p>
+              </div></details>
+            <details class="note-entry" id="browser-floorplanning"><summary><span>Building a browser-based IC floorplanner<small>Test snapping at a negative coordinate.</small></span></summary>
+              <div class="note-body">
+                <p>Consider an origin at 300 screen pixels, a scale of 20 pixels/µm and a cursor at 297 pixels. The design coordinate is −0.15 µm. On a 0.2 µm grid the nearest site is −0.2 µm. Truncating the grid index toward zero selects the wrong site.</p>
+                <p>Zoom by 2× around the same origin. The same point now lies at pixel 294 and must snap to the same database coordinate. Round-trip the exported position through the inverse transform to detect double scaling.</p>
+                <p><a href="projects/floorplanner.html">Explore the IC Floorplanner</a></p>
+              </div></details>
             <details class="note-entry" id="ai-layout"><summary><span>Where AI can assist analog layout<small>Compare proposals with deterministic baselines.</small></span></summary><div class="note-body"><p>Give a script and an AI assistant the same placement with one inaccessible pin. A useful result identifies the blocked terminal and preserves the other constraints. Score an otherwise short route that misses the pin as a failed proposal.</p><p><a href="articles/ai-human-engineering.html">Read the IC design perspective</a></p></div></details>
           </section>
         </div>

@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="style.css?v=57d93b72d7d995f5">
   <script src="main.js?v=dac09baf1c9d3eb9" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/", "jobTitle": "Analog IC Layout Engineer", "alumniOf": {"@type": "CollegeOrUniversity", "name": "KU Leuven"}, "knowsAbout": ["Analog IC layout", "CMOS image sensors", "Electronic design automation", "Cadence SKILL"], "sameAs": ["https://github.com/YongkaiZHANG", "https://be.linkedin.com/in/yongkai-zhang-429627239"]}}</script>
-  <link rel="stylesheet" href="portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -55,7 +55,7 @@
       <header class="hero editorial-hero home-intro" id="home">
         <h1>Yongkai Zhang</h1>
         <p class="hero-role">CMOS image sensor (CIS) and analog IC layout</p>
-        <p class="hero-intro">I work on mixed-signal integration and develop EDA automation tools for physical design and verification.</p>
+        <p class="hero-intro">I work on top-level mixed-signal integration. My public examples cover die-to-die pad alignment, constrained placement and power delivery to placed IP blocks.</p>
         <div class="actions"><a class="primary" href="#projects">Explore projects</a><a class="secondary" href="#tools">Use tools</a><a class="secondary" href="about.html#cv">View CV</a></div>
         <ul class="home-credentials" aria-label="Engineering profile"><li>Analog IC layout at OMNIVISION</li><li>Master’s in Electronics Engineering and ICT, KU Leuven</li></ul>
       </header>
@@ -64,26 +64,21 @@
         <div class="case-gallery">
           <article class="case-preview">
             <h3><a href="projects/hybrid-bond.html"><img src="assets/diagrams/hybrid-bond.svg" width="640" height="320" alt="" loading="lazy"><span>Hybrid Bond Verification</span></a></h3>
-            <p>Align die frames and test nearby pad candidates.</p>
+            <p>Check transformed pad centers against a radial tolerance and flag ambiguous pairings.</p>
           </article>
           <article class="case-preview">
             <h3><a href="projects/smart-buffer.html"><img src="assets/diagrams/smart-buffer.svg" width="640" height="320" alt="" loading="lazy"><span>Smart Buffer Inserter</span></a></h3>
-            <p>Preserve bus order across a placement keepout.</p>
+            <p>Assign ordered bus bits to accessible sites and check the net split at each buffer.</p>
           </article>
           <article class="case-preview">
             <h3><a href="projects/release-automation.html"><img src="assets/diagrams/release-automation.svg" width="640" height="320" alt="" loading="lazy"><span>Release Automation</span></a></h3>
-            <p>Trace verification jobs to their inputs and outputs.</p>
+            <p>Detect stale DRC and LVS reports after a layout change or interrupted run.</p>
           </article>
           <article class="case-preview">
             <h3><a href="projects/pin-placement.html"><img src="assets/diagrams/pin-placement.svg" width="640" height="320" alt="" loading="lazy"><span>Pin Placement Automation</span></a></h3>
-            <p>Assign legal edge slots and report unplaced groups.</p>
+            <p>Derive legal pin pitch and test whether a bus fits between blocked intervals.</p>
           </article>
         </div>
-      </section>
-      <section class="glass-panel editorial-index" id="workflow">
-        <h2>Physical design workflow</h2>
-        <ol class="editorial-flow"><li><a href="projects/pixel-array.html">Generate arrays</a></li><li><a href="projects/floorplanner.html">Plan the die</a></li><li><a href="projects/smart-buffer.html">Place buffers</a></li><li><a href="projects/pin-placement.html">Assign pins</a></li><li><a href="projects/hybrid-bond.html">Verify interfaces</a></li><li><a href="projects/release-automation.html">Record release checks</a></li></ol>
-        <p>Each link leads to an independent example. <a href="projects/skill-editor.html">SKILL</a> and Python support automation across stages.</p>
       </section>
       <section id="tools" aria-labelledby="tools-title">
         <div class="section-header"><h2 id="tools-title">Tools I’ve built</h2></div>
@@ -134,7 +129,7 @@
           </div>
           <div><h2 id="featured-research">Independent research</h2>
             <p><a href="research/adaptive-power-grid/">Adaptive Power Grid Synthesis</a></p>
-            <p>How much routing metal can we save before a power grid loses too much voltage margin?</p>
+            <p>On a synthetic four-IP grid, reducing metal area from 6.73 to 5.04 µm² cut the worst voltage margin from 11.29 to 1.45 mV. <a href="research/adaptive-power-grid/research-004c.html#findings">Trace the limiting IP</a>.</p>
             <a href="research.html#experiments">Browse the educational labs</a>
           </div>
         </div>

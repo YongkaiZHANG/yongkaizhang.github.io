@@ -25,7 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
   <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -59,15 +59,14 @@
 
 </section>
         <section>
-          <h2>Validation checks</h2><p>Test exact-minimum spacing, an unplaceable bus, and a fixed pin inside a blocked region. Check grid alignment, uniqueness, and input-order consistency.</p>
+          <h2>From edge spacing to slot pitch</h2>
+          <p>For equal pin width <var>w</var> along the edge, minimum edge gap <var>s</var> and center grid <var>g</var>, the smallest legal center pitch is <var>g</var> × ceil((<var>w</var> + <var>s</var>) / <var>g</var>). With illustrative dimensions of 0.18, 0.15 and 0.05 µm respectively, pitch rounds up to 0.35 µm. A 0.30 µm pitch leaves a 0.12 µm gap and fails.</p>
+          <p>Use integer database units for the ceiling operation. Expand each blocked interval by the required clearance plus half the pin width before testing centers. Preserve equality at the minimum clearance when the rule permits it.</p>
         </section>
         <section>
-          <h2>Limitations and next steps</h2><p>The walkthrough uses simplified slots. A design implementation also needs technology rules, router access, and hierarchical context.</p>
-        </section>
-
-        <section>
-          <h2>Check capacity before assignment</h2>
-          <p>Compare the ordered group size against the largest contiguous run of legal slots. Total free capacity alone can hide a blocked interval. The review should list each assigned slot, any unresolved pins, and the rule that prevented placement.</p>
+          <h2>Count legal starting positions</h2>
+          <p>A run of length <var>L</var> offers max(0, <var>L</var> − <var>k</var> + 1) starts for <var>k</var> consecutive pins. For the two runs above, a three-pin bus has three possible starts and a four-pin bus has one. Reserving 6–8 for the smaller bus destroys the only four-pin assignment.</p>
+          <p>This count assumes uniform slots. Router access, layer restrictions and individual pin obstructions can remove more starts.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
       </article>

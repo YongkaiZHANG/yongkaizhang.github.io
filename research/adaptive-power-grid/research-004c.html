@@ -26,9 +26,9 @@
   <link rel="stylesheet" href="../../style.css?v=57d93b72d7d995f5">
   <script src="../../main.js?v=dac09baf1c9d3eb9" defer></script>
   <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
-  <script type="module" src="result-viewer.js?v=75c29edef3966b5f"></script>
-  <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
-  <link rel="stylesheet" href="../../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <script type="module" src="result-viewer.js?v=db2b29eb13d7b0c9"></script>
+  <link rel="stylesheet" href="research.css?v=658244a727917019">
+  <link rel="stylesheet" href="../../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -114,12 +114,32 @@
           <pre tabindex="0" role="region" aria-label="Grounded solve and active IP adjoint"><code>Kff Vf = Jf − Kfs Vs
 Kffᵀ λ = cfree
 ∂(VDDip − VSSip)/∂ge = −(Bfree λ)e · (B V)e</code></pre>
+          <p>Here <var>B</var> takes oriented voltage differences across branches. The columns in <var>B</var><sub>free</sub> exclude ideal sources. The vector <var>c</var> selects +1 at the supply pin and −1 at the return pin of the limiting IP. Differentiating the grounded system at fixed load and fixed source voltage gives the product above. Dropping the source voltage from the second factor would corrupt the sensitivity of a source-connected strip.</p>
+          <p>For a strip of fixed length, conductance is proportional to width. Multiply each branch derivative by its conductance divided by strip width and sum over the strip to estimate the margin change per unit width. A new via changes the graph, and a different IP can become limiting, so each proposed layout still needs a full check.</p>
           <p>The final checks re-read actual GDS with KLayout, verify geometry and physical continuity, recover the circuit, and compare the sparse solution with SuperLU and ngspice. The synthetic profile retains explicit per-layer width caps, spacing and density rules, and via enclosure. The fixed-direction routing overlay and modeled electrical capacities carry synthetic provenance. <a href="research004c/PROTOCOL.md">Derivation, rule scope, and prior art</a></p>
         </section>
         <section id="findings">
           <h2>Results and failure diagnostics</h2>
-          <p>The 4-IP layout has dual CORE supply feeds and an asymmetric return. At least one branch reverses direction across workloads. Current-driven sizing took 15 forward solves. Adjoint-guided sizing took seven forward solves and six adjoints. Both reached a 1.451 mV worst voltage margin, compared with 11.288 mV for the uniform baseline. Probe counts and the recorded pilot timings are separate measurements.</p>
-          <p>Each method verified full demand on one of the four fixtures, including both independent stress cases in the denominator. The larger 7-IP layout is a separate held-out placement. Its unfinished results show the limiting IP, scenario and physical layout. Two additional stress fixtures have independent bounds. One violates the minimum area of the mandatory trunks and branches. The other requires 1.30 mA through a spur with only one legal access cut, capped at 1.14 mA by the derated proxy.</p>
+          <h3>Which IP runs out of margin first?</h3>
+          <p>In the <a href="#inspect-results">viewer</a>, select the four-IP fixture, Current-driven and <code>far-hot</code>. Subtract the local return voltage from the supply at the filter pins. The supply is 965.833 mV and the return is 52.382 mV, so the circuit sees 913.451 mV. Ignoring the return rise would overstate headroom by 52.382 mV.</p>
+          <div class="results-table-region" role="region" aria-label="Four-IP voltage budget" tabindex="0">
+            <table class="results-table voltage-budget">
+              <caption>Current-driven layout under far-hot load. All voltages in mV, rounded after subtraction.</caption>
+              <thead><tr><th scope="col">IP</th><th scope="col">Delivered</th><th scope="col">Floor</th><th scope="col">Margin</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Sensor</th><td>960.043</td><td>942</td><td>18.043</td></tr>
+                <tr class="limiting"><th scope="row">Filter</th><td>913.451</td><td>912</td><td>1.451</td></tr>
+                <tr><th scope="row">Bridge</th><td>746.783</td><td>744</td><td>2.783</td></tr>
+                <tr><th scope="row">Serial</th><td>772.446</td><td>739</td><td>33.446</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The bridge has the lowest delivered voltage. The filter has the smallest margin because its minimum is higher. Across all three workloads, current-driven sizing took 15 forward solves. Adjoint-guided sizing used seven forward solves and six adjoints. Both reached a 1.451 mV worst margin, versus 11.288 mV for uniform sizing.</p>
+          <h3>Why the same metal carries current in both directions</h3>
+          <p>Switch to signed current and compare <code>near-hot</code> with <code>far-hot</code>. The CORE supply has feeds at both ends. On the M1 segment from x = 9.75 to 18.69 µm, taking rightward as positive, current changes from −0.13245 to +0.30972 mA. The voltage gradient reverses as load shifts. Averaging signed currents would hide the peak stress, so the capacity check uses the largest absolute current across workloads.</p>
+          <h3>Search failure or physical limit?</h3>
+          <p>On the seven-IP placement, the current-driven search used 26 probes. Under simultaneous load, the control IP received 721.120 mV against a 728 mV floor. Peak branch utilization was only 50.88% across workloads. The voltage deficit rejects this layout but leaves other topologies open.</p>
+          <p>Two separate stress cases have stronger bounds. One lacks the area for the mandatory metal. In the other, a 1.30 mA spur has only one legal cut rated at 1.14 mA after synthetic derating. Widening the adjoining metal cannot remove that 0.16 mA deficit. Each method met full demand on one of the four fixtures.</p>
           <p>The Research 002 16×16 replay again found zero feasible uniform candidates out of nine. Its best uniform design hit an external current constraint, while the archived topology search hit an internal differential constraint. The case remains unresolved. The protocol records the different witnesses and the limits of this pilot.</p>
         </section>
         <section id="reproduce">

@@ -25,7 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
   <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -63,15 +63,14 @@
 </table>
 </section>
         <section>
-          <h2>Validation checks</h2><p>Check that downstream steps are skipped after an upstream failure, that a retry creates a traceable result, and that reports link to the correct logs.</p>
+          <h2>A passing report from the wrong revision</h2>
+          <p>Suppose layout B replaces layout A. DRC finishes on B, but LVS stops before writing its report. A script that reads the last file named <code>lvs.rpt</code> can silently combine a pass from A with a pass from B.</p>
+          <p>Give each attempt an isolated output directory. Capture the streamed layout digest, top cell, tool build, deck revision and options at launch. For LVS, bind the reference netlist and extraction settings as well. Require a completed job and a parsed verdict for that exact set of inputs.</p>
         </section>
         <section>
-          <h2>Limitations and next steps</h2><p>The example documents orchestration. Actual command options, rule decks, and pass criteria depend on the authorized design environment.</p>
-        </section>
-
-        <section>
-          <h2>Make each retry traceable</h2>
-          <p>Give each attempt its own run identifier and preserve the original manifest and tool logs. Record file checksums and the explicit dependency outcome alongside the exit status. Report a verification result as unknown if a required log is missing.</p>
+          <h2>Test the release decision</h2>
+          <p>Replay the interrupted job with A’s report in the parent directory. The expected state is interrupted, and the release stays blocked. Then change only the schematic. The layout digest is unchanged, yet the prior LVS evidence is stale.</p>
+          <p>Keep execution status separate from design findings. A completed DRC run can still contain violations. Waiver scope and acceptance criteria belong to the approved verification procedure.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
       </article>

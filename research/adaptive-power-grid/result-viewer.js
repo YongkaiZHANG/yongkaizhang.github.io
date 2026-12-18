@@ -391,7 +391,14 @@ async function setup(host) {
 }
 
 for (const host of document.querySelectorAll('[data-result-viewer]')) {
-  setup(host).catch(error => {
+  // Loading the plots changes the offset of later sections after initial fragment navigation.
+  const target = document.getElementById(location.hash.slice(1));
+  setup(host).then(() => {
+    if (target?.matches('section') && target.id === location.hash.slice(1) &&
+        (host.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      target.scrollIntoView({behavior: 'instant'});
+    }
+  }).catch(error => {
     console.error(error);
     host.querySelector('[data-status]').textContent = 'The interactive evidence could not be loaded. The study and reproduction files remain available.';
   });
