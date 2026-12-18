@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 384" font-family="system-ui,sans-serif">
+<title>Met4 / via4 / met5   ·   local access</title><rect width="480" height="384" fill="#10263a"/>
+<text x="24" y="33" font-weight="600" font-size="18" fill="#fff">Met4 / via4 / met5   ·   local access</text>
+<svg x="20" y="47" width="440" height="300" viewBox="1456000 -1860180 44000 30000">
+<rect x="1468760" y="-1860180" width="1600" height="30000" fill="#9aafff"/>
+<rect x="1486125" y="-1860180" width="1600" height="30000" fill="#9aafff"/>
+<rect x="1456000" y="-1837430" width="44000" height="3100" fill="#d48833"/>
+<rect x="1456000" y="-1856030" width="44000" height="3100" fill="#1aa78e"/>
+<rect x="1469160" y="-1835480" width="800" height="800" fill="#ffffff"/>
+<rect x="1469160" y="-1837080" width="800" height="800" fill="#ffffff"/>
+<rect x="1486525" y="-1854080" width="800" height="800" fill="#ffffff"/>
+<rect x="1486525" y="-1855680" width="800" height="800" fill="#ffffff"/>
+</svg>
+<text x="31" y="82" fill="#e1edf6" font-size="15">vccd1</text>
+<text x="31" y="268" fill="#e1edf6" font-size="15">vssd1</text>
+<circle cx="329.25" cy="197" r="5" stroke="white" fill="#10263a" stroke-width="2"/>
+<circle cx="155.6" cy="197" r="5" stroke="white" fill="#10263a" stroke-width="2"/>
+<text x="181" y="202" fill="#e1edf6" font-size="15">Probe points</text>
+<text x="22" y="369" fill="#e1edf6" font-size="15">44 × 30 µm window   ·   white squares = via4</text>
+</svg>

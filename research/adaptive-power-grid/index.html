@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Independent research on hierarchical IP electrical models, current redistribution, and adaptive on-chip power delivery.">
+  <meta name="description" content="SKY130 top-metal power delivery on Tiny Tapeout 3. Compare routed met5 straps, via4 arrays and met4 access with the public GDS.">
   <meta name="theme-color" content="#eff4f8">
   <title>Adaptive Power Grid Synthesis — Yongkai Zhang</title>
   <script>
@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://yongkaizhang.github.io/research/adaptive-power-grid/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Adaptive Power Grid Synthesis">
-  <meta property="og:description" content="Independent research on hierarchical IP electrical models, current redistribution, and adaptive on-chip power delivery.">
+  <meta property="og:description" content="SKY130 top-metal power delivery on Tiny Tapeout 3. Compare routed met5 straps, via4 arrays and met4 access with the public GDS.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
   <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
@@ -55,17 +55,48 @@
       <header class="hero page-hero editorial-hero">
         <p class="eyebrow">Independent research</p>
         <h1>Adaptive Power Grid Synthesis</h1>
-        <p class="hero-intro">I study how to route power to placed IP blocks while meeting voltage and current limits across workloads.</p>
+        <p class="hero-intro">How does power reach a placed block from the top metal? I traced two paths through the public Tiny Tapeout 3 wrapper, from the perimeter rings to the local access strips.</p>
       </header>
-      <section class="glass-panel editorial-index">
-        <h2><a href="research-004c.html">Research 004C · Multi-IP power grid synthesis</a></h2>
-        <p>On the synthetic four-IP layout, current-driven and adjoint-guided sizing each reduced metal area from 6.7347 to 5.0363 µm² relative to uniform sizing. The cost was voltage headroom. The worst margin fell from 11.288 to 1.451 mV.</p>
-        <p>All three searches ended within their evaluation limits on the seven-IP placement without finding a feasible grid. Whether a feasible layout exists remains open.</p>
-        <a href="research-004c.html#inspect-results">Compare layouts, voltages and currents</a>
-      </section>
+      <article class="glass-panel editorial-index" id="top-metal">
+        <p class="eyebrow">SKY130 · Routed layout study</p>
+        <h2>Tiny Tapeout 3 · From met5 to met4</h2>
+        <p>The 2.92 × 3.52 mm wrapper contains 501 fixed instances. Its top layer carries 18 digital supply straps and 19 ground straps. Each is 3.10 µm wide. Vertical met4 strips connect through via4 arrays. The rings extend beyond the wrapper boundary.</p>
+        <div class="figure-grid">
+          <figure class="research-figure">
+            <img src="tt03/straps.svg" width="480" height="384" alt="Routed horizontal met5 distribution with 37 digital stripes and 16 ring bars across eight nets.">
+            <figcaption>DEF special nets checked against GDS. Straps on the same digital rail repeat every 185 µm.</figcaption>
+          </figure>
+          <figure class="research-figure">
+            <img src="tt03/access.svg" width="480" height="384" alt="Two met4 columns cross met5 supply and return stripes. Only two of the four crossings have via4 cuts.">
+            <figcaption>GDS detail. Four crossings, two connections. Each white pair joins one met4 strip to its own rail. Circles mark the chosen test points.</figcaption>
+          </figure>
+        </div>
+        <p class="finding">KLayout readback matched all 53 met5 rectangles and 8,438 via4 cuts to the routed DEF. Every cut lies inside both drawing layers. Removing one cut from a copy caused the geometry comparison to fail.</p>
+        <h3>What does the access path cost?</h3>
+        <p>I isolated the two pictured paths and fixed both ends of each strap at its met4 ring contacts. Current can arrive from either side. Each side includes four parallel cuts at the ring and a length of met5. The shared access path adds two parallel cuts and 9.30 µm of 1.60 µm wide met4.</p>
+        <p>Using the <a href="https://skywater-pdk.readthedocs.io/en/main/rules/rcx.html#resistance-values">SKY130 resistance table</a>, I used 29 mΩ/□ for met5, 47 mΩ/□ for met4 and 0.38 Ω per via4 cut. For a side of length <var>L</var> in µm, its resistance in ohms is 0.029 × <var>L</var> / 3.10 + 0.38 / 4. The access path adds 0.38 / 2 + 0.047 × 9.30 / 1.60 = 0.4632 Ω.</p>
+        <div class="results-table-region" role="region" aria-label="Resistance from both ring contacts to each test point" tabindex="0">
+          <table class="results-table voltage-budget">
+            <caption>Resistance in Ω. Each path combines its left and right feeds in parallel, then adds local access.</caption>
+            <thead><tr><th scope="col">Rail</th><th scope="col">Left</th><th scope="col">Right</th><th scope="col">Path</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">vccd1</th><td>14.0843</td><td>13.5770</td><td>7.3762</td></tr>
+              <tr><th scope="row">vssd1</th><td>13.9667</td><td>13.7843</td><td>7.4006</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>14.7768 mV per mA</strong> of differential loss in this isolated loop. The return accounts for about half. An ngspice DC solve with individual cut resistors reproduced the reduction. The 1 mA stimulus is a normalization. Actual chip demand, package impedance, the rest of the mesh, current crowding and EM limits are outside this calculation.</p>
+        <details class="note-entry"><summary>Reproduce the layout and resistance checks</summary><div class="note-body">
+          <p>Source credit goes to the <a href="https://tinytapeout.com/chips/tt03/">Tiny Tapeout 3 contributors</a>. I derived the drawings and circuit from their <a href="https://github.com/TinyTapeout/tinytapeout-03/blob/b2fae94bfc1c06b789efb840b2af60144351be3b/def/user_project_wrapper.def">routed DEF</a> and <a href="https://github.com/TinyTapeout/tinytapeout-03/blob/b2fae94bfc1c06b789efb840b2af60144351be3b/gds/user_project_wrapper.gds.gz">GDS</a> under the <a href="tt03/LICENSE.txt">Apache 2.0 license</a>. The <a href="https://skywater-pdk.readthedocs.io/en/main/rules/layers.html">SKY130 drawing map</a> uses 71/20, 71/44 and 72/20.</p>
+          <p>Download <a href="tt03/extract.py" download>extract.py</a>. With Python 3.12, klayout 0.30.14 and ngspice on PATH, run <code>python extract.py</code> in a writable directory. It fetches and verifies both input hashes, reads the routed geometry and writes the figures, <a href="tt03/audit.json" download>coordinates and results</a> and <a href="tt03/loop.cir" download>SPICE deck</a>. Repeat with <code>--check</code> to compare the files.</p>
+          <p>The script supports this pinned layout only. DEF supplies net identities. The GDS comparison checks shapes, ring coverage and cut containment. It does not certify full-chip connectivity, DRC or signoff.</p>
+        </div></details>
+      </article>
       <section class="glass-panel editorial-index" aria-labelledby="roadmap-title">
-        <h2 id="roadmap-title">Earlier experiments</h2>
+        <h2 id="roadmap-title">Earlier modeling experiments</h2>
+        <p>The synthetic studies retain their original layer names and assumptions. Their M1/M2 measurements do not describe the SKY130 wrapper above.</p>
         <ul class="entry-list">
+          <li><strong><a href="research-004c.html">Research 004C · Multi-IP power grid synthesis</a></strong><span>Four-IP sizing and the unresolved seven-IP voltage deficit. <a href="research-004c.html#findings">Trace the limiting IP</a>.</span></li>
           <li><strong><a href="research-004b.html">Research 004B · Extracted connectivity</a></strong><span>Removing one via opened a rail even though the remaining shapes passed the geometry checks.</span></li>
           <li><strong><a href="research-004.html">Research 004A · Routing capacity</a></strong><span>Two parallel straps capped at 8 mA each served 12 mA but could never carry 18 mA together.</span></li>
           <li><strong><a href="research-003.html">Research 003 · Sparse solver reuse</a></strong><span>Guarded updates beat refactorization at 4,300 unknowns and lost at 300 in these tests.</span></li>

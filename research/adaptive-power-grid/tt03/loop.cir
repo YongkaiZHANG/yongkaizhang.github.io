@@ -1,0 +1,35 @@
+TT03 isolated test loop
+Itest p n 1m
+Rpleft0 pleft 0 0.38
+Rpleft1 pleft 0 0.38
+Rpleft2 pleft 0 0.38
+Rpleft3 pleft 0 0.38
+Rpleft5 pleft p5 13.989272580645162
+Rpright0 pright 0 0.38
+Rpright1 pright 0 0.38
+Rpright2 pright 0 0.38
+Rpright3 pright 0 0.38
+Rpright5 pright p5 13.481959677419354
+Rpv0 p5 p4 0.38
+Rpv1 p5 p4 0.38
+Rpa p p4 0.2731875
+Rnleft0 nleft 0 0.38
+Rnleft1 nleft 0 0.38
+Rnleft2 nleft 0 0.38
+Rnleft3 nleft 0 0.38
+Rnleft5 nleft n5 13.871729032258065
+Rnright0 nright 0 0.38
+Rnright1 nright 0 0.38
+Rnright2 nright 0 0.38
+Rnright3 nright 0 0.38
+Rnright5 nright n5 13.689309677419356
+Rnv0 n5 n4 0.38
+Rnv1 n5 n4 0.38
+Rna n n4 0.2731875
+.control
+op
+set numdgt=14
+print v(n)-v(p)
+quit
+.endc
+.end

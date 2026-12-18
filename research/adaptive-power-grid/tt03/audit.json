@@ -1,0 +1,51 @@
+{
+  "revision": "b2fae94bfc1c06b789efb840b2af60144351be3b",
+  "sha256": {
+    "def/user_project_wrapper.def": "53f88a3f9f072f77b5726d0aeb2b9e13ce5a94322a767efd5b382fb1c8de3336",
+    "gds/user_project_wrapper.gds.gz": "71293b312b62b0a6b5daa5757aefdb1aed60c91d50384d4598e6ec14f281fb0e"
+  },
+  "met5": 53,
+  "via4": 8438,
+  "stripes": {
+    "vccd1": 18,
+    "vssd1": 19
+  },
+  "rails": [
+    {
+      "net": "vccd1",
+      "x": 1486925,
+      "y": 1854480,
+      "probe": 1845180,
+      "bounds": [
+        1486125,
+        1766560,
+        1487725,
+        1924800
+      ],
+      "left": -8480,
+      "right": 2928100,
+      "left_ohm": 14.084272580645163,
+      "right_ohm": 13.576959677419357,
+      "access_ohm": 0.46318750000000003,
+      "equivalent_ohm": 7.376169507786459
+    },
+    {
+      "net": "vssd1",
+      "x": 1469560,
+      "y": 1835880,
+      "probe": 1845180,
+      "bounds": [
+        1468760,
+        1766560,
+        1470360,
+        1924800
+      ],
+      "left": -13280,
+      "right": 2932900,
+      "left_ohm": 13.966729032258066,
+      "right_ohm": 13.784309677419357,
+      "access_ohm": 0.46318750000000003,
+      "equivalent_ohm": 7.400647397460054
+    }
+  ]
+}
