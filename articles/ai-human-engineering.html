@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
   <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AI in Engineering: The Human Validation Era", "description": "My perspective on building trustworthy AI-assisted workflows for IC design, from early design drafts to physical verification and customer delivery.", "url": "https://yongkaizhang.github.io/articles/ai-human-engineering.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -82,7 +82,7 @@
         </section>
 
         <section>
-          <h2>A routing draft for a CMOS image sensor</h2>
+          <h2 id="pixel-response">A routing draft for a CMOS image sensor</h2>
           <p>Research on reinforcement learning for chip floorplanning, including AlphaChip, illustrates how a learning system can support a defined stage of physical design. Its published evaluation combines generated macro placements with conventional EDA steps. <a href="#ref-placement">[3]</a> <a href="#ref-placement-addendum">[4]</a></p>
           <p>Consider a smaller task. I ask an assistant to draft two routes from a pixel’s floating diffusion to the source-follower gate. Both pass DRC and LVS. Which one would I keep?</p>
           <p>At the floating diffusion, a first-order estimate of the voltage change per electron is <var>q</var> / <var>C</var><sub>eff</sub>, where <var>q</var> is the elementary charge. The pixel output also depends on source-follower gain and capacitive feedback. <a href="#ref-cis">[5]</a></p>

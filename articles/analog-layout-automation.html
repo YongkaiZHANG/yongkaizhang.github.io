@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
   <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Constraint-Aware Analog Layout Automation", "description": "A reviewable approach to analog placement and routing constraints, with synthetic routing and device matching experiments.", "url": "https://yongkaizhang.github.io/articles/analog-layout-automation.html", "author": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/"}}</script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -74,6 +74,7 @@ while frontier is nonempty:
         cost ← prior cost + 1 + (penalty if direction changes, else 0)
         if cheaper for the neighbor and new direction:
             update predecessor and queue priority</code></pre>
+<p>Take two routes to (2, 2) from the origin. East–east–north–north and north–north–east–east each cost 4 steps plus one bend. With a bend penalty of 3 they tie at 7. If the goal is one step east, the first route finishes at 11 and the second at 8. Keeping only the first arrival at the junction loses the better continuation. A four-neighbor grid needs at most four arrival states per cell plus the start state.</p>
 <p>Compare A* with a reference shortest-path search on the same directional graph. Feasibility and cost matter more than matching the exact sequence of cells when multiple paths tie. In the routing lab, raise clearance until the route becomes infeasible, then lower it and explore the effect of bends.</p>
 </section>
 <section><h2>Centroid matching has limits</h2>

@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
   <script type="module" src="result-viewer.js?v=75c29edef3966b5f"></script>
   <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
-  <link rel="stylesheet" href="../../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -149,7 +149,7 @@ Vdelivered ≥ 0.94 V,  |ibranch| ≤ k · w</code></pre>
           </div>
           <p>The three feasible winners each use four tracks. The projected metal envelopes are 0.270, 0.275 and 0.915 µm, respectively. Their peak current-proxy utilizations are 100%, 91.7% and 100%. The first two each use two locally saturated tracks. Timing covers five serial repeats of catalog generation and enumeration on one machine.</p>
           <h3>Current-capacity guardband</h3>
-          <p>We reduced the assumed branch capacity by 1%, 5%, and 10% while holding geometry rules, workload demand, resistance, and the voltage limit fixed. Both nominal winners at 100% utilization fail at 1%. The synthetic recovery catalog has no feasible replacement at that derating. The FreePDK45 catalog still has 961 feasible assignments at 1% and 625 at 10%, with least metal area rising from 0.480 to 0.504 and 0.546 µm², respectively. The narrow-corridor winner passes at 5%, and its catalog is infeasible at 10%. These results measure sensitivity to the synthetic capacity proxy.</p>
+          <p>For a fixed layout and load, reducing the capacity by a fraction <var>d</var> changes utilization from <var>u</var> to <var>u</var> / (1 − <var>d</var>). At 5% derating, a branch at 100% reaches 105.3%, while one at 91.7% reaches about 96.5%. We evaluated the same catalog at 1%, 5% and 10% derating with unchanged geometry rules, demand, resistance and voltage limit. Both nominal winners at 100% utilization fail at 1%. The synthetic recovery catalog has no feasible replacement at that derating. The FreePDK45 catalog still has 961 feasible assignments at 1% and 625 at 10%, with least metal area rising from 0.480 to 0.504 and 0.546 µm², respectively. The narrow-corridor winner passes at 5%, and its catalog is infeasible at 10%. These results measure sensitivity to the synthetic capacity proxy.</p>
           <p>In the two-domain case, each domain requires two supply tracks at the 12 mA simultaneous peak. Only three supply tracks exist. The FreePDK45 case uses a different fixture and the public subset. IHP SG13G2 provides a separate rule comparison in the protocol, and has no benchmark result in this stage. These experiments establish small, exact references for a later shared optimizer catalog. Real 40 nm DRC, EM, IR signoff, full IP extraction and production timing improvements remain outside the evidence.</p>
         </section>
 

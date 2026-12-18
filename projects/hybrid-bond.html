@@ -25,7 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
   <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -65,12 +65,15 @@
         </section>
         <section><h2>Synthetic overlay and numerical validation</h2><p>The overlay shows paired centers within and outside tolerance. For indexed searches the browser verifies the entire pair set against all-pairs search. The reproducible fixtures cover multiple sizes, grid densities, duplicate coordinates, and zero tolerance. Candidate checks and elapsed times are reported separately.</p><figure class="technical-figure"><img src="../assets/hybrid-overlay.webp" alt="Synthetic pad overlay showing offset pairs and several mismatched centers." loading="lazy" width="640" height="360"><figcaption>Screenshot of the public alignment model with an X offset and the default tolerance.</figcaption></figure><p><a href="../articles/hybrid-bond-scale.html">Read Hybrid Bond Verification at Scale</a></p></section>
         <section>
-          <h2>Validation checks</h2><p>With zero offset and a 4 µm tolerance, every synthetic pair should match. At zero tolerance, fixed placement variations are flagged. Adjust the offsets to see the boundary move. The lab tests Euclidean center distance using a simplified translation model.</p>
+          <h2>An orientation test that catches a mirrored die</h2>
+          <p>Take two synthetic fiducials at (2, 1) and (8, 4) µm on a 10 µm wide die. Reflection about the vertical centerline maps them to (8, 1) and (2, 4). A translation that aligns the first by adding 6 µm sends the second to (14, 4), leaving a 12 µm residual.</p>
+          <p>A single reference point cannot distinguish the two transforms. Use a third non-collinear fiducial to check orientation by the sign of the triangle’s signed area. A reflection flips that sign. The interactive overlay varies translation only.</p>
         </section>
         <section>
-          <h2>Limitations and next steps</h2><p>A geometry match alone cannot establish electrical connectivity. A fuller example would add mirrored transforms, pad-shape overlap, and independent net-label tests.</p>
+          <h2>Center distance and contact area</h2>
+          <p>For two identical axis-aligned square pads of side 6 µm, the overlap is max(0, 6 − |Δx|) × max(0, 6 − |Δy|) in µm² for offsets expressed in µm. Offsets (4, 0) and (2.4, 3.2) both lie on the 4 µm tolerance circle, yet the overlap areas are 12 and 10.08 µm².</p>
+          <p>The browser benchmark checks center distance. A process-specific overlap requirement and net identity would need separate acceptance tests.</p>
         </section>
-
         <div class="actions"><a class="secondary" href="../#projects">All projects</a><a class="primary" href="../research.html#hybrid-lab">Try the alignment lab</a><a class="secondary" href="../research.html#hb-benchmark">Compare search algorithms</a></div>
       </article>
       <footer class="page-footer">

@@ -25,7 +25,7 @@
   <link rel="icon" href="../icon.png">
   <link rel="stylesheet" href="../style.css?v=57d93b72d7d995f5">
   <script src="../main.js?v=dac09baf1c9d3eb9" defer></script>
-  <link rel="stylesheet" href="../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -59,15 +59,14 @@
 <p><a href="../articles/analog-layout-automation.html">Read Constraint-Aware Analog Layout Automation</a></p>
 </section>
         <section>
-          <h2>Validation checks</h2><p>Useful test cases include reversed bus numbering, an unknown driver, and zero legal sites. Check that the input and output nets remain distinct for each inserted buffer and that an incomplete plan leaves the design untouched.</p>
+          <h2>Which site should the first bit take?</h2>
+          <p>Consider a two-bit variant. Bit 0 can reach S0 or S1 and prefers S1. Bit 1 can reach only S1. A nearest-site assignment strands bit 1. Processing bits in order and taking the earliest legal site leaves S1 available.</p>
+          <p>For a single row of unit sites with strictly increasing assignments, this greedy feasibility test is exact. Moving the first bit of any feasible plan to an earlier legal site leaves every later assignment available. Repeat on the remaining suffix. The argument assumes fixed access sets and says nothing about minimum wire length or delay.</p>
         </section>
         <section>
-          <h2>Limitations and next steps</h2><p>The example describes a placement workflow. Timing, routing feasibility, and final verification require the target design and its rules.</p>
-        </section>
-
-        <section>
-          <h2>Review before applying edits</h2>
-          <p>A proposal records the bit, original net, requested input and output nets, candidate location, and rejection reasons. Reject unknown drivers and avoid applying a partial bus edit unless the user explicitly accepts the unresolved bits. This makes net ownership and constraint failures easier to verify after a retry.</p>
+          <h2>Check the net split</h2>
+          <p>For a non-inverting buffer, the original driver and buffer input stay on the upstream net. Move only the selected sinks to a fresh net driven by the buffer output. A side tap that must remain upstream is a useful test of the edit.</p>
+          <p>Trace each selected sink back through exactly one new buffer to its original driver. Reject an unknown driver, a short between the two nets or a changed bit index. This synthetic example omits extracted delay, slew and load limits.</p>
         </section>
         <div class="actions"><a class="secondary" href="../#projects">All projects</a></div>
       </article>

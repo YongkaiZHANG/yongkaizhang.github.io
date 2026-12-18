@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="result-viewer.css?v=8538d8b4f49f3142">
   <script type="module" src="result-viewer.js?v=75c29edef3966b5f"></script>
   <link rel="stylesheet" href="research.css?v=861e6bf94013cee3">
-  <link rel="stylesheet" href="../../portfolio-editorial.css?v=9fdc64c359cd2d7d">
+  <link rel="stylesheet" href="../../portfolio-editorial.css?v=cd3103961f8f7428">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -118,6 +118,7 @@
             <figcaption>Extracted graph of the minimum-area 1.5 mA recovery layout. Horizontal positions follow the layout. Layer separation and stroke widths are schematic.</figcaption>
           </figure>
           <p>Between contact centers, strip resistance is sheet resistance times length divided by width. The via model uses synthetic values of 0.8 Ω and 1.2 mA per cut. The workload check derates all current proxies by 5%. Full-pair sparse solutions agree with independent series/parallel calculations, and separate ngspice decks verify the exported recovery and mandatory-transfer layouts. The latter is a connectivity reference that exceeds the modeled current limit at 1.5 mA. Three fixed-topology width edits reused guarded CHOLMOD factors and agreed with fresh SuperLU solutions.</p>
+          <p>For a single mandatory cut carrying 1.5 mA, the voltage loss is 1.5 mA × 0.8 Ω = 1.2 mV. Its derated limit is 1.2 × 0.95 = 1.14 mA, giving 131.6% utilization. A second cut in series adds another 1.2 mV and carries the same current. Only a parallel conducting path can share that load in this fixed-current example.</p>
           <p>The model assumes equipotential contact cross-sections and ideal terminal voltage sources. It resolves physical opens and shorts within the supported strip and via geometry. Contact crowding, coupled on-chip loads, general parasitic extraction, and process-qualified signoff remain outside this fixture.</p>
         </section>
 
