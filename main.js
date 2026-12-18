@@ -12,7 +12,7 @@ function updateThemeLabel() {
   themeButton.setAttribute('aria-label', label);
   themeButton.title = label;
   document.querySelector('meta[name="theme-color"]').content =
-    root.dataset.theme === 'light' ? '#fff3e7' : '#16110f';
+    root.dataset.theme === 'light' ? '#eff4f8' : '#101c29';
 }
 
 function setTheme(theme) {
