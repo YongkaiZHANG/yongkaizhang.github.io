@@ -26,7 +26,8 @@
   <link rel="stylesheet" href="style.css?v=a5c0573bf19022c7">
   <script src="main.js?v=f39eba932b9b5184" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/", "jobTitle": "Analog IC Layout Engineer", "alumniOf": {"@type": "CollegeOrUniversity", "name": "KU Leuven"}, "knowsAbout": ["Analog IC layout", "CMOS image sensors", "Electronic design automation", "Cadence SKILL"], "sameAs": ["https://github.com/YongkaiZHANG", "https://be.linkedin.com/in/yongkai-zhang-429627239"]}}</script>
-  <link rel="stylesheet" href="portfolio-editorial.css?v=494586be5dec025a">
+  <link rel="stylesheet" href="assets/type/font.css?v=df829212f4d9f70b">
+  <link rel="stylesheet" href="home.css?v=cc3b28f578360b0a">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +35,7 @@
     <aside class="sidebar" aria-label="Site sidebar">
       <a class="identity" href="#home">
         <span class="monogram" aria-hidden="true">YZ</span>
-        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Personal portfolio</small></span>
+        <span class="identity-text"><strong>Yongkai Zhang</strong><small>Analog IC layout</small></span>
       </a>
       <button class="collapse icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-nav"><span aria-hidden="true">‹</span></button>
       <nav id="sidebar-nav" aria-label="Main navigation">
@@ -52,50 +53,97 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero editorial-hero home-intro" id="home">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span>Analog IC Layout Engineer</p>
-          <h1>Yongkai Zhang</h1>
-          <p class="hero-intro">I work on top-level integration for CMOS image sensors and build EDA tools for layout automation and physical verification.</p>
-          <div class="actions">
-            <a class="primary" href="#projects">Explore projects <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
-            <a class="secondary" href="about.html#cv"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>View CV</a>
-          </div>
-          <ul class="home-credentials" aria-label="Engineering profile">
-            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V3h12v18m0-12h5v12M2 21h20M8 7h4m-4 4h4m-4 4h4"/></svg>OMNIVISION</li>
-            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/></svg>MSc · KU Leuven</li>
-          </ul>
+      <header class="ts-register" id="home">
+        <h1 class="ts-title">Yongkai Zhang</h1>
+        <p>Analog IC layout engineer specializing in CMOS image sensors and design automation.</p>
+        <div class="actions">
+          <a class="ts-button" href="#projects">Explore projects</a>
+          <a href="about.html#cv">View CV</a>
         </div>
-        <img class="sensor-stack" src="assets/diagrams/sensor-stack.svg" width="510" height="405" alt="Conceptual view of a pixel die above a logic die with copper hybrid-bond pads.">
+        <figure class="stack">
+          <img src="assets/diagrams/sensor-stack.svg?v=2" width="510" height="405" alt="Conceptual stack of a pixel die and a logic die with copper hybrid-bond pads.">
+          <figcaption><span>Pixel die</span><span>Logic die</span></figcaption>
+        </figure>
       </header>
-      <section class="home-section" id="projects" aria-labelledby="projects-title">
-        <div class="section-header"><h2 id="projects-title">Engineering projects</h2></div>
-        <div class="case-gallery">
-          <article class="case-preview">
-            <h3><a href="projects/hybrid-bond.html"><img src="assets/diagrams/hybrid-bond-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Hybrid Bond Checks</span></a></h3>
-            <p>Check transformed pad centers against a radial tolerance and flag ambiguous pairings.</p>
-          </article>
-          <article class="case-preview">
+      <section id="projects" class="feature alignment" aria-labelledby="projects-title">
+        <div>
+          <h2 id="projects-title">Same distance.<br>Different overlap.</h2>
+          <p>How much do two hybrid-bond pads overlap? In this example, the centers stay 4 µm apart. Change the direction of the offset to see how the shared area changes for two 6 µm squares.</p>
+          <fieldset>
+            <legend>Pad offset</legend>
+            <label><input type="radio" name="offset" value="horizontal" checked>Horizontal</label>
+            <label><input type="radio" name="offset" value="diagonal">Diagonal</label>
+          </fieldset>
+          <a href="projects/hybrid-bond.html">Read the hybrid bonding study</a>
+        </div>
+        <figure>
+          <svg viewBox="0 0 360 282" role="img" aria-label="Two square pads with their shared area hatched">
+            <defs>
+              <pattern id="contact" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="7" height="7" fill="#ecaa51"/>
+                <rect width="2" height="7" fill="#fff4cc"/>
+              </pattern>
+              <clipPath id="fixed"><rect x="-75" y="-75" width="150" height="150"/></clipPath>
+            </defs>
+            <g transform="translate(180 140)">
+              <g class="pair">
+                <rect x="-75" y="-75" width="150" height="150" fill="#0561b5" stroke="#74bdff" stroke-width="2"/>
+                <g class="moving"><rect x="-75" y="-75" width="150" height="150" fill="#05bfa7" fill-opacity=".72" stroke="#6ff6de" stroke-width="2"/></g>
+                <g clip-path="url(#fixed)"><g class="moving"><rect x="-75" y="-75" width="150" height="150" fill="url(#contact)"/></g></g>
+                <g class="distance" fill="white">
+                  <path d="M0 0H100" stroke="white" stroke-width="2" stroke-dasharray="4 4"/>
+                  <circle r="4"/><circle cx="100" r="4"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <figcaption aria-live="polite">
+            <span class="horizontal"><strong>12 µm²</strong>Δx = 4 µm, Δy = 0 µm</span>
+            <span class="diagonal"><strong>10.08 µm²</strong>Δx = 2.4 µm, Δy = 3.2 µm</span>
+            Synthetic pad overlap
+          </figcaption>
+        </figure>
+      </section>
+      <section class="search" aria-labelledby="search-title">
+        <div>
+          <h2 id="search-title">Finding the matching pad</h2>
+          <p><strong>160,000 to 400 checks</strong></p>
+          <p>For a regular array of 400 pads per die at 24 µm pitch, spatial buckets reduce the number of candidate pairs tested at a 4 µm tolerance. If all pads coincide, both methods still check all 160,000 pairs.</p>
+          <a href="research.html#hb-benchmark">Run the benchmark</a>
+        </div>
+      </section>
+      <section aria-labelledby="layout-title">
+        <h2 id="layout-title">Layout automation</h2>
+        <div class="project-list">
+          <article class="project-row">
             <h3><a href="projects/smart-buffer.html"><img src="assets/diagrams/smart-buffer-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Smart Buffer Inserter</span></a></h3>
             <p>Assign ordered bus bits to accessible sites and check the net split at each buffer.</p>
           </article>
-          <article class="case-preview">
+          <article class="project-row">
             <h3><a href="projects/release-automation.html"><img src="assets/diagrams/release-automation-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Release Automation</span></a></h3>
             <p>Detect stale DRC and LVS reports after a layout change or interrupted run.</p>
           </article>
-          <article class="case-preview">
+          <article class="project-row">
             <h3><a href="projects/pin-placement.html"><img src="assets/diagrams/pin-placement-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Pin Placement</span></a></h3>
             <p>Derive legal pin pitch and test whether a bus fits between blocked intervals.</p>
           </article>
         </div>
       </section>
+      <section class="feature power" aria-labelledby="featured-research">
+        <img src="research/adaptive-power-grid/tt03/access.svg" width="480" height="384" loading="lazy" alt="Only two of four met4 and met5 crossings have via4 connections.">
+        <div>
+          <h2 id="featured-research">Four crossings.<br>Two connections.</h2>
+          <p>On the public Tiny Tapeout 3 layout, two met5 power straps cross two met4 columns. The via4 cuts show where current can flow between layers.</p>
+          <p>I checked the routed DEF against the GDS in KLayout and compared the modeled tap voltages with ngspice.</p>
+          <a href="research/adaptive-power-grid/#top-metal">Inspect the top-metal paths</a>
+        </div>
+      </section>
       <section id="tools" aria-labelledby="tools-title">
         <div class="section-header"><h2 id="tools-title">EDA tools</h2></div>
         <div class="tool-grid">
-          <article class="tool-card pixel">
+          <article class="tool-row pixel">
             <div class="art"><canvas data-art="pixels" aria-hidden="true"></canvas></div>
             <div class="card-content">
-              <p class="category">Silicon layout</p>
               <h3>Pixel Array Generator</h3>
               <p>Configure and visualize silicon pixel arrays, then export the layout for review or reuse.</p>
               <div class="card-actions">
@@ -104,10 +152,9 @@
               </div>
             </div>
           </article>
-          <article class="tool-card floor">
+          <article class="tool-row floor">
             <div class="art"><canvas data-art="floorplan" aria-hidden="true"></canvas></div>
             <div class="card-content">
-              <p class="category">Physical design</p>
               <h3>IC Floorplanner</h3>
               <p>Plan die geometry, place blocks and pad rings, and export layouts as Cadence Virtuoso SKILL.</p>
               <div class="card-actions">
@@ -116,10 +163,9 @@
               </div>
             </div>
           </article>
-          <article class="tool-card skills">
+          <article class="tool-row skills">
             <div class="art"><canvas data-art="skills" aria-hidden="true"></canvas></div>
             <div class="card-content">
-              <p class="category">Design automation</p>
               <h3>SKILL Editor</h3>
               <p>Write and debug Cadence Virtuoso SKILL scripts in a browser IDE with lessons and a function reference.</p>
               <div class="card-actions">
@@ -130,25 +176,17 @@
           </article>
         </div>
       </section>
-      <section class="glass-panel editorial-index" id="research-notes" aria-labelledby="article-title">
-        <div class="editorial-split research-lanes">
-          <div><h2 id="article-title">Selected writing</h2>
-            <ul class="entry-list"><li><a href="articles/ai-human-engineering.html">AI in Engineering: The Human Validation Era</a></li><li><a href="articles/hybrid-bond-scale.html">Hybrid Bond Verification at Scale</a></li><li><a href="articles/analog-layout-automation.html">Constraint-Aware Analog Layout Automation</a></li><li><a href="articles/corner-stitching-drc.html">From Corner Stitching to Incremental DRC</a></li></ul>
-            <a href="notes.html">Browse all notes</a>
-          </div>
-          <div><h2 id="featured-research">Independent research</h2>
-            <p><a href="research/adaptive-power-grid/">Adaptive Power Grid Synthesis</a></p>
-            <p>Trace met5 supply and return straps through via4 arrays into met4 on the public Tiny Tapeout 3 layout. <a href="research/adaptive-power-grid/#top-metal">Inspect the top-metal paths</a>.</p>
-            <a href="research.html#experiments">Browse the educational labs</a>
-          </div>
-        </div>
+      <section id="research-notes" aria-labelledby="article-title">
+        <div><h2 id="article-title">Selected writing</h2><a href="notes.html">Browse all notes</a></div>
+        <ul class="entry-list"><li><a href="articles/ai-human-engineering.html">AI in Engineering: The Human Validation Era</a></li><li><a href="articles/hybrid-bond-scale.html">Hybrid Bond Verification at Scale</a></li><li><a href="articles/analog-layout-automation.html">Constraint-Aware Analog Layout Automation</a></li><li><a href="articles/corner-stitching-drc.html">From Corner Stitching to Incremental DRC</a></li></ul>
       </section>
-      <section class="glass-panel home-contact" id="about">
-        <div><h2>Contact</h2><p>Connect with me on LinkedIn or explore my work on GitHub.</p></div>
+      <section id="about">
+        <h2>Experience and contact</h2>
+        <p>At OMNIVISION in Mechelen, I worked on ASIC and pixel top-level layouts for CMOS image sensors. I hold a master’s in Electronics and ICT Engineering Technology from KU Leuven.</p>
         <div class="actions">
-          <a class="secondary" href="about.html">About / CV</a>
-          <a class="secondary" href="https://github.com/YongkaiZHANG">GitHub</a>
-          <a class="secondary" href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a>
+          <a class="ts-button" href="about.html">About and CV</a>
+          <a href="https://github.com/YongkaiZHANG">GitHub</a>
+          <a href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a>
         </div>
       </section>
       <footer class="page-footer">
