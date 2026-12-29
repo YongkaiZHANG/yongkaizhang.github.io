@@ -102,18 +102,18 @@
         </p>
         <p>Both methods retain M matching pairs, using O(M) output space. Dense or coincident pads can make both C and M quadratic. The benchmark caps the coincident fixture at 400 pads per die.</p>
         <form class="benchmark-controls">
-          <div class="benchmark-field"><label for="benchmark-size">Pads per die</label><select id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select></div>
-          <div class="benchmark-field"><label for="benchmark-pitch">Pad pitch (µm)</label><select id="benchmark-pitch" name="pitch"><option value="24">24 (regular)</option><option value="4">4 (dense)</option><option value="96">96 (sparse)</option></select></div>
-          <div class="benchmark-field"><label for="benchmark-distribution">Distribution</label><select id="benchmark-distribution" name="distribution"><option value="uniform">Uniform grid with jitter</option><option value="clusters">Separated clusters</option><option value="duplicates">Duplicate coordinates</option><option value="coincident">All points coincident</option></select></div>
-          <div class="benchmark-field"><label for="benchmark-tolerance">Tolerance (µm)</label><select id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-size">Pads per die</label><select disabled id="benchmark-size" name="size"><option value="20">400</option><option value="40" selected>1,600</option><option value="60">3,600</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-pitch">Pad pitch (µm)</label><select disabled id="benchmark-pitch" name="pitch"><option value="24">24 (regular)</option><option value="4">4 (dense)</option><option value="96">96 (sparse)</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-distribution">Distribution</label><select disabled id="benchmark-distribution" name="distribution"><option value="uniform">Uniform grid with jitter</option><option value="clusters">Separated clusters</option><option value="duplicates">Duplicate coordinates</option><option value="coincident">All points coincident</option></select></div>
+          <div class="benchmark-field"><label for="benchmark-tolerance">Tolerance (µm)</label><select disabled id="benchmark-tolerance" name="searchTolerance"><option value="4">4</option><option value="0">0 (exact)</option><option value="12">12 (wide)</option></select></div>
           <div class="actions">
-            <button type="submit" class="primary">Run comparison</button>
+            <button type="submit" class="primary" disabled>Run comparison</button>
             <button type="button" class="secondary" data-cancel disabled>Cancel</button>
-            <button type="reset" class="secondary">Reset</button>
+            <button type="reset" class="secondary" disabled>Reset</button>
             <button type="button" class="secondary" data-export disabled>Export JSON</button>
           </div>
         </form>
-        <p id="benchmark-status" class="lab-results" role="status">Choose an array size and run the benchmark.</p>
+        <p id="benchmark-status" class="lab-results" role="status">Loading the benchmark. If the controls stay disabled, reload with JavaScript enabled.</p>
         <table class="benchmark-table timing-table" id="benchmark-results" hidden>
           <caption>Five timed trials after warm-up. Times in ms, shown as median (min–max). Checks are counted in a separate run.</caption>
           <thead><tr><th scope="col">Metric</th><th scope="col">All pairs</th><th scope="col">Spatial buckets</th></tr></thead>
@@ -127,7 +127,7 @@
         <p class="lab-tip">Uniform and clustered fixtures have bounded, deterministic placement variation. Duplicate and coincident fixtures preserve exact locations. Timing excludes fixture generation and pair-set verification. A separate worker keeps the page interactive while collecting measurements.</p>
         <noscript><p>Enable JavaScript to run the benchmark.</p></noscript>
       </section>
-      <script type="module" src="lab.js?v=170ffb4eaa9bb7b6"></script>
+      <script type="module" src="lab.js?v=421d2b475ad2cb50"></script>
       <section id="interests" class="glass-panel editorial-index compact-interests" aria-labelledby="interests-title">
         <h2 id="interests-title">Research interests</h2>
         <p>AI-assisted physical design, 3D IC integration, computational geometry, and analog layout automation.</p>

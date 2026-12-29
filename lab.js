@@ -116,8 +116,9 @@ if (new URLSearchParams(location.search).get('example') === 'grid-400') {
     for (const option of field.options) option.defaultSelected = option.value === value;
     field.value = value;
   }
-  updateBenchmarkControls();
   benchmarkStatus.textContent = 'Homepage example loaded. Run comparison to check for 160,000 and 400 distance checks.';
+} else {
+  updateBenchmarkControls();
 }
 benchmarkForm.addEventListener('change', updateBenchmarkControls);
 benchmarkForm.addEventListener('reset', () => requestAnimationFrame(updateBenchmarkControls));
@@ -178,3 +179,5 @@ benchmarkForm.addEventListener('submit', event => {
   benchmarkStatus.textContent = 'Measuring both search methods…';
   runner.start(inputs);
 });
+// Never allow native form submission while the module graph is loading.
+setBusy(false);

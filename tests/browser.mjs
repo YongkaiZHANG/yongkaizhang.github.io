@@ -176,7 +176,22 @@ try {
   await page.locator('#tools').evaluate(el => el.scrollIntoView());
   await page.locator('#sidebar-nav a[href="#tools"][aria-current]').waitFor();
   assert.equal(new URL(page.url()).hash, '#hybrid-bonding');
-  await page.getByRole('link', { name: 'Reproduce this example' }).click();
+  // Hold the module until after the browser has rendered the static form.
+  let releaseModule;
+  const gate = new Promise(resolve => { releaseModule = resolve; });
+  await page.route('**/lab.js*', async route => {
+    await gate;
+    await route.continue();
+  }, { times: 1 });
+  await page.getByRole('link', { name: 'Reproduce this example' }).click({ noWaitAfter: true });
+  const submit = page.locator('#hb-benchmark button[type=submit]');
+  try {
+    await submit.waitFor();
+    assert.ok(await submit.isDisabled());
+    assert.equal(await page.locator('.benchmark-controls :enabled:is(select, button)').count(), 0);
+  } finally {
+    releaseModule();
+  }
   const comparison = page.locator('#hb-benchmark');
   await comparison.getByRole('button', { name: 'Run comparison' }).click();
   await page.locator('#benchmark-results').waitFor();
