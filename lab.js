@@ -108,6 +108,17 @@ function updateBenchmarkControls() {
   benchmarkStatus.textContent = bounded ?
     'Coincident pads are limited to 400 per die to keep the result size bounded.' : 'Run the benchmark with the selected inputs.';
 }
+// Only the named example changes defaults. Reset returns to the linked fixture.
+if (new URLSearchParams(location.search).get('example') === 'grid-400') {
+  const fixture = { size: '20', pitch: '24', distribution: 'uniform', searchTolerance: '4' };
+  for (const [name, value] of Object.entries(fixture)) {
+    const field = benchmarkForm.elements.namedItem(name);
+    for (const option of field.options) option.defaultSelected = option.value === value;
+    field.value = value;
+  }
+  updateBenchmarkControls();
+  benchmarkStatus.textContent = 'Homepage example loaded. Run comparison to check for 160,000 and 400 distance checks.';
+}
 benchmarkForm.addEventListener('change', updateBenchmarkControls);
 benchmarkForm.addEventListener('reset', () => requestAnimationFrame(updateBenchmarkControls));
 exportButton.addEventListener('click', () => {

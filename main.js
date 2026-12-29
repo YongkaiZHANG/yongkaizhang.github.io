@@ -85,18 +85,27 @@ document.addEventListener('keydown', event => {
 syncNavigation();
 sidebar.classList.add('menu-ready');
 
-function highlightSection() {
-  if (!document.getElementById('home')) return;
-  const hash = location.hash;
-  const active = navLinks.find(link => link.getAttribute('href') === hash) ||
-    navLinks.find(link => hash === '#about' && link.pathname.endsWith('/about.html')) || navLinks[0];
-  for (const link of navLinks) {
-    if (link === active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+// Keep the project studies together without adding history entries while scrolling.
+if (document.getElementById('home')) {
+  const sections = ['home', 'projects', 'tools', 'research-notes', 'about']
+    .map(id => document.getElementById(id));
+  let current = navLinks.find(link => link.hasAttribute('aria-current'));
+  function highlightSection() {
+    const marker = Math.max(100, innerHeight * .25);
+    const section = sections.filter(item => item.getBoundingClientRect().top <= marker).pop() || sections[0];
+    const active = navLinks.find(link => link.getAttribute('href') === '#' + section.id);
+    if (active === current) return;
+    for (const link of navLinks) {
+      if (link === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    current = active;
   }
+  addEventListener('scroll', highlightSection, { passive: true });
+  addEventListener('resize', highlightSection);
+  addEventListener('pageshow', highlightSection);
+  highlightSection();
 }
-addEventListener('hashchange', highlightSection);
-highlightSection();
 
 const artworks = {
   pixels(ctx) {

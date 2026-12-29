@@ -164,7 +164,35 @@ try {
   await change('#ir-drop-load', '0');
   assert.match(await result('#ir-drop'), /0\.00 mV/);
 
+  await page.goto(base + '/');
+  assert.match(await page.locator('#home p').innerText(), /OMNIVISION.*ASIC.*pixel layouts/);
+  await page.getByRole('link', { name: 'Explore projects' }).click();
+  for (const id of ['layout-automation', 'power-delivery', 'hybrid-bonding']) {
+    await page.locator('#projects a[href="#' + id + '"]').click();
+    assert.equal(new URL(page.url()).hash, '#' + id);
+    assert.ok(await page.locator('#' + id).evaluate(el => el.getBoundingClientRect().top < innerHeight));
+    await page.locator('#sidebar-nav a[href="#projects"][aria-current]').waitFor();
+  }
+  await page.locator('#tools').evaluate(el => el.scrollIntoView());
+  await page.locator('#sidebar-nav a[href="#tools"][aria-current]').waitFor();
+  assert.equal(new URL(page.url()).hash, '#hybrid-bonding');
+  await page.getByRole('link', { name: 'Reproduce this example' }).click();
+  const comparison = page.locator('#hb-benchmark');
+  await comparison.getByRole('button', { name: 'Run comparison' }).click();
+  await page.locator('#benchmark-results').waitFor();
+  const example = await downloadJSON(comparison.getByRole('button', { name: 'Export JSON' }));
+  assert.deepEqual(example.inputs, { side: 20, padsPerDie: 400, pitch: 24, tolerance: 4, distribution: 'uniform', units: 'µm' });
+  assert.equal(example.agrees, true);
+  assert.equal(example.methods.allPairs.checks, 160000);
+  assert.equal(example.methods.spatialBuckets.checks, 400);
+  await page.selectOption('#benchmark-size', '60');
+  await comparison.getByRole('button', { name: 'Reset', exact: true }).click();
+  assert.equal(await page.locator('#benchmark-size').inputValue(), '20');
+  await page.goto(base + '/research.html?example=unknown#hb-benchmark');
+  assert.equal(await page.locator('#benchmark-size').inputValue(), '40');
+
   await page.goto(base + '/research.html#hybrid-lab');
+  assert.equal(await page.locator('#benchmark-size').inputValue(), '40');
   await page.locator('#offset-x').focus();
   await page.keyboard.press('End');
   assert.equal(await page.locator('#lab-results').innerText(), '0 matched · 30 mismatched');
