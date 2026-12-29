@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 510 405" width="510" height="405">
+  <title>Stacked CMOS image sensor concept</title>
+  <defs>
+    <linearGradient id="edge">
+      <stop stop-color="#134a6a"/><stop offset=".21" stop-color="#4488a1"/><stop offset=".495" stop-color="#143a56"/>
+      <stop offset=".5" stop-color="#112e46"/><stop offset=".8" stop-color="#245a72"/><stop offset="1" stop-color="#0d364f"/>
+    </linearGradient>
+    <linearGradient id="silicon" x2="1" y2="1">
+      <stop stop-color="#255470"/><stop offset=".45" stop-color="#123453"/><stop offset="1" stop-color="#396e81"/>
+    </linearGradient>
+    <linearGradient id="iridescent" x1="0" x2="1" y1=".9" y2=".1">
+      <stop stop-color="#5caeeb" stop-opacity=".3"/><stop offset=".25" stop-color="#032450" stop-opacity=".4"/>
+      <stop offset=".48" stop-color="#49d7d4" stop-opacity=".3"/><stop offset=".62" stop-color="#fff" stop-opacity=".38"/>
+      <stop offset=".76" stop-color="#4273bf" stop-opacity=".32"/><stop offset="1" stop-color="#083752" stop-opacity=".25"/>
+    </linearGradient>
+    <radialGradient id="shade"><stop stop-color="#072945" stop-opacity=".42"/><stop offset="1" stop-color="#17415d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lens" cx=".28" cy=".2" r=".92">
+      <stop stop-color="#e1ffff" stop-opacity=".8"/><stop offset=".4" stop-color="#c1ffff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#05243d" stop-opacity=".6"/>
+    </radialGradient>
+    <pattern id="array" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#062740"/>
+      <rect width="4.6" height="4.6" rx=".8" fill="#2fc5b9"/>
+      <rect x="5" y="5" width="4.6" height="4.6" rx=".8" fill="#4dd8b9"/>
+      <rect y="5" width="4.6" height="4.6" rx=".8" fill="#348fc9"/>
+      <rect x="5" width="4.6" height="4.6" rx=".8" fill="#6077c8"/>
+      <g fill="url(#lens)"><circle cx="2.3" cy="2.3" r="2.3"/><circle cx="7.3" cy="2.3" r="2.3"/><circle cx="2.3" cy="7.3" r="2.3"/><circle cx="7.3" cy="7.3" r="2.3"/></g>
+    </pattern>
+    <pattern id="landings" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="5.6" height="5.6" rx=".8" fill="#d68544" stroke="#ffe0ad" stroke-width=".6"/>
+      <path d="M1 6V1H6" fill="none" stroke="#fff4d8" stroke-width=".7"/>
+    </pattern>
+    <pattern id="cells" width="15" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 1h15M0 4h15M0 7h15M0 10h15M0 13h15" stroke="#88cede" opacity=".65"/>
+      <path d="M2 0v5h6v5h5v6M4 16v-3h4" fill="none" stroke="#74a3c6"/>
+    </pattern>
+    <pattern id="pads" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="4.5" height="4.5" fill="#f3c996"/>
+    </pattern>
+    <g id="wafer">
+      <path d="M45 94v18l210 94.5L465 112V94Z" fill="url(#edge)" stroke="#174257"/>
+      <path d="M45 99l210 94.5L465 99" stroke="#83e9e9" opacity=".7" fill="none"/>
+      <path d="M45 108l210 94.5L465 108" stroke="#041927" opacity=".65" fill="none"/>
+      <path d="M45 94.5 255 0l210 94.5L255 189Z" fill="url(#silicon)" stroke="#87cbd7"/>
+    </g>
+    <g id="bank">
+      <path d="M0 0h38v38H0ZM42 0h38v38H42ZM0 42h38v38H0ZM42 42h38v38H42Z" fill="url(#cells)" stroke="#6597b6" stroke-width=".7"/>
+      <rect x="4" y="4" width="72" height="72" fill="url(#landings)"/>
+    </g>
+  </defs>
+  <ellipse cx="255" cy="320" rx="252" ry="78" fill="url(#shade)"/>
+  <g transform="translate(0 155)">
+    <use xlink:href="#wafer"/>
+    <g transform="matrix(1 .45 -1 .45 255 0)">
+      <rect x="4" y="4" width="202" height="202" fill="none" stroke="#71b4ca"/>
+      <path d="M13 13H197V197H13Z M20 20V190H190V20Z" fill="url(#pads)" fill-rule="evenodd"/>
+      <path d="M8 8H202V202H8ZM11 11H199V199H11ZM21 21H189V189H21ZM104 20V190M107 20V190M21 104H189M21 107H189" stroke="#efa766" stroke-width=".8" fill="none"/>
+      <use xlink:href="#bank" x="23" y="23"/><use xlink:href="#bank" x="108" y="23"/>
+      <use xlink:href="#bank" x="23" y="108"/><use xlink:href="#bank" x="108" y="108"/>
+    </g>
+  </g>
+  <path d="M45 145v103m420-103v103M255 237v105M150 193v102m210-102v102" stroke="#4699a4" stroke-dasharray="4 5" opacity=".75"/>
+  <g transform="translate(0 26)">
+    <use xlink:href="#wafer"/>
+    <g transform="matrix(1 .45 -1 .45 255 0)">
+      <path d="M4 4H206V206H4ZM8 8H202V202H8Z" stroke="#accdd5" stroke-width=".85" fill="none"/>
+      <path d="M11 11H199V199H11Z M15 15V195H195V15Z" fill-rule="evenodd" fill="url(#pads)"/>
+      <rect x="15" y="15" width="180" height="180" fill="url(#array)" stroke="#7eead9" stroke-width="1.5"/>
+      <rect width="210" height="210" fill="url(#iridescent)"/>
+    </g>
+  </g>
+</svg>

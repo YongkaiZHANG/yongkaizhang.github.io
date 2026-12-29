@@ -89,6 +89,23 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Collapse sidebar' }).getAttribute('aria-expanded'), 'true');
   await page.locator('.sidebar a[href="#projects"]').click();
   await page.locator('.sidebar a[href="#projects"][aria-current]').waitFor();
+  await page.setViewportSize({ width: 390, height: 840 });
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await menu.waitFor();
+  assert.equal(await page.locator('#sidebar-nav').isVisible(), false);
+  await menu.click();
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('#sidebar-nav a:first-child').evaluate(a => a === document.activeElement));
+  await page.keyboard.press('Escape');
+  assert.ok(await menu.evaluate(button => button === document.activeElement));
+  await menu.click();
+  await page.locator('#sidebar-nav a[href="#tools"]').click();
+  await page.locator('#sidebar-nav').waitFor({ state: 'hidden' });
+  assert.ok(await page.evaluate(() => document.querySelector('#tools').getBoundingClientRect().top >=
+    document.querySelector('.sidebar').getBoundingClientRect().bottom));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole('button', { name: 'Collapse sidebar' }).waitFor();
+  assert.ok(await page.locator('#sidebar-nav').isVisible());
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await page.goto(base + '/experiments.html');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');

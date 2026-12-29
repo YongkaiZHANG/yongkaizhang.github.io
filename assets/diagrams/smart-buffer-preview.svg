@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 144" stroke-linecap="round" stroke-linejoin="round">
+  <defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".85" fill="#6599b3" opacity=".38"/></pattern></defs>
+  <rect width="320" height="144" fill="url(#grid)"/>
+  <path d="M51 36H96m20 0H269" stroke="#225878" fill="none" stroke-width="2"/>
+  <path d="M96 26l20 10-20 10Z" stroke="#008881" fill="#a2e3db" stroke-width="2"/>
+  <circle cx="51" cy="36" r="4" stroke="#225878" fill="white" stroke-width="2"/>
+  <circle cx="269" cy="36" r="4" stroke="#225878" fill="#225878" stroke-width="2"/>
+  <path d="M51 60H129m20 0H269" stroke="#225878" fill="none" stroke-width="2"/>
+  <path d="M129 50l20 10-20 10Z" stroke="#008881" fill="#a2e3db" stroke-width="2"/>
+  <circle cx="51" cy="60" r="4" stroke="#225878" fill="white" stroke-width="2"/>
+  <circle cx="269" cy="60" r="4" stroke="#225878" fill="#225878" stroke-width="2"/>
+  <path d="M51 84H162m20 0H269" stroke="#225878" fill="none" stroke-width="2"/>
+  <path d="M162 74l20 10-20 10Z" stroke="#008881" fill="#a2e3db" stroke-width="2"/>
+  <circle cx="51" cy="84" r="4" stroke="#225878" fill="white" stroke-width="2"/>
+  <circle cx="269" cy="84" r="4" stroke="#225878" fill="#225878" stroke-width="2"/>
+  <path d="M51 108H195m20 0H269" stroke="#225878" fill="none" stroke-width="2"/>
+  <path d="M195 98l20 10-20 10Z" stroke="#008881" fill="#a2e3db" stroke-width="2"/>
+  <circle cx="51" cy="108" r="4" stroke="#225878" fill="white" stroke-width="2"/>
+  <circle cx="269" cy="108" r="4" stroke="#225878" fill="#225878" stroke-width="2"/>
+</svg>
