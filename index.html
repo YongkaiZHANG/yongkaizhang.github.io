@@ -23,10 +23,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=57d93b72d7d995f5">
-  <script src="main.js?v=dac09baf1c9d3eb9" defer></script>
+  <link rel="stylesheet" href="style.css?v=a5c0573bf19022c7">
+  <script src="main.js?v=f39eba932b9b5184" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/", "jobTitle": "Analog IC Layout Engineer", "alumniOf": {"@type": "CollegeOrUniversity", "name": "KU Leuven"}, "knowsAbout": ["Analog IC layout", "CMOS image sensors", "Electronic design automation", "Cadence SKILL"], "sameAs": ["https://github.com/YongkaiZHANG", "https://be.linkedin.com/in/yongkai-zhang-429627239"]}}</script>
-  <link rel="stylesheet" href="portfolio-editorial.css?v=cd3103961f8f7428">
+  <link rel="stylesheet" href="portfolio-editorial.css?v=494586be5dec025a">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -53,35 +53,44 @@
     </aside>
     <main id="main" tabindex="-1">
       <header class="hero editorial-hero home-intro" id="home">
-        <h1>Yongkai Zhang</h1>
-        <p class="hero-role">CMOS image sensor (CIS) and analog IC layout</p>
-        <p class="hero-intro">I work on top-level mixed-signal integration. My public examples cover die-to-die pad alignment, constrained placement and power delivery to placed IP blocks.</p>
-        <div class="actions"><a class="primary" href="#projects">Explore projects</a><a class="secondary" href="#tools">Use tools</a><a class="secondary" href="about.html#cv">View CV</a></div>
-        <ul class="home-credentials" aria-label="Engineering profile"><li>Analog IC layout at OMNIVISION</li><li>Master’s in Electronics and ICT Engineering Technology, KU Leuven</li></ul>
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>Analog IC Layout Engineer</p>
+          <h1>Yongkai Zhang</h1>
+          <p class="hero-intro">I work on top-level integration for CMOS image sensors and build EDA tools for layout automation and physical verification.</p>
+          <div class="actions">
+            <a class="primary" href="#projects">Explore projects <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+            <a class="secondary" href="about.html#cv"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>View CV</a>
+          </div>
+          <ul class="home-credentials" aria-label="Engineering profile">
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V3h12v18m0-12h5v12M2 21h20M8 7h4m-4 4h4m-4 4h4"/></svg>OMNIVISION</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/></svg>MSc · KU Leuven</li>
+          </ul>
+        </div>
+        <img class="sensor-stack" src="assets/diagrams/sensor-stack.svg" width="510" height="405" alt="Conceptual view of a pixel die above a logic die with copper hybrid-bond pads.">
       </header>
       <section class="home-section" id="projects" aria-labelledby="projects-title">
         <div class="section-header"><h2 id="projects-title">Engineering projects</h2></div>
         <div class="case-gallery">
           <article class="case-preview">
-            <h3><a href="projects/hybrid-bond.html"><img src="assets/diagrams/hybrid-bond.svg" width="640" height="320" alt="" loading="lazy"><span>Hybrid Bond Verification</span></a></h3>
+            <h3><a href="projects/hybrid-bond.html"><img src="assets/diagrams/hybrid-bond-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Hybrid Bond Checks</span></a></h3>
             <p>Check transformed pad centers against a radial tolerance and flag ambiguous pairings.</p>
           </article>
           <article class="case-preview">
-            <h3><a href="projects/smart-buffer.html"><img src="assets/diagrams/smart-buffer.svg" width="640" height="320" alt="" loading="lazy"><span>Smart Buffer Inserter</span></a></h3>
+            <h3><a href="projects/smart-buffer.html"><img src="assets/diagrams/smart-buffer-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Smart Buffer Inserter</span></a></h3>
             <p>Assign ordered bus bits to accessible sites and check the net split at each buffer.</p>
           </article>
           <article class="case-preview">
-            <h3><a href="projects/release-automation.html"><img src="assets/diagrams/release-automation.svg" width="640" height="320" alt="" loading="lazy"><span>Release Automation</span></a></h3>
+            <h3><a href="projects/release-automation.html"><img src="assets/diagrams/release-automation-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Release Automation</span></a></h3>
             <p>Detect stale DRC and LVS reports after a layout change or interrupted run.</p>
           </article>
           <article class="case-preview">
-            <h3><a href="projects/pin-placement.html"><img src="assets/diagrams/pin-placement.svg" width="640" height="320" alt="" loading="lazy"><span>Pin Placement Automation</span></a></h3>
+            <h3><a href="projects/pin-placement.html"><img src="assets/diagrams/pin-placement-preview.svg" width="320" height="144" alt="" loading="lazy"><span>Pin Placement</span></a></h3>
             <p>Derive legal pin pitch and test whether a bus fits between blocked intervals.</p>
           </article>
         </div>
       </section>
       <section id="tools" aria-labelledby="tools-title">
-        <div class="section-header"><h2 id="tools-title">Tools I’ve built</h2></div>
+        <div class="section-header"><h2 id="tools-title">EDA tools</h2></div>
         <div class="tool-grid">
           <article class="tool-card pixel">
             <div class="art"><canvas data-art="pixels" aria-hidden="true"></canvas></div>
@@ -135,7 +144,7 @@
         </div>
       </section>
       <section class="glass-panel home-contact" id="about">
-        <div><h2>About and contact</h2><p>My experience, education, and public CV are available on the About page.</p></div>
+        <div><h2>Contact</h2><p>Connect with me on LinkedIn or explore my work on GitHub.</p></div>
         <div class="actions">
           <a class="secondary" href="about.html">About / CV</a>
           <a class="secondary" href="https://github.com/YongkaiZHANG">GitHub</a>

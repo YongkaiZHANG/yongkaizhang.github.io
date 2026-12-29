@@ -48,13 +48,42 @@ themeButton.addEventListener('click', () => {
 });
 updateThemeLabel();
 
-collapseButton.addEventListener('click', () => {
-  const compact = shell.classList.toggle('compact');
-  const label = compact ? 'Expand sidebar' : 'Collapse sidebar';
-  collapseButton.setAttribute('aria-expanded', String(!compact));
+const mobileNav = matchMedia('(max-width: 700px)');
+const sidebar = collapseButton.closest('.sidebar');
+let menuOpen = false;
+
+function syncNavigation() {
+  const expanded = mobileNav.matches ? menuOpen : !shell.classList.contains('compact');
+  const label = mobileNav.matches
+    ? (expanded ? 'Close navigation' : 'Open navigation')
+    : (expanded ? 'Collapse sidebar' : 'Expand sidebar');
+  collapseButton.setAttribute('aria-expanded', String(expanded));
   collapseButton.setAttribute('aria-label', label);
   collapseButton.title = label;
+}
+
+function closeMenu() {
+  menuOpen = false;
+  syncNavigation();
+}
+
+collapseButton.addEventListener('click', () => {
+  if (mobileNav.matches) menuOpen = !menuOpen;
+  else shell.classList.toggle('compact');
+  syncNavigation();
 });
+mobileNav.addEventListener('change', closeMenu);
+document.addEventListener('click', event => {
+  if (menuOpen && (!sidebar.contains(event.target) || event.target.closest('a'))) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (menuOpen && event.key === 'Escape') {
+    closeMenu();
+    collapseButton.focus();
+  }
+});
+syncNavigation();
+sidebar.classList.add('menu-ready');
 
 function highlightSection() {
   if (!document.getElementById('home')) return;
@@ -75,7 +104,7 @@ const artworks = {
       for (let col = 0; col < 12; col++) {
         const x = 26 + col * 26;
         const y = 16 + row * 22;
-        ctx.fillStyle = ['#e68d5a', '#b7593b', '#a96f58', '#764838'][(col * 5 + row * 3) % 4];
+        ctx.fillStyle = ['#60c8c0', '#3c879f', '#28708b', '#25536c'][(col * 5 + row * 3) % 4];
         if (row === 3 || col === 6) ctx.fillStyle = '#ffc08b';
         rectangle(ctx, x, y, 18, 14, 3, true);
         ctx.fillStyle = '#fff2db36';
@@ -112,18 +141,18 @@ const artworks = {
     }
   },
   skills(ctx) {
-    ctx.fillStyle = '#312732';
-    ctx.strokeStyle = '#c391b180';
+    ctx.fillStyle = '#14243a';
+    ctx.strokeStyle = '#85bce580';
     rectangle(ctx, 57, 14, 246, 145, 8, true);
     rectangle(ctx, 57, 14, 246, 145, 8);
-    ctx.fillStyle = '#4d3647';
+    ctx.fillStyle = '#243b58';
     ctx.fillRect(58, 38, 244, 1);
     ctx.font = '600 9px monospace';
-    ctx.fillStyle = '#e3bcd6';
+    ctx.fillStyle = '#bcdaf2';
     ctx.fillText('layout.il', 75, 30);
     ctx.font = '10px monospace';
     const lines = [
-      ['procedure(drawArray(rows cols)', '#f0a6c2'],
+      ['procedure(drawArray(rows cols)', '#83dce4'],
       ['  for(row 0 rows-1', '#e7ca92'],
       ['    for(col 0 cols-1', '#e7ca92'],
       ['      placePixel(row col)', '#b6cfb1'],
@@ -159,9 +188,9 @@ function drawArtwork(canvas) {
   ctx.scale(density, density);
   const kind = canvas.dataset.art;
   const palette = {
-    pixels: ['#573022', '#291e1d', '#ffd4ad20'],
-    floorplan: ['#334c49', '#1d292d', '#c5eadd24'],
-    skills: ['#4e3947', '#27232f', '#e7abcf22']
+    pixels: ['#174960', '#0c2338', '#a5d8ff20'],
+    floorplan: ['#1a4c55', '#0f2931', '#c5eadd24'],
+    skills: ['#304463', '#151f32', '#e7abcf22']
   }[kind];
   const background = ctx.createLinearGradient(0, 0, width, height);
   background.addColorStop(0, palette[0]);
