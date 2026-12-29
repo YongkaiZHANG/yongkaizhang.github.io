@@ -89,6 +89,36 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Collapse sidebar' }).getAttribute('aria-expanded'), 'true');
   await page.locator('.sidebar a[href="#projects"]').click();
   await page.locator('.sidebar a[href="#projects"][aria-current]').waitFor();
+  // Measure the rendered squares, independently of the caption and CSS transform.
+  const checkPads = async (area, dx, dy) => {
+    const pads = await page.locator('.pair > rect, .pair > .moving rect, .pair [clip-path] rect')
+      .evaluateAll(rects => rects.map(rect => {
+        const { a, b, c, d, e, f } = rect.getScreenCTM();
+        return [a, b, c, d, e, f];
+      }));
+    const [fixed, moving, hatch] = pads;
+    const near = (x, y) => assert.ok(Math.abs(x - y) < 0.001, x + ' vs ' + y);
+    moving.forEach((v, i) => near(v, hatch[i]));
+    for (const [a, b, c, d] of pads) {
+      near(b, 0);
+      near(c, 0);
+      near(a, d);
+      near(a, fixed[0]);
+    }
+    const scale = 25 * fixed[0];
+    const x = (moving[4] - fixed[4]) / scale;
+    const y = (fixed[5] - moving[5]) / scale;
+    near(x, dx);
+    near(y, dy);
+    near((6 - x) * (6 - y), area);
+    assert.equal(await page.locator('.alignment strong:visible').innerText(), area + ' µm²');
+  };
+  await checkPads(12, 4, 0);
+  await page.getByRole('radio', { name: 'Horizontal' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await checkPads(10.08, 2.4, 3.2);
+  await page.keyboard.press('ArrowLeft');
+  await checkPads(12, 4, 0);
   await page.setViewportSize({ width: 390, height: 840 });
   const menu = page.getByRole('button', { name: 'Open navigation' });
   await menu.waitFor();
@@ -250,7 +280,7 @@ try {
     const accessibilityPages = [
       { width: 1440, paths: ['/', '/about.html', '/research.html', '/experiments.html', '/notes.html',
         '/projects/pixel-array.html', '/articles/hybrid-bond-scale.html', researchSeries] },
-      { width: 390, paths: ['/projects/hybrid-bond.html', '/projects/smart-buffer.html',
+      { width: 390, paths: ['/', '/projects/hybrid-bond.html', '/projects/smart-buffer.html',
         '/projects/pin-placement.html', '/projects/release-automation.html', '/articles/corner-stitching-drc.html',
         '/articles/analog-layout-automation.html', '/articles/hybrid-bond-scale.html', researchSeries] }
     ];

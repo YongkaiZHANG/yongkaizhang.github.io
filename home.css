@@ -1,0 +1,148 @@
+/* Portfolio front page */
+body { font-family: "Instrument Sans", system-ui, sans-serif; }
+:root[data-theme="light"] {
+  --wallpaper: linear-gradient(165deg, #f8fafc, #eaf1f8);
+  --text: #101e2d;
+  --muted: #435367;
+  --accent: #005eb8;
+  --button: #0065cb;
+}
+nav a, .theme-switch { font-size: .98rem; font-weight: 500; }
+main { container-type: inline-size; }
+main > section { margin-top: clamp(44px, 6cqw, 80px); }
+main p { margin: 1em 0; color: var(--muted); font-size: clamp(1rem, 1.8cqw, 1.23rem); line-height: 1.48; }
+main a:not(.ts-button) { color: var(--accent); font-weight: 590; }
+main a:hover { text-decoration: underline; text-underline-offset: .2em; }
+main h2 { font-size: clamp(1.9rem, 4.3cqw, 3.25rem); letter-spacing: -.045em; line-height: 1.08; }
+main h3 { margin: 0; font-size: clamp(1.23rem, 2.45cqw, 1.85rem); }
+main figure { margin: 0; }
+main img { display: block; width: 100%; height: auto; }
+main .actions { justify-content: center; gap: 1.55rem; }
+.actions a, section > div > a { display: inline-flex; min-height: 44px; align-items: center; }
+.ts-button {
+  background: var(--button); color: var(--button-text); border-radius: 30px;
+  padding: .65rem 1.4rem; font-weight: 560; transition: filter .2s ease;
+}
+.ts-button:hover { filter: brightness(1.1); text-decoration: none; }
+.ts-register, #about {
+  padding: clamp(28px, 5cqw, 65px) 5% 1%;
+  background: linear-gradient(175deg, var(--panel) 26%, transparent), var(--hero-shade);
+  border-radius: 28px;
+  text-align: center;
+}
+.ts-register .ts-title { font-stretch: 102%; margin: 0; font-size: clamp(1.85rem, 7.4cqw, 5.85rem); font-weight: 635; line-height: .99; letter-spacing: -.024em; }
+.ts-register p {
+  margin: .55em auto 1em;
+  font-size: clamp(1.1rem, 2.32cqw, 1.7rem);
+  font-weight: 500; letter-spacing: -.02em; line-height: 1.3;
+  max-width: 40ch; text-wrap: balance;
+}
+.stack { position: relative; margin: 1.2rem auto 0; width: clamp(590px, 83svh, 100%); }
+.stack img { width: 68%; margin: auto; }
+.stack span { position: absolute; font-size: clamp(.88rem, 1.6cqw, 1.18rem); font-weight: 570; }
+.stack span:first-child { left: 0; top: 21%; }
+.stack span:last-child { right: 0; top: 69%; }
+.stack span::after {
+  content: ""; height: 1px; background: currentColor;
+  position: absolute; top: 50%; width: clamp(74px, 12svh, 12cqw); opacity: .65;
+}
+.stack span:first-child::after { left: calc(100% + .6rem); }
+.stack span:last-child::after { right: calc(100% + .6rem); }
+.feature, .search, #research-notes, .tool-row {
+  display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5cqw;
+}
+.feature { padding: clamp(22px, 5cqw, 64px); border-radius: 28px; background: #10263a; color: #fff; }
+.feature p { color: #cfdfec; }
+.feature a:not(.ts-button) { color: #83d8ff; }
+.alignment fieldset {
+  margin: 0 0 .4rem; padding: 4px; background: #061827; border: 0; border-radius: 14px;
+  display: flex; width: fit-content; min-width: 0;
+}
+.alignment legend { position: absolute; clip-path: inset(50%); }
+.alignment label { position: relative; padding: 0 1.1em; line-height: 44px; border-radius: 11px; cursor: pointer; }
+.alignment label:hover { background: #183958; }
+.alignment label:has(:checked) { background: #fff; color: #14283a; font-weight: 620; }
+.alignment label:focus-within { outline: 2px solid #90ddff; outline-offset: 3px; }
+.alignment input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.alignment figure { text-align: center; }
+.alignment svg { display: block; width: 100%; max-height: 330px; }
+.alignment figcaption { color: #c1d9e8; font-variant-numeric: tabular-nums; }
+.alignment strong { display: block; font-size: clamp(1.65rem, 3cqw, 2.25rem); color: white; }
+.alignment .horizontal, .alignment:has([value="diagonal"]:checked) .diagonal { display: block; }
+.alignment .diagonal, .alignment:has([value="diagonal"]:checked) .horizontal { display: none; }
+/* Rotate the displacement vector while keeping both squares parallel to the axes.
+   25 SVG units per micrometre, atan(3.2 / 2.4) = 53.1301 degrees. */
+.alignment { --angle: 0deg; }
+.alignment:has([value="diagonal"]:checked) { --angle: -53.130102deg; }
+.pair { transform: rotate(var(--angle)) translateX(-50px); }
+.pair > rect, .pair > g[clip-path] { transform: rotate(calc(-1 * var(--angle))); }
+.pair > .moving { transform: translateX(100px) rotate(calc(-1 * var(--angle))); }
+.pair [clip-path] .moving { transform: rotate(var(--angle)) translateX(100px) rotate(calc(-1 * var(--angle))); }
+@media (prefers-reduced-motion: no-preference) {
+  .pair, .pair rect, .pair g { transition: transform .42s ease-in-out; }
+}
+.search, #research-notes { padding-inline: 3cqw; }
+.search { display: block; text-align: center; }
+.search p { max-width: 66ch; margin: 1rem auto; text-wrap: pretty; }
+.search strong { display: block; font-size: clamp(2.2rem, 6.4cqw, 4.8rem); line-height: 1.15; color: var(--accent); letter-spacing: -.05em; }
+.project-row img { background: #e0eff8; border-radius: 14px; }
+.search h2 { font-size: clamp(1.65rem, 3cqw, 2.35rem); }
+.project-list, .tool-grid { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 1rem; }
+.project-row { padding-block: 1.2rem; position: relative; display: grid; grid-template-columns: 56% 40%; gap: 4%; align-items: center; }
+.project-row h3 a { display: grid; grid-template-columns: 39% 54%; gap: 7%; align-items: center; }
+.project-row a::after { content: ""; position: absolute; inset: 0; }
+.project-row a:focus-visible { outline: none; }
+.project-row a:focus-visible::after { outline: 2px solid var(--accent); }
+.project-row p { margin: 0; pointer-events: none; }
+.tool-row { grid-template-columns: 34% 1fr; padding: 1.6rem 0; }
+.tool-row .art { margin: 0; height: auto; aspect-ratio: 2; }
+.tool-row canvas { position: absolute; inset: 0; }
+.tool-row .card-content { padding: 0; }
+.tool-row .card-content p { margin: .5rem 0; font-size: 1.04rem; }
+.tool-row .card-actions { gap: 0 1.2rem; }
+.tool-row .tool-link, .tool-row .text-link { box-shadow: none; border: none; background: none; padding: 0; font-size: 1rem; text-decoration: none; }
+.tool-row a:hover { text-decoration: underline; }
+#research-notes { grid-template-columns: 36% 1fr; }
+#research-notes a { display: flex; align-items: center; padding: .65rem 0; min-height: 44px; }
+#research-notes li { padding: 0; }
+#about { padding-bottom: 5cqw; }
+#about p { max-width: 60ch; margin: 1em auto 1.5em; text-wrap: pretty; }
+@container (max-width: 780px) {
+  .feature, .search, #research-notes { grid-template-columns: 1fr; }
+  .feature img { max-width: 410px; margin: auto; }
+  .power img { order: 2; }
+  .project-row { display: block; }
+  .project-row h3 a { grid-template-columns: 32% 1fr; }
+  .project-row p { margin: .7rem 0 0; }
+  .stack { width: 100%; }
+  .stack span { position: static; }
+  .stack span::after { display: none; }
+  .stack span:first-child::after { content: " above "; display: inline; position: static; background: none; opacity: 1; }
+  .stack span:last-child { text-transform: lowercase; }
+  .stack img { width: min(100%, 375px); }
+  .stack figcaption { color: var(--muted); padding-bottom: 1rem; }
+  .alignment label { font-size: .94rem; padding: 0 .8em; }
+  .ts-register .ts-title { font-size: 9.2cqw; }
+}
+@container (max-width: 580px) {
+  .tool-row { grid-template-columns: 1fr; gap: 1.1rem; }
+  .tool-row .art { aspect-ratio: 2.5; }
+  .actions { gap: 1rem; }
+  .ts-button { padding-inline: 1rem; }
+  .stack { margin-top: .75rem; }
+  .ts-register p { font-size: 1rem; }
+  .alignment fieldset { margin-inline: auto; }
+  .feature, .ts-register, #about { border-radius: 19px; }
+}
+/* Large default fonts and narrow screens */
+main, .feature > *, .tool-row > *, .project-row *, .card-actions { min-width: 0; overflow-wrap: anywhere; }
+.alignment fieldset { max-width: 100%; flex-wrap: wrap; }
+.alignment label { flex: auto; text-align: center; }
+@media (max-width: 700px) {
+  .identity { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+  .identity-text small { font-size: min(.8rem, 3.6vw); }
+  .identity-text strong { font-size: min(.96rem, 4vw); }
+  .monogram { font-size: min(.82rem, 4vw); }
+  .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sidebar nav a { overflow-wrap: anywhere; }
+}

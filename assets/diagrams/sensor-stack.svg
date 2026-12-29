@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 510 405" width="510" height="405">
   <title>Stacked CMOS image sensor concept</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .pixel { animation: lift 900ms cubic-bezier(.2,.7,.25,1) both; }
+      @keyframes lift { from { transform: translateY(122px); } to { transform: translateY(26px); } }
+    }
+  </style>
   <defs>
     <linearGradient id="edge">
       <stop stop-color="#134a6a"/><stop offset=".21" stop-color="#4488a1"/><stop offset=".495" stop-color="#143a56"/>
@@ -60,7 +66,7 @@
     </g>
   </g>
   <path d="M45 145v103m420-103v103M255 237v105M150 193v102m210-102v102" stroke="#4699a4" stroke-dasharray="4 5" opacity=".75"/>
-  <g transform="translate(0 26)">
+  <g class="pixel" transform="translate(0 26)">
     <use xlink:href="#wafer"/>
     <g transform="matrix(1 .45 -1 .45 255 0)">
       <path d="M4 4H206V206H4ZM8 8H202V202H8Z" stroke="#accdd5" stroke-width=".85" fill="none"/>
