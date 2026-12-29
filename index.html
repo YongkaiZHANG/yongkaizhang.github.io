@@ -24,10 +24,10 @@
   <meta property="og:url" content="https://yongkaizhang.github.io/">
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css?v=a5c0573bf19022c7">
-  <script src="main.js?v=f39eba932b9b5184" defer></script>
+  <script src="main.js?v=c05fbefd12258463" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/", "jobTitle": "Analog IC Layout Engineer", "alumniOf": {"@type": "CollegeOrUniversity", "name": "KU Leuven"}, "knowsAbout": ["Analog IC layout", "CMOS image sensors", "Electronic design automation", "Cadence SKILL"], "sameAs": ["https://github.com/YongkaiZHANG", "https://be.linkedin.com/in/yongkai-zhang-429627239"]}}</script>
   <link rel="stylesheet" href="assets/type/font.css?v=df829212f4d9f70b">
-  <link rel="stylesheet" href="home.css?v=cc3b28f578360b0a">
+  <link rel="stylesheet" href="home.css?v=91a9421cfd78a51c">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -55,7 +55,7 @@
     <main id="main" tabindex="-1">
       <header class="ts-register" id="home">
         <h1 class="ts-title">Yongkai Zhang</h1>
-        <p>Analog IC layout engineer specializing in CMOS image sensors and design automation.</p>
+        <p>At OMNIVISION, I worked on top-level ASIC and pixel layouts for CMOS image sensors.</p>
         <div class="actions">
           <a class="ts-button" href="#projects">Explore projects</a>
           <a href="about.html#cv">View CV</a>
@@ -65,7 +65,12 @@
           <figcaption><span>Pixel die</span><span>Logic die</span></figcaption>
         </figure>
       </header>
-      <section id="projects" class="feature alignment" aria-labelledby="projects-title">
+      <div id="projects" class="project-nav" role="navigation" aria-label="Project topics">
+        <a href="#hybrid-bonding">Hybrid bonding</a>
+        <a href="#layout-automation">Layout automation</a>
+        <a href="#power-delivery">Power delivery</a>
+      </div>
+      <section id="hybrid-bonding" class="feature alignment" aria-labelledby="projects-title">
         <div>
           <h2 id="projects-title">Same distance.<br>Different overlap.</h2>
           <p>How much do two hybrid-bond pads overlap? In this example, the centers stay 4 µm apart. Change the direction of the offset to see how the shared area changes for two 6 µm squares.</p>
@@ -108,11 +113,11 @@
         <div>
           <h2 id="search-title">Finding the matching pad</h2>
           <p><strong>160,000 to 400 checks</strong></p>
-          <p>For a regular array of 400 pads per die at 24 µm pitch, spatial buckets reduce the number of candidate pairs tested at a 4 µm tolerance. If all pads coincide, both methods still check all 160,000 pairs.</p>
-          <a href="research.html#hb-benchmark">Run the benchmark</a>
+          <p>This example uses 400 pads per die on a grid with slight position jitter, a 24&nbsp;µm pitch and a 4&nbsp;µm tolerance. Spatial buckets skip distant pairs. If all pads coincide, both methods still check all 160,000 pairs.</p>
+          <a href="research.html?example=grid-400#hb-benchmark">Reproduce this example</a>
         </div>
       </section>
-      <section aria-labelledby="layout-title">
+      <section id="layout-automation" aria-labelledby="layout-title">
         <h2 id="layout-title">Layout automation</h2>
         <div class="project-list">
           <article class="project-row">
@@ -129,7 +134,7 @@
           </article>
         </div>
       </section>
-      <section class="feature power" aria-labelledby="featured-research">
+      <section id="power-delivery" class="feature power" aria-labelledby="featured-research">
         <img src="research/adaptive-power-grid/tt03/access.svg" width="480" height="384" loading="lazy" alt="Only two of four met4 and met5 crossings have via4 connections.">
         <div>
           <h2 id="featured-research">Four crossings.<br>Two connections.</h2>
@@ -182,7 +187,7 @@
       </section>
       <section id="about">
         <h2>Experience and contact</h2>
-        <p>At OMNIVISION in Mechelen, I worked on ASIC and pixel top-level layouts for CMOS image sensors. I hold a master’s in Electronics and ICT Engineering Technology from KU Leuven.</p>
+        <p>I build EDA tools for layout automation and physical verification. I hold a master’s in Electronics and ICT Engineering Technology from KU Leuven.</p>
         <div class="actions">
           <a class="ts-button" href="about.html">About and CV</a>
           <a href="https://github.com/YongkaiZHANG">GitHub</a>
