@@ -20,6 +20,18 @@ The browser models use `experiments/models.mjs`, `experiments/fixtures.mjs`, and
 
 Only public or synthetic inputs belong in the repository. Keep case-study examples free of employer data and confirm professional claims before updating the profile or CV.
 
+## Public CV
+
+The About / CV page (`about.html`) and the downloadable `cv.pdf` use the same professional content: experience, toolkit, education, languages and selected independent projects. The page publishes the email address but not the phone number.
+
+`cv.pdf` is generated from `scripts/cv-template.html.tpl` so the browser page and PDF stay in sync. After `npm ci`, run:
+
+```sh
+node scripts/build_cv.mjs
+```
+
+The script writes `cv.pdf` and refreshes the `cv.pdf?v=` hash in `about.html`. Edit the template, not the generated PDF.
+
 ## Browser checks
 
 The test-only dependencies come from `package-lock.json`. GitHub Actions preserves the static checks and model tests and then runs Playwright and axe against a local static server. Failed browser runs retain the server log and any captured screenshot, trace, and error log.

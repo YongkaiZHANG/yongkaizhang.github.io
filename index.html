@@ -23,11 +23,11 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=a5c0573bf19022c7">
-  <script src="main.js?v=c05fbefd12258463" defer></script>
+  <link rel="stylesheet" href="style.css?v=16e835f0a4826218">
+  <script src="main.js?v=7bcf55b298b61d68" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Yongkai Zhang", "url": "https://yongkaizhang.github.io/", "jobTitle": "Analog IC Layout Engineer", "alumniOf": {"@type": "CollegeOrUniversity", "name": "KU Leuven"}, "knowsAbout": ["Analog IC layout", "CMOS image sensors", "Electronic design automation", "Cadence SKILL"], "sameAs": ["https://github.com/YongkaiZHANG", "https://be.linkedin.com/in/yongkai-zhang-429627239"]}}</script>
   <link rel="stylesheet" href="assets/type/font.css?v=df829212f4d9f70b">
-  <link rel="stylesheet" href="home.css?v=91a9421cfd78a51c">
+  <link rel="stylesheet" href="home.css?v=47d9306ffcbea9f5">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +42,7 @@
         <a href="#home" aria-current="location" aria-label="Home" title="Home"><span class="nav-icon home-icon" aria-hidden="true"></span><span class="nav-label">Home</span></a>
         <a href="#projects" aria-label="Projects" title="Projects"><span class="nav-icon projects-icon" aria-hidden="true"></span><span class="nav-label">Projects</span></a>
         <a href="#tools" aria-label="Tools" title="Tools"><span class="nav-icon tools-icon" aria-hidden="true"></span><span class="nav-label">Tools</span></a>
-        <a href="research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
+        <a class="nav-page-start" href="research.html" aria-label="Research &amp; Lab" title="Research &amp; Lab"><span class="nav-icon research-icon" aria-hidden="true"></span><span class="nav-label">Research &amp; Lab</span></a>
         <a href="notes.html" aria-label="Notes" title="Notes"><span class="nav-icon notes-icon" aria-hidden="true"></span><span class="nav-label">Notes</span></a>
         <a href="about.html" aria-label="About / CV" title="About / CV"><span class="nav-icon about-icon" aria-hidden="true"></span><span class="nav-label">About / CV</span></a>
       </nav>
@@ -55,7 +55,7 @@
     <main id="main" tabindex="-1">
       <header class="ts-register" id="home">
         <h1 class="ts-title">Yongkai Zhang</h1>
-        <p>At OMNIVISION, I worked on top-level ASIC and pixel layouts for CMOS image sensors.</p>
+        <p>I build EDA tools for layout automation and physical verification. At OMNIVISION, I worked on top-level ASIC and pixel layouts for CMOS image sensors.</p>
         <div class="actions">
           <a class="ts-button" href="#projects">Explore projects</a>
           <a href="about.html#cv">View CV</a>
@@ -73,12 +73,16 @@
       <section id="hybrid-bonding" class="feature alignment" aria-labelledby="projects-title">
         <div>
           <h2 id="projects-title">Same distance.<br>Different overlap.</h2>
-          <p>How much do two hybrid-bond pads overlap? In this example, the centers stay 4 µm apart. Change the direction of the offset to see how the shared area changes for two 6 µm squares.</p>
+          <p>How much do two hybrid-bond pads overlap? In this example, the centers stay 4&nbsp;µm apart. Change the direction of the offset to see how the shared area changes for two 6&nbsp;µm squares.</p>
           <fieldset>
             <legend>Pad offset</legend>
             <label><input type="radio" name="offset" value="horizontal" checked>Horizontal</label>
             <label><input type="radio" name="offset" value="diagonal">Diagonal</label>
           </fieldset>
+          <div class="pad-readout" aria-live="polite">
+            <span class="horizontal"><strong>12 µm²</strong><span class="pad-meta">Δx = 4 µm, Δy = 0 µm</span></span>
+            <span class="diagonal"><strong>10.08 µm²</strong><span class="pad-meta">Δx = 2.4 µm, Δy = 3.2 µm</span><span class="pad-delta">From horizontal: 12 → 10.08&nbsp;µm² · −16%</span></span>
+          </div>
           <a href="projects/hybrid-bond.html">Read the hybrid bonding study</a>
         </div>
         <figure>
@@ -102,17 +106,17 @@
               </g>
             </g>
           </svg>
-          <figcaption aria-live="polite">
-            <span class="horizontal"><strong>12 µm²</strong>Δx = 4 µm, Δy = 0 µm</span>
-            <span class="diagonal"><strong>10.08 µm²</strong>Δx = 2.4 µm, Δy = 3.2 µm</span>
-            Synthetic pad overlap
-          </figcaption>
+          <figcaption>Synthetic pad overlap</figcaption>
         </figure>
       </section>
       <section class="search" aria-labelledby="search-title">
         <div>
           <h2 id="search-title">Finding the matching pad</h2>
-          <p><strong>160,000 to 400 checks</strong></p>
+          <p class="benchmark-claim">
+            <span class="claim"><span class="claim-label">All-pairs search</span><span class="claim-value"><strong>160,000</strong> <small>checks</small></span></span>
+            <span class="claim-arrow" aria-hidden="true">→</span>
+            <span class="claim"><span class="claim-label">Spatial buckets</span><span class="claim-value"><strong>400</strong> <small>checks</small></span></span>
+          </p>
           <p>This example uses 400 pads per die on a grid with slight position jitter, a 24&nbsp;µm pitch and a 4&nbsp;µm tolerance. Spatial buckets skip distant pairs. If all pads coincide, both methods still check all 160,000 pairs.</p>
           <a href="research.html?example=grid-400#hb-benchmark">Reproduce this example</a>
         </div>
@@ -135,7 +139,10 @@
         </div>
       </section>
       <section id="power-delivery" class="feature power" aria-labelledby="featured-research">
-        <img src="research/adaptive-power-grid/tt03/access.svg" width="480" height="384" loading="lazy" alt="Only two of four met4 and met5 crossings have via4 connections.">
+        <picture>
+          <source media="(max-width: 580px)" srcset="assets/diagrams/power-access-mobile.svg">
+          <img src="research/adaptive-power-grid/tt03/access.svg" width="480" height="384" loading="lazy" alt="Only two of four met4 and met5 crossings have via4 connections.">
+        </picture>
         <div>
           <h2 id="featured-research">Four crossings.<br>Two connections.</h2>
           <p>On the public Tiny Tapeout 3 layout, two met5 power straps cross two met4 columns. The via4 cuts show where current can flow between layers.</p>
@@ -153,7 +160,7 @@
               <p>Configure and visualize silicon pixel arrays, then export the layout for review or reuse.</p>
               <div class="card-actions">
                 <a class="tool-link" href="https://pixelarraygen.zhangyongkai17.workers.dev/" target="_blank" rel="noopener" aria-label="Open tool: Pixel Array Generator (opens in a new tab)">Open tool <span aria-hidden="true" class="external-icon"></span></a>
-                <a class="text-link" href="projects/pixel-array.html#documentation">Documentation</a>
+                <a class="text-link" href="projects/pixel-array.html#documentation" aria-label="Documentation: Pixel Array Generator">Documentation</a>
               </div>
             </div>
           </article>
@@ -161,10 +168,10 @@
             <div class="art"><canvas data-art="floorplan" aria-hidden="true"></canvas></div>
             <div class="card-content">
               <h3>IC Floorplanner</h3>
-              <p>Plan die geometry, place blocks and pad rings, and export layouts as Cadence Virtuoso SKILL.</p>
+              <p>Plan die geometry, place blocks and pad rings, and export layouts as Cadence&nbsp;Virtuoso&nbsp;SKILL.</p>
               <div class="card-actions">
                 <a class="tool-link" href="https://floorplanner.zhangyongkai17.workers.dev/" target="_blank" rel="noopener" aria-label="Open tool: IC Floorplanner (opens in a new tab)">Open tool <span aria-hidden="true" class="external-icon"></span></a>
-                <a class="text-link" href="projects/floorplanner.html#documentation">Documentation</a>
+                <a class="text-link" href="projects/floorplanner.html#documentation" aria-label="Documentation: IC Floorplanner">Documentation</a>
               </div>
             </div>
           </article>
@@ -175,7 +182,7 @@
               <p>Write and debug Cadence Virtuoso SKILL scripts in a browser IDE with lessons and a function reference.</p>
               <div class="card-actions">
                 <a class="tool-link" href="https://skilleditor.zhangyongkai17.workers.dev/" target="_blank" rel="noopener" aria-label="Open tool: SKILL Editor (opens in a new tab)">Open tool <span aria-hidden="true" class="external-icon"></span></a>
-                <a class="text-link" href="projects/skill-editor.html#documentation">Documentation</a>
+                <a class="text-link" href="projects/skill-editor.html#documentation" aria-label="Documentation: SKILL Editor">Documentation</a>
               </div>
             </div>
           </article>
@@ -188,10 +195,10 @@
       <section id="about">
         <h2>Experience and contact</h2>
         <p>I build EDA tools for layout automation and physical verification. I hold a master’s in Electronics and ICT Engineering Technology from KU Leuven.</p>
-        <div class="actions">
-          <a class="ts-button" href="about.html">About and CV</a>
+        <div class="actions about-actions">
+          <a class="ts-button" href="https://be.linkedin.com/in/yongkai-zhang-429627239">Contact on LinkedIn</a>
+          <a href="about.html">About and CV</a>
           <a href="https://github.com/YongkaiZHANG">GitHub</a>
-          <a href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a>
         </div>
       </section>
       <footer class="page-footer">
