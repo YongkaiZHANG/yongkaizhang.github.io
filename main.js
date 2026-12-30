@@ -74,7 +74,18 @@ collapseButton.addEventListener('click', () => {
 });
 mobileNav.addEventListener('change', closeMenu);
 document.addEventListener('click', event => {
-  if (menuOpen && (!sidebar.contains(event.target) || event.target.closest('a'))) closeMenu();
+  if (!menuOpen) return;
+  const navLink = event.target.closest('.sidebar nav a[href^="#"]');
+  if (navLink) {
+    const section = document.getElementById(navLink.getAttribute('href').slice(1));
+    closeMenu();
+    if (!section) return;
+    const target = section.querySelector('h1, h2') || section;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    return;
+  }
+  if (!sidebar.contains(event.target) || event.target.closest('a')) closeMenu();
 });
 document.addEventListener('keydown', event => {
   if (menuOpen && event.key === 'Escape') {
@@ -85,15 +96,48 @@ document.addEventListener('keydown', event => {
 syncNavigation();
 sidebar.classList.add('menu-ready');
 
+// On phones, keep the name out of the sticky bar while the real title is on screen.
+const heroTitle = document.querySelector('#home .ts-title');
+if (heroTitle) {
+  const syncTitle = visible => shell.classList.toggle('title-visible', visible);
+  const titleInView = () => {
+    const rect = heroTitle.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight;
+  };
+  syncTitle(titleInView());
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      syncTitle(entries[entries.length - 1].isIntersecting);
+    }, { threshold: 0 }).observe(heroTitle);
+  } else {
+    addEventListener('scroll', () => syncTitle(titleInView()), { passive: true });
+  }
+}
+
 // Keep the project studies together without adding history entries while scrolling.
 if (document.getElementById('home')) {
-  const sections = ['home', 'projects', 'tools', 'research-notes', 'about']
-    .map(id => document.getElementById(id));
-  let current = navLinks.find(link => link.hasAttribute('aria-current'));
+  const sectionNav = {
+    home: '#home',
+    projects: '#projects',
+    'hybrid-bonding': '#projects',
+    'layout-automation': '#projects',
+    'power-delivery': '#projects',
+    tools: '#tools',
+    'research-notes': 'notes.html',
+    about: 'about.html'
+  };
+  const sections = Object.keys(sectionNav)
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+  const lastSection = sections[sections.length - 1];
+  let current = navLinks.find(link => link.hasAttribute('aria-current')) || null;
   function highlightSection() {
     const marker = Math.max(100, innerHeight * .25);
-    const section = sections.filter(item => item.getBoundingClientRect().top <= marker).pop() || sections[0];
-    const active = navLinks.find(link => link.getAttribute('href') === '#' + section.id);
+    const atBottom = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2;
+    const section = atBottom
+      ? lastSection
+      : sections.filter(item => item.getBoundingClientRect().top <= marker).pop() || sections[0];
+    const active = navLinks.find(link => link.getAttribute('href') === sectionNav[section.id]) || null;
     if (active === current) return;
     for (const link of navLinks) {
       if (link === active) link.setAttribute('aria-current', 'location');

@@ -55,6 +55,8 @@ try {
         if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click();
         assert.equal(await page.locator('h1').count(), 1, path);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px overflow at ' + path);
+        assert.ok(await page.locator('.page-footer a').evaluateAll(links =>
+          links.every(link => link.getBoundingClientRect().height >= 44)), width + 'px footer link target');
         if (path === '/experiments.html' || path === '/research.html') {
           const sizes = await page.locator('.lab-controls .actions button, .benchmark-controls .actions button')
             .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
@@ -83,6 +85,11 @@ try {
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'main');
   assert.equal(await page.locator('#tools .tool-link').count(), 3);
+  assert.equal(await page.getByRole('link', { name: 'Documentation: Pixel Array Generator' }).count(), 1);
+  assert.equal(await page.getByRole('link', { name: 'Documentation: IC Floorplanner' }).count(), 1);
+  assert.equal(await page.getByRole('link', { name: 'Documentation: SKILL Editor' }).count(), 1);
+  assert.match(await page.locator('#home p').innerText(), /^I build EDA tools for layout automation and physical verification\./);
+  assert.match(await page.locator('.benchmark-claim').innerText(), /All-pairs search[\s\S]*160,000[\s\S]*Spatial buckets[\s\S]*400/);
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   assert.equal(await page.getByRole('button', { name: 'Expand sidebar' }).getAttribute('aria-expanded'), 'false');
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
@@ -117,9 +124,15 @@ try {
   await page.getByRole('radio', { name: 'Horizontal' }).focus();
   await page.keyboard.press('ArrowRight');
   await checkPads(10.08, 2.4, 3.2);
+  assert.match(await page.locator('.pad-readout').innerText(), /From horizontal: 12 → 10\.08[\s\S]*−16%/);
   await page.keyboard.press('ArrowLeft');
   await checkPads(12, 4, 0);
   await page.setViewportSize({ width: 390, height: 840 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.identity-text')).clipPath === 'inset(50%)');
+  assert.ok(await page.locator('.page-footer a').evaluate(el => el.getBoundingClientRect().height >= 44));
+  const aboutRows = await page.locator('#about .actions a').evaluateAll(links => links.map(link => Math.round(link.getBoundingClientRect().top)));
+  assert.ok(aboutRows[0] < aboutRows[1] && aboutRows[1] === aboutRows[2], 'narrow contact actions should form two deliberate rows');
   const menu = page.getByRole('button', { name: 'Open navigation' });
   await menu.waitFor();
   assert.equal(await page.locator('#sidebar-nav').isVisible(), false);
@@ -131,6 +144,7 @@ try {
   await menu.click();
   await page.locator('#sidebar-nav a[href="#tools"]').click();
   await page.locator('#sidebar-nav').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.activeElement?.id === 'tools-title');
   assert.ok(await page.evaluate(() => document.querySelector('#tools').getBoundingClientRect().top >=
     document.querySelector('.sidebar').getBoundingClientRect().bottom));
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -176,6 +190,8 @@ try {
   await page.locator('#tools').evaluate(el => el.scrollIntoView());
   await page.locator('#sidebar-nav a[href="#tools"][aria-current]').waitFor();
   assert.equal(new URL(page.url()).hash, '#hybrid-bonding');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.locator('#sidebar-nav a[href="about.html"][aria-current]').waitFor();
   // Hold the module until after the browser has rendered the static form.
   let releaseModule;
   const gate = new Promise(resolve => { releaseModule = resolve; });
@@ -344,6 +360,16 @@ try {
     await page.setViewportSize({ width: 1440, height: 1000 });
   }
   await page.goto(base + '/about.html#cv');
+  assert.equal(await page.locator('h1').innerText(), 'Yongkai Zhang');
+  const aboutText = await page.locator('main').innerText();
+  assert.match(await page.locator('#experience').innerText(), /3 successful tape-outs[\s\S]*1 ECO project/);
+  assert.match(aboutText, /40\s?nm and 65\s?nm/);
+  assert.match(aboutText, /yongkaizhang3@gmail\.com/);
+  assert.match(aboutText, /Chongqing University of Posts and Telecommunications/);
+  assert.match(aboutText, /KU Leuven/);
+  assert.equal(await page.locator('a[href^="tel:"]').count(), 0);
+  assert.equal(aboutText.includes('456385120'), false);
+  assert.ok(await page.locator('a[href="mailto:yongkaizhang3@gmail.com"]').count() >= 1);
   const skills = page.locator('#technical-skills');
   assert.equal(await skills.locator('dt').count(), 5);
   for (const method of ['DRC', 'LVS', 'DC IR drop', 'Spatial hashing', 'A* routing']) {

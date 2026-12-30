@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Yongkai Zhang’s CV and technical skills in CMOS image sensor layout, physical verification, power integrity and EDA automation.">
+  <meta name="description" content="CV of Yongkai Zhang — Analog IC Layout Engineer with experience in ASIC and pixel top-level layout, hybrid bonding, tape-out signoff, physical verification and layout automation.">
   <meta name="theme-color" content="#eff4f8">
   <title>About and CV — Yongkai Zhang</title>
   <script>
@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://yongkaizhang.github.io/about.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="About and CV — Yongkai Zhang">
-  <meta property="og:description" content="Yongkai Zhang’s CV and technical skills in CMOS image sensor layout, physical verification, power integrity and EDA automation.">
+  <meta property="og:description" content="CV of Yongkai Zhang — Analog IC Layout Engineer with experience in ASIC and pixel top-level layout, hybrid bonding, tape-out signoff, physical verification and layout automation.">
   <meta property="og:site_name" content="Yongkai Zhang Engineering Portfolio">
   <meta property="og:image" content="https://yongkaizhang.github.io/assets/portfolio-share.jpg">
   <meta property="og:image:alt" content="Yongkai Zhang, Analog IC layout and EDA automation">
@@ -23,9 +23,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://yongkaizhang.github.io/about.html">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=a5c0573bf19022c7">
-  <script src="main.js?v=c05fbefd12258463" defer></script>
-  <style>@media (max-width: 700px) { #technical-skills { scroll-margin-top: 12rem; } }</style>
+  <link rel="stylesheet" href="style.css?v=16e835f0a4826218">
+  <script src="main.js?v=7bcf55b298b61d68" defer></script>
+  <link rel="stylesheet" href="assets/type/font.css?v=df829212f4d9f70b">
+  <link rel="stylesheet" href="cv.css?v=370e36e187d86a85">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,52 +52,116 @@
       </div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="hero page-hero"><h1>About / CV</h1><p class="hero-intro">Analog IC layout and EDA automation, with a focus on top-level physical design and CMOS image sensors.</p></header>
-      <article class="glass-panel reading" id="cv">
-        <div class="actions"><a class="primary" href="cv.pdf?v=050e8c42b28281a3" download>Download public CV</a></div>
-        <section>
-          <h2>Professional experience</h2>
-          <h3>OMNIVISION</h3>
-          <p>Junior Analog Layout Design Engineer · Mechelen, Belgium · September 2023 to December 2026</p>
-          <ul>
-            <li>Designed ASIC and pixel top-level layouts for CMOS image sensors, including hybrid bonding structures and pad rings.</li>
-            <li>Supported tape-out signoff by debugging physical verification results, resolving layout issues and completing release checklists.</li>
-            <li>Developed SKILL and Python scripts to automate label handling and repetitive layout tasks.</li>
-          </ul>
-        </section>
-        <section id="technical-skills">
-          <h2>Technical skills</h2>
-          <dl class="model-notes">
-            <dt>IC layout &amp; integration</dt>
-            <dd>ASIC and pixel top-level layout for CMOS image sensors (CIS), hybrid bonding, pad rings and floorplanning.</dd>
-            <dt>Physical verification</dt>
-            <dd><a href="experiments.html#incremental-drc">Design rule checking (DRC)</a>, <a href="experiments.html#lvs-matching">layout versus schematic (LVS)</a>, stacked LVS, layout versus layout (LVL) and antenna debugging.</dd>
-            <dt>EDA tools &amp; scripting</dt>
-            <dd>Cadence Virtuoso, Calibre, Argus and Linux. <a href="projects/skill-editor.html">SKILL</a>, Python, C and JavaScript.</dd>
-            <dt>Power integrity</dt>
-            <dd><a href="research/adaptive-power-grid/#feed-study">DC IR drop</a> and branch current analysis, GDSII and DEF geometry checks with KLayout, circuit validation with ngspice.</dd>
-            <dt>EDA algorithms</dt>
-            <dd><a href="research.html#hb-benchmark">Spatial hashing</a> for pad matching, incremental spacing checks, netlist graph matching by backtracking and <a href="experiments.html#a-star-routing">A* routing</a> with bend penalties.</dd>
+      <div class="cv-page" id="cv">
+        <header class="hero cv-hero">
+          <div class="cv-hero-copy">
+            <h1>Yongkai Zhang</h1>
+            <p class="cv-role">Analog IC Layout Engineer</p>
+            <p class="cv-summary">Experience in ASIC and pixel top-level layout for CMOS image sensor products, including hybrid bonding definition, padring layout, and top-level tape-out signoff support. Hands-on experience with Cadence Virtuoso, Calibre, and Argus for DRC, LVS, stacked LVS, LVL, antenna debugging, and issue closure. Strong in layout methodology improvement through SKILL and Python scripting.</p>
+            <div class="actions">
+              <a class="primary" href="cv.pdf?v=b04866c7172ead2a" download>Download public CV</a>
+              <a class="secondary" href="mailto:yongkaizhang3@gmail.com">Email me</a>
+            </div>
+          </div>
+          <dl class="cv-facts">
+            <div><dt>Based in</dt><dd>Mechelen, Belgium</dd></div>
+            <div><dt>Role</dt><dd>Junior Analog Layout Design Engineer<small>OmniVision · Sep 2023 – Dec 2026</small></dd></div>
+            <div><dt>Focus</dt><dd>CMOS image sensor layout · Top-level integration · Layout automation</dd></div>
           </dl>
-        </section>
-        <section>
-          <h2>Selected independent projects</h2>
-          <h3><a href="research/adaptive-power-grid/#feed-study">SKY130 power delivery</a></h3>
-          <p>Matched 8,438 via cuts in the Tiny Tapeout 3 GDSII layout to the routed DEF. Cross-checked 672 tap voltages with ngspice across three normalized load cases.</p>
-          <h3><a href="articles/hybrid-bond-scale.html">Hybrid-bond verification</a></h3>
-          <p>Reduced distance checks from 160,000 to 400 using spatial hashing on a regular synthetic grid of 400 pads per die. Both methods found the same 366 pairs.</p>
-          <h3>Layout automation tools</h3>
-          <p>Built the <a href="projects/pixel-array.html">Pixel Array Generator</a>, <a href="projects/floorplanner.html">IC Floorplanner</a> with Virtuoso SKILL export and a browser-based <a href="projects/skill-editor.html">SKILL Editor</a>.</p>
-        </section>
-        <section>
-          <h2>Education</h2>
-          <h3>KU Leuven</h3>
-          <p>Master’s in Electronics and ICT Engineering Technology</p>
-        </section>
-        <section><h2>Research interests</h2><p>AI-assisted physical design, 3D IC integration, hybrid bonding and analog layout automation.</p></section>
-        <section id="contact"><h2>Contact</h2><p><a href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a> and <a href="https://github.com/YongkaiZHANG">GitHub</a></p></section>
-        <section id="site-information"><h2>Site information</h2><p>This is an independent portfolio. The interactive labs use synthetic examples. The SKY130 study uses public Tiny Tapeout 3 layout data and normalized test currents. The portfolio stores the theme preference in browser storage. The linked tools are separate websites.</p></section>
-      </article>
+        </header>
+        <nav class="cv-toc" aria-label="CV sections">
+          <a href="#experience">Experience</a>
+          <a href="#technical-skills">Skills</a>
+          <a href="#cv-projects">Projects</a>
+          <a href="#education">Education</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <article class="glass-panel cv-sheet" aria-label="Curriculum vitae">
+          <section class="cv-experience" id="experience" aria-labelledby="experience-title">
+            <h2 id="experience-title">Professional experience</h2>
+            <div class="cv-job">
+              <h3>Junior Analog Layout Design Engineer</h3>
+              <p class="cv-meta"><strong>OmniVision</strong><span>Mechelen, Belgium</span><span>Sep 2023 – Dec 2026</span></p>
+              <p class="cv-highlight">Contributed to <strong>3 successful tape-outs</strong> across 40&nbsp;nm and 65&nbsp;nm process technologies, and supported <strong>1 ECO project</strong>.</p>
+              <ul class="cv-bullets">
+                <li>Contribute to ASIC and pixel top-level layout design for CMOS image sensor products.</li>
+                <li>Define and implement hybrid bonding structures and padring layout as part of top-level integration.</li>
+                <li>Perform top-level physical verification and signoff support for tape-out, including LVS, DRC, stacked LVS, LVL, antenna debugging, checklist execution, and issue closure.</li>
+                <li>Develop SKILL and Python scripts to improve layout methodology and automate repetitive tasks, including label handling workflows.</li>
+                <li>Collaborate with design and layout teams to resolve top-level integration and verification issues, and support junior engineers in layout debugging.</li>
+              </ul>
+            </div>
+          </section>
+          <section class="cv-toolkit" id="technical-skills" aria-labelledby="skills-title">
+            <h2 id="skills-title">Technical toolkit</h2>
+            <dl class="cv-skill-list">
+              <div><dt>IC layout &amp; integration</dt><dd>ASIC and pixel top-level layout for CMOS image sensors (CIS), hybrid bonding, pad ring layout, floorplanning and tape-out signoff support.</dd></div>
+              <div><dt>Physical verification</dt><dd><a href="experiments.html#incremental-drc">Design rule checking (DRC)</a>, <a href="experiments.html#lvs-matching">layout versus schematic (LVS)</a>, stacked LVS, layout versus layout (LVL), antenna debugging and issue closure.</dd></div>
+              <div><dt>EDA tools &amp; scripting</dt><dd>Cadence Virtuoso, Calibre, Argus and Linux. <a href="projects/skill-editor.html">SKILL</a>, Python, C and JavaScript.</dd></div>
+              <div><dt>Power integrity</dt><dd><a href="research/adaptive-power-grid/#feed-study">DC IR drop</a> and branch current analysis, GDSII and DEF geometry checks with KLayout, circuit validation with ngspice.</dd></div>
+              <div><dt>EDA algorithms</dt><dd><a href="research.html#hb-benchmark">Spatial hashing</a> for pad matching, incremental spacing checks, netlist graph matching by backtracking and <a href="experiments.html#a-star-routing">A* routing</a> with bend penalties.</dd></div>
+            </dl>
+            <div class="cv-toolkit-extra">
+              <h3>Languages</h3>
+              <p>Chinese (native) · English (fluent)</p>
+            </div>
+            <div class="cv-toolkit-extra">
+              <h3>Research interests</h3>
+              <p>AI-assisted physical design, 3D IC integration, hybrid bonding and analog layout automation.</p>
+            </div>
+          </section>
+          <section class="cv-projects" id="cv-projects" aria-labelledby="projects-title">
+            <h2 id="projects-title">Selected independent projects</h2>
+            <div class="cv-project-list">
+              <article class="cv-project">
+                <h3><a href="research/adaptive-power-grid/#feed-study">SKY130 power delivery</a></h3>
+                <p>Matched 8,438 via cuts in the Tiny Tapeout 3 GDSII layout to the routed DEF. Cross-checked 672 tap voltages with ngspice across three normalized load cases.</p>
+              </article>
+              <article class="cv-project">
+                <h3><a href="articles/hybrid-bond-scale.html">Hybrid-bond verification</a></h3>
+                <p>Reduced distance checks from 160,000 to 400 using spatial hashing on a regular synthetic grid of 400 pads per die. Both methods found the same 366 pairs.</p>
+              </article>
+              <article class="cv-project">
+                <h3>Layout automation tools</h3>
+                <p>Built the <a href="projects/pixel-array.html">Pixel Array Generator</a>, <a href="projects/floorplanner.html">IC Floorplanner</a> with Virtuoso SKILL export and a browser-based <a href="projects/skill-editor.html">SKILL Editor</a>.</p>
+              </article>
+            </div>
+          </section>
+          <section class="cv-education" id="education" aria-labelledby="education-title">
+            <h2 id="education-title">Education</h2>
+            <div class="cv-edu-list">
+              <div class="cv-edu">
+                <p class="cv-edu-date">Sep 2021 – Sep 2023</p>
+                <div>
+                  <h3>KU Leuven</h3>
+                  <p>Master’s in Electronics and ICT Engineering Technology · Belgium</p>
+                </div>
+              </div>
+              <div class="cv-edu">
+                <p class="cv-edu-date">Sep 2017 – Jul 2021</p>
+                <div>
+                  <h3>Chongqing University of Posts and Telecommunications</h3>
+                  <p>Bachelor’s in Microelectronics Science and Engineering · China</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="cv-contact" id="contact" aria-labelledby="contact-title">
+            <div>
+              <h2 id="contact-title">Contact</h2>
+              <p>For professional enquiries, email <a href="mailto:yongkaizhang3@gmail.com">yongkaizhang3@gmail.com</a> or connect on <a href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a>.</p>
+            </div>
+            <div class="actions">
+              <a class="primary" href="mailto:yongkaizhang3@gmail.com">Email Yongkai</a>
+              <a class="secondary" href="https://be.linkedin.com/in/yongkai-zhang-429627239">LinkedIn</a>
+            </div>
+          </section>
+          <details class="cv-site-info" id="site-information">
+            <summary>Site information</summary>
+            <p>This is an independent portfolio. The interactive labs use synthetic examples. The SKY130 study uses public Tiny Tapeout 3 layout data and normalized test currents. The portfolio stores the theme preference in browser storage. The linked tools are separate websites.</p>
+          </details>
+        </article>
+      </div>
       <footer class="page-footer">
         <span>Yongkai Zhang</span>
         <a href="about.html#contact">Contact &amp; site information</a>

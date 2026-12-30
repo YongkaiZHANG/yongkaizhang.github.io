@@ -4,8 +4,7 @@
   --text: #edf4fa;
   --muted: #becbd7;
   --subtle: #a7b9c9;
-  --wallpaper: radial-gradient(ellipse at 92% 8%, #17374b, transparent 52%),
-    linear-gradient(145deg, #101c29, #142634 70%, #101c29);
+  --wallpaper: linear-gradient(150deg, #162d40 0%, #101c29 42%, #142634 72%, #101c29 100%);
   --panel: #1b2b39e8;
   --card: #1c2d3bea;
   --glass-wash: linear-gradient(145deg, #f0f8ff0b, transparent 65%);
@@ -28,8 +27,7 @@
   --text: #14283a;
   --muted: #40586c;
   --subtle: #526a7c;
-  --wallpaper: radial-gradient(ellipse at 92% 8%, #d9ecf9, transparent 54%),
-    linear-gradient(145deg, #f4f7fa, #eaf1f6 70%, #eef4f7);
+  --wallpaper: linear-gradient(160deg, #f8fbfe 0%, #eaf2f8 55%, #eef4f8 100%);
   --panel: #ffffffed;
   --card: #ffffffed;
   --glass-wash: linear-gradient(145deg, #ffffffa6, transparent 68%);
@@ -327,7 +325,8 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 .home-contact { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2rem; padding: clamp(20px, 3.4vw, 38px); }
 .home-contact p { margin: .6rem 0 0; color: var(--muted); }
 .home-contact .actions { flex-shrink: 0; }
-.page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+.page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.page-footer a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; margin-inline: -.5rem; }
 .reading, .lab { margin-top: 1.35rem; padding: clamp(20px, 3.6vw, 46px); }
 .reading section + section { margin-top: 1.5rem; }
 .reading .actions:first-child { margin-bottom: 1.8rem; }
@@ -468,10 +467,6 @@ h3 { margin-top: .55rem; font-size: clamp(1.21rem, 1.9vw, 1.6rem); font-weight: 
 
 @media (max-width: 1050px) {
   .benchmark-controls, .benchmark-controls .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 701px) and (max-width: 840px) {
-  .card-actions { display: grid; justify-items: center; width: 100%; }
-  .card-actions .tool-link { width: 100%; justify-content: center; }
 }
 @media (max-width: 360px) {
   .benchmark-controls { grid-template-columns: minmax(0, 1fr); }
